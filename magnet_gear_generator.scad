@@ -111,7 +111,7 @@ gear_pattern_rotation = 0; // Pattern rotation about the gear axis (deg)
 gear_pattern_margin = 0.8; // Clearance between the pattern and the centre hole, crank hole and tooth roots (mm)
 
 /* [Features - Crank] */
-crank_enabled = true; // Add the crank hole to the gear and show the crank in assembly/print plate
+crank_enabled = false; // Add the crank hole to the gear and show the crank in assembly/print plate (default false: simple base model)
 // Handle design (all styles share the same bore, snap pockets and insert):
 crank_style = "original"; // [original, stubby, hex]
 crank_hole_radius = 24.625; // Distance from the gear axis to the crank axis

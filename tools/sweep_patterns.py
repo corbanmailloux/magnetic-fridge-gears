@@ -1,8 +1,10 @@
-"""Validate the inlaid face-pattern feature in magnet_gear_patterns.scad.
+"""Validate the inlaid face-pattern feature in magnet_gear_generator.scad.
 
 Checks:
-  * no pattern (and pattern depth 0) reproduces Previous Versions/magnet_gear_features.scad
-    byte-for-byte for every part;
+  * with crank_enabled=true and no pattern it reproduces the crank-only snapshot
+    (Previous Versions/magnet_gear_features.scad) byte-for-byte for every part;
+  * with the new defaults (crank_enabled=false, gear_pattern="none") it reproduces the
+    base snapshot (Previous Versions/magnet_gear.scad) byte-for-byte;
   * all patterns at defaults: watertight/manifold parts, body + inlays
     reconstruct the exact gear volume, 3MF export has aligned colored faces;
   * depth, rotation, line width, margin, crank on/off, deep crank counterbore,
@@ -18,7 +20,7 @@ import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-PAT = os.path.join(ROOT, 'magnet_gear_patterns.scad')
+PAT = os.path.join(ROOT, 'magnet_gear_generator.scad')
 FEAT = os.path.join(ROOT, 'Previous Versions', 'magnet_gear_features.scad')
 BASE = os.path.join(ROOT, 'Previous Versions', 'magnet_gear.scad')
 OUT = os.path.join(HERE, '_work', 'sweep_patterns')
@@ -147,17 +149,18 @@ def test_lazy_union():
          {'#EA9E33FF', '#C64C42FF', '#3D84C6FF'}, 43771.719),
         ('feat_asm', FEAT, {'show_hardware': False}, 'assembly', 5,
          {'#3D84C6FF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45024.400),
+        # active generator defaults: crank_enabled=false, gear_pattern="none"
         ('pat_gear_spiral', PAT, {'gear_pattern': 'spiral'}, 'gear', 3,
-         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 37209.878),
+         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 37920.077),
         ('pat_gear_radio', PAT, {'gear_pattern': 'radioactive'}, 'gear', 2,
-         {'#3D7FB8FF', '#F2A65AFF'}, 37209.878),
-        ('pat_gear_none', PAT, {}, 'gear', 1, set(), 37209.878),
-        ('pat_pp_spiral', PAT, {'gear_pattern': 'spiral'}, 'print_plate', 7,
-         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45024.400),
-        ('pat_pp_spiral_nc', PAT, {'gear_pattern': 'spiral', 'crank_enabled': False}, 'print_plate', 5,
+         {'#3D7FB8FF', '#F2A65AFF'}, 37920.077),
+        ('pat_gear_none', PAT, {}, 'gear', 1, set(), 37920.077),
+        ('pat_pp_spiral', PAT, {'gear_pattern': 'spiral'}, 'print_plate', 5,
          {'#EA9E33FF', '#C64C42FF', '#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 43771.719),
-        ('pat_asm_spiral', PAT, {'gear_pattern': 'spiral', 'show_hardware': False}, 'assembly', 7,
+        ('pat_pp_spiral_crank', PAT, {'gear_pattern': 'spiral', 'crank_enabled': True}, 'print_plate', 7,
          {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45024.400),
+        ('pat_asm_spiral', PAT, {'gear_pattern': 'spiral', 'show_hardware': False}, 'assembly', 5,
+         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF', '#EA9E33FF', '#C64C42FF'}, 43771.719),
     ]
     for tag, scad, defs, part, n_obj, exp_cols, exp_vol in cases:
         n += 1
@@ -220,17 +223,31 @@ def conservation(defs, pat, parts=('gear_body', 'gear_pattern_1'), tag='cons'):
 
 def test_equivalence():
     global n
-    print('== equivalence with Previous Versions/magnet_gear_features.scad (no pattern)')
+    print('== equivalence: crank_enabled=true -> crank-only snapshot; defaults -> base snapshot')
+    # With the crank explicitly enabled and no pattern, the active generator must
+    # match the crank-only snapshot byte-for-byte for every part.
     for part in ['gear', 'mount', 'cap', 'crank_handle', 'crank_insert', 'print_plate', 'assembly']:
         a = os.path.join(OUT, 'feat_' + part + '.stl')
-        b = os.path.join(OUT, 'pat_none_' + part + '.stl')
-        render_feat(part, {}, a); render_pat(part, {}, b)
+        b = os.path.join(OUT, 'pat_crank_none_' + part + '.stl')
+        render_feat(part, {}, a); render_pat(part, {'crank_enabled': True}, b)
         n += 1
         same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
         if not same:
-            print('BAD equivalence', part); globals()['bad'] += 1
+            print('BAD crank-only equivalence', part); globals()['bad'] += 1
         else:
-            print('   identical:', part)
+            print('   identical (crank_enabled=true):', part)
+    # With the new defaults (crank_enabled=false, gear_pattern="none"), the active
+    # generator must match the archived base model byte-for-byte.
+    for part in ['gear', 'mount', 'cap', 'print_plate', 'assembly']:
+        a = os.path.join(OUT, 'base_' + part + '.stl')
+        b = os.path.join(OUT, 'pat_none_' + part + '.stl')
+        render(BASE, a, {'part': f'"{part}"'}); render_pat(part, {}, b)
+        n += 1
+        same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
+        if not same:
+            print('BAD default/base equivalence', part); globals()['bad'] += 1
+        else:
+            print('   identical (defaults = base):', part)
     for part in ['gear', 'print_plate']:
         b = os.path.join(OUT, 'pat_none_' + part + '.stl')
         c = os.path.join(OUT, 'pat_d0_' + part + '.stl')
@@ -241,13 +258,13 @@ def test_equivalence():
             print('BAD depth-0 equivalence', part); globals()['bad'] += 1
         else:
             print('   identical (depth 0):', part)
-    a = os.path.join(OUT, 'feat_print_plate.stl')
+    a = os.path.join(OUT, 'pat_none_print_plate.stl')
     b = os.path.join(OUT, 'pat_none_print_plate_body.stl')
     render_pat('print_plate_body', {}, b)
     n += 1
     same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
     if not same:
-        print('BAD print_plate_body equivalence', part); globals()['bad'] += 1
+        print('BAD print_plate_body equivalence'); globals()['bad'] += 1
     else:
         print('   identical: print_plate_body (no pattern = print_plate)')
 
@@ -331,13 +348,13 @@ def test_sweeps():
         test('gear', {'gear_pattern': pat, 'crank_enabled': False}, 'nocrank')
         test('print_plate', {'gear_pattern': pat, 'crank_enabled': False}, 'nocrank')
     # deep crank counterbore reaching the pattern slab -> keep-out widens
-    conservation({'crank_counterbore_depth': 8.5, 'gear_pattern_depth': 2.0, 'crank_insert_slot_floor': 5.5},
+    conservation({'crank_enabled': True, 'crank_counterbore_depth': 8.5, 'gear_pattern_depth': 2.0, 'crank_insert_slot_floor': 5.5},
                  'spiral', ('gear_body', 'gear_pattern_1', 'gear_pattern_2'), 'deep_cbore')
     # other gear sizes: 20 teeth (crank on), 12 teeth (crank off), module 4, thick gear
     for pat in ['spiral', 'cog', 'radioactive']:
         parts = ('gear_body', 'gear_pattern_1') + (('gear_pattern_2',) if pat in TWO_COLOR else ())
-        conservation({'gear_teeth': 20}, pat, parts, 't20')
-        test('print_plate', {'gear_pattern': pat, 'gear_teeth': 20}, 't20')
+        conservation({'gear_teeth': 20, 'crank_enabled': True}, pat, parts, 't20')
+        test('print_plate', {'gear_pattern': pat, 'gear_teeth': 20, 'crank_enabled': True}, 't20')
     for pat in ['spiral', 'sunburst', 'rosette']:
         conservation({'gear_teeth': 12, 'crank_enabled': False}, pat,
                      ('gear_body', 'gear_pattern_1') + (('gear_pattern_2',) if pat in TWO_COLOR else ()), 't12')

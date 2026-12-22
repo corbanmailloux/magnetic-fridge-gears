@@ -28,7 +28,7 @@ extended with an optional snap-in crank and optional multi-color inlaid face pat
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_patterns.scad`](magnet_gear_patterns.scad) | **Active generator** (98 parameters): base assembly + crank + face patterns. With `gear_pattern = "none"` and `crank_enabled = false` it reproduces the simple base model. |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (98 parameters): base assembly + optional crank + optional face patterns. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`). |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
 | [`docs/PATTERNS.md`](docs/PATTERNS.md) | Face patterns: designs, print model, multi-color export workflows and validation. |
@@ -36,7 +36,6 @@ extended with an optional snap-in crank and optional multi-color inlaid face pat
 | [`tools/`](tools/README.md) | Validation suite (`run_checks.sh`) and multi-part export helpers. |
 | [`Previous Versions/`](Previous%20Versions/README.md) | Archived earlier snapshots: original base model and crank-only version. |
 | [`reference/`](reference) | Archived original Fusion 360 inputs (STEP/F3Z, parameter CSV, preset) kept for provenance and validation. |
-| [`EXPORTS/`](EXPORTS) | Example pattern exports (preview image and 3MF). |
 | `magnet_gear_patterns.json`, `magnet_gear_features.json` | OpenSCAD Customizer preset files. |
 
 ## Requirements
@@ -49,9 +48,11 @@ extended with an optional snap-in crank and optional multi-color inlaid face pat
 
 ## Quick start
 
-Open `magnet_gear_patterns.scad` in OpenSCAD and choose `part` in the **Customizer**
-(or pass `-D 'part="..."'` on the command line). All dimensions are in millimetres and
-degrees.
+Open `magnet_gear_generator.scad` in OpenSCAD and choose `part` in the **Customizer**
+(or pass `-D 'part="..."'` on the command line). The generator defaults to the simple
+base model (`crank_enabled = false`, `gear_pattern = "none"`); enable the crank with
+`crank_enabled = true` and choose a face pattern with `gear_pattern = "..."`. All
+dimensions are in millimetres and degrees.
 
 | `part` | Output |
 | --- | --- |
@@ -67,16 +68,19 @@ degrees.
 Command line examples:
 
 ```bash
-openscad -D 'part="gear"'        -o gear.stl        magnet_gear_patterns.scad
-openscad -D 'part="mount"'       -o mount.stl       magnet_gear_patterns.scad
-openscad -D 'part="cap"'         -o cap.stl         magnet_gear_patterns.scad
-openscad -D 'part="print_plate"' -o print_plate.stl magnet_gear_patterns.scad
-openscad -D 'part="gear"' -D 'gear_teeth=20' -o gear_20t.stl magnet_gear_patterns.scad
+openscad -D 'part="gear"'        -o gear.stl        magnet_gear_generator.scad
+openscad -D 'part="mount"'       -o mount.stl       magnet_gear_generator.scad
+openscad -D 'part="cap"'         -o cap.stl         magnet_gear_generator.scad
+openscad -D 'part="print_plate"' -o print_plate.stl magnet_gear_generator.scad
+openscad -D 'part="gear"' -D 'gear_teeth=20' -o gear_20t.stl magnet_gear_generator.scad
+# optional features:
+openscad -D 'part="gear"' -D 'crank_enabled=true' -o gear_crank.stl magnet_gear_generator.scad
+openscad -D 'part="print_plate"' -D 'gear_pattern="spiral"' -o print_plate_spiral.stl magnet_gear_generator.scad
 ```
 
-To reproduce the original three-part model without crank hole or patterns, use
-`-D 'crank_enabled=false' -D 'gear_pattern="none"'` or open the archived
-`Previous Versions/magnet_gear.scad` directly.
+The defaults reproduce the original three-part model without crank hole or patterns.
+Archived simpler versions are available in
+[`Previous Versions/`](Previous%20Versions/README.md).
 
 ## Printing and multi-color workflows
 

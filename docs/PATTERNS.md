@@ -2,8 +2,9 @@
 
 The Pattern feature adds an optional thin pattern inlaid into the gear front face for
 multi-color FDM printing. It is included in the active generator
-[`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) alongside the base assembly
-and crank feature.
+[`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) alongside the base assembly
+and crank feature. Patterns are opt-in: `gear_pattern` defaults to `"none"`, and
+`crank_enabled` also defaults to `false`.
 
 The gear body, teeth, back cutaways, crank hole, crank handle styles and insert are
 unchanged, so patterned gears are mechanically interchangeable with the existing gears.
@@ -117,7 +118,10 @@ _pattern_slot_count()     = 2 for spiral/pinwheel/sunburst/rosette, 1 for radioa
 ## Exporting for a multi-color printer
 
 Commands in this section are run from the repository root. `gear_pattern`, `crank_enabled`
-and any other parameters can be passed to all commands as extra `-D` flags.
+and any other parameters can be passed to all commands as extra `-D` flags. The generator
+defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`), so
+these examples pass `gear_pattern` explicitly; add `-D 'crank_enabled=true'` when you want
+the crank hole and crank parts.
 
 ### Why OpenSCAD's 3MF looks like one body in the slicer
 
@@ -231,17 +235,17 @@ the single-color plate volume.
 Gear layers (same coordinate frame):
 
 ```bash
-openscad -D 'part="gear_body"'      -D 'gear_pattern="spiral"' -o gear_body.stl magnet_gear_patterns.scad
-openscad -D 'part="gear_pattern_1"' -D 'gear_pattern="spiral"' -o gear_pattern_1.stl magnet_gear_patterns.scad
-openscad -D 'part="gear_pattern_2"' -D 'gear_pattern="spiral"' -o gear_pattern_2.stl magnet_gear_patterns.scad
+openscad -D 'part="gear_body"'      -D 'gear_pattern="spiral"' -o gear_body.stl magnet_gear_generator.scad
+openscad -D 'part="gear_pattern_1"' -D 'gear_pattern="spiral"' -o gear_pattern_1.stl magnet_gear_generator.scad
+openscad -D 'part="gear_pattern_2"' -D 'gear_pattern="spiral"' -o gear_pattern_2.stl magnet_gear_generator.scad
 ```
 
 Print-plate layers (already face down, same plate coordinate frame):
 
 ```bash
-openscad -D 'part="print_plate_body"'       -D 'gear_pattern="spiral"' -o plate_body.stl magnet_gear_patterns.scad
-openscad -D 'part="print_plate_pattern_1"'  -D 'gear_pattern="spiral"' -o plate_pattern_1.stl magnet_gear_patterns.scad
-openscad -D 'part="print_plate_pattern_2"'  -D 'gear_pattern="spiral"' -o plate_pattern_2.stl magnet_gear_patterns.scad
+openscad -D 'part="print_plate_body"'       -D 'gear_pattern="spiral"' -o plate_body.stl magnet_gear_generator.scad
+openscad -D 'part="print_plate_pattern_1"'  -D 'gear_pattern="spiral"' -o plate_pattern_1.stl magnet_gear_generator.scad
+openscad -D 'part="print_plate_pattern_2"'  -D 'gear_pattern="spiral"' -o plate_pattern_2.stl magnet_gear_generator.scad
 ```
 
 `part="gear"` exported as STL is the full single-color union; `part="print_plate"`
@@ -272,12 +276,14 @@ Yes. In the model:
 
 `tools/sweep_patterns.py` (also called from `tools/run_checks.sh`) verifies:
 
-* **Equivalence:** with `gear_pattern = "none"`, `gear`, `mount`, `cap`, `crank_handle`,
-  `crank_insert`, `print_plate` and `assembly` STLs are **byte-identical** to the
-  crank-only snapshot in `Previous Versions/magnet_gear_features.scad`;
-  `print_plate_body` (no pattern) equals `print_plate`; `gear_pattern_depth = 0` also
-  reproduces them byte-for-byte. The base snapshot vs feature model with
-  `crank_enabled = false` is also byte-identical after the top-level restructure.
+* **Equivalence:** with `crank_enabled = true` and `gear_pattern = "none"`, `gear`,
+  `mount`, `cap`, `crank_handle`, `crank_insert`, `print_plate` and `assembly` STLs are
+  **byte-identical** to the crank-only snapshot in
+  `Previous Versions/magnet_gear_features.scad`. With the generator defaults
+  (`crank_enabled = false`, `gear_pattern = "none"`), `gear`, `mount`, `cap`,
+  `print_plate` and `assembly` are **byte-identical** to the base snapshot in
+  `Previous Versions/magnet_gear.scad`. `print_plate_body` (no pattern) equals
+  `print_plate`; `gear_pattern_depth = 0` also reproduces them byte-for-byte.
 * **GUI lazy-union 3MF:** 11 exports with `--enable lazy-union` across the base snapshot,
   crank-only snapshot and active model produce the expected separate object counts
   (3 for base print plate/assembly, 5 for crank print plate, 7 for patterned two-colour
@@ -303,7 +309,7 @@ Yes. In the model:
 Latest run:
 
 ```
-sweep_patterns done: total 431 bad 0 expected_assert_fails 18
+sweep_patterns done: total 436 bad 0 expected_assert_fails 18
 ```
 
 The export helper scripts were also checked: `gear_parts.3mf` and
@@ -314,17 +320,20 @@ color gear/plate volume with and without crank and for one- and two-colour patte
 The existing feature sweeps also run clean with the default `gear_pattern = "none"`:
 `sweep_base_features` 217/0/5, `sweep_crank` 250/0/5, `sweep_styles` 96/0/15.
 
-Default pattern volumes at `gear_pattern_depth = 0.8` (base gear 37 209.878 mm³):
+Default pattern volumes at `gear_pattern_depth = 0.8` with `crank_enabled = false` (the
+generator defaults; base gear without crank hole 37 920.077 mm³). With `crank_enabled =
+true` the crank-hole clearance removes some pattern area, so the layer volumes differ
+slightly (for example, spiral layers become 532.502 + 533.396 mm³).
 
 | Pattern | Gear body (mm³) | Pattern layer 1 (mm³) | Pattern layer 2 (mm³) | Sum (mm³) |
 | --- | ---: | ---: | ---: | ---: |
-| `spiral` | 36 143.980 | 532.502 | 533.396 | 37 209.878 |
-| `radioactive` | 36 281.586 | 928.292 | – | 37 209.878 |
-| `eccentric` | 36 930.223 | 279.655 | – | 37 209.878 |
-| `pinwheel` | 36 772.938 | 218.545 | 218.395 | 37 209.878 |
-| `sunburst` | 36 625.193 | 341.357 | 243.328 | 37 209.878 |
-| `rosette` | 36 487.799 | 347.789 | 374.290 | 37 209.878 |
-| `cog` | 36 251.764 | 958.114 | – | 37 209.878 |
+| `spiral` | 36 820.139 | 549.969 | 549.969 | 37 920.077 |
+| `radioactive` | 36 942.052 | 978.026 | – | 37 920.077 |
+| `eccentric` | 37 628.599 | 291.478 | – | 37 920.077 |
+| `pinwheel` | 37 482.987 | 218.545 | 218.545 | 37 920.077 |
+| `sunburst` | 37 318.326 | 358.424 | 243.328 | 37 920.077 |
+| `rosette` | 37 171.498 | 374.290 | 374.290 | 37 920.077 |
+| `cog` | 36 927.835 | 992.243 | – | 37 920.077 |
 
 ---
 
@@ -355,14 +364,14 @@ is flat 2D and clipped before extrusion.
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) | Active generator. 98 parameters = 54 base + 5 pattern + 39 crank. Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 98 parameters = 54 base + 5 pattern + 39 crank. Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
 | Pattern feature | 7 patterns + `none`; 1 or 2 color layers; depth 0–2 mm; verified compatible with crank on/off and other gear sizes. |
 | Pattern preview | [`images/magnet_gear_patterns.png`](images/magnet_gear_patterns.png) (top views of all options at defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [FEATURES.md](FEATURES.md) (crank), [`../tools/README.md`](../tools/README.md) (validation kit). |
 
 ### Repository layout and development files
 
-* [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) — active model (this
+* [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) — active model (this
   document's subject).
 * `Previous Versions/magnet_gear.scad` — archived base model, unchanged.
 * `Previous Versions/magnet_gear_features.scad` — archived crank-only snapshot, unchanged.

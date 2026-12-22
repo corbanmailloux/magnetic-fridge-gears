@@ -5,9 +5,9 @@ project: a magnet-holding mount base, a screw-on cap and a spur gear. It is a pa
 OpenSCAD conversion of the Fusion 360 design *Magnet Gear - Back Screwed*, validated
 against the original STEP exports.
 
-The active model ([`magnet_gear_patterns.scad`](../magnet_gear_patterns.scad)) contains
-this base geometry plus the optional crank and face-pattern features. With
-`gear_pattern = "none"` and `crank_enabled = false` it reproduces the base model. The
+The active model ([`magnet_gear_generator.scad`](../magnet_gear_generator.scad)) contains
+this base geometry plus the optional crank and face-pattern features. It defaults to
+`crank_enabled = false` and `gear_pattern = "none"`, which reproduces the base model. The
 standalone base snapshot is archived in
 [`Previous Versions/magnet_gear.scad`](../Previous%20Versions/magnet_gear.scad)
 (54 parameters).

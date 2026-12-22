@@ -4,3 +4,4 @@ __pycache__/
 tools/.venv/
 tools/_work/
 tools/cache/
+EXPORTS/

@@ -17,7 +17,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-SCAD="$ROOT/magnet_gear_patterns.scad"
+SCAD="$ROOT/magnet_gear_generator.scad"
 
 if [ $# -lt 2 ]; then
   echo "usage: $0 <pattern> <out_dir> [extra openscad -D args...]" >&2

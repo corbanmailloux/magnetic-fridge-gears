@@ -2,10 +2,12 @@
 
 The **Crank** is a removable rotating knob that snaps into a hole in the gear, so a gear
 can be spun like a steering wheel (or used as the driver of a gear train). It is included
-in the active generator [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad);
+in the active generator [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad);
 the standalone crank-only snapshot is archived in
 [`../Previous Versions/magnet_gear_features.scad`](../Previous%20Versions/magnet_gear_features.scad).
-The base assembly geometry is untouched.
+The feature is opt-in: `crank_enabled` defaults to `false` in the active generator, so
+set `crank_enabled = true` to add the crank hole and parts. The base assembly geometry is
+untouched.
 
 The crank geometry was converted from the reference files in
 [`../reference/`](../reference):
@@ -45,15 +47,16 @@ the reference below) and two new choices for `part`:
 | `"assembly"` | With `crank_enabled = true` the gear has the crank hole and the crank handle (selected style) + insert are shown snapped in place (handle in green, insert in purple), positioned like `Old Gear Design with Crank - Combined.step`. |
 | `"print_plate"` | With the crank enabled: compact two-row layout (footprint 85 × 124 mm for the original handle, 89 × 124 for the stubby and 91 × 124 for the hex): row 1 = gear; row 2 = mount (upright), cap (flipped top-down), crank handle (standing, selected style), crank insert (lying on its flat). With `crank_enabled = false` the original one-row layout is kept. |
 
-`crank_enabled = false` turns the feature off completely: the gear, assembly and print plate
-are then identical to the base model. `mount` and `cap` never depend on the crank settings.
+`crank_enabled = false` (the default) turns the feature off completely: the gear,
+assembly and print plate are then identical to the base model. `mount` and `cap` never
+depend on the crank settings.
 `crank_handle` and `crank_insert` can still be exported on their own when the crank is disabled.
 `crank_style = "original"` matches the original Fusion-derived crank.
 
 ### Code structure
 
 All crank feature code is in the **FEATURES** section of
-[`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) (the same code also exists
+[`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (the same code also exists
 in the archived crank-only snapshot) and is clearly separated:
 
 * derived values under `--- crank feature ---` and assertions prefixed `// --- crank feature ---`
@@ -224,7 +227,7 @@ parameters; `stubby` / `hex` parameters are in the tables of the style section).
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `crank_enabled` | `true` | Add the crank hole to the gear and show the crank in assembly / print plate. |
+| `crank_enabled` | `false` | Add the crank hole to the gear and show the crank in assembly / print plate (set `true` to enable the crank feature). |
 | `crank_style` | `"original"` | Handle design: `original`, `stubby` or `hex` (see above). |
 | `crank_hole_radius` | 24.625 | Distance from the gear axis to the crank axis. |
 | `crank_hole_angle` | 132 | Angle of the crank axis (deg from +X). |
@@ -363,7 +366,7 @@ Small deliberate deviations for robust booleans (all invisible in print):
   feature (GUI **Preferences → Features → `lazy-union`**, F6 re-render; CLI
   `--enable lazy-union`) and export `part="print_plate"` or `part="assembly"` via
   **File → Export → Export as 3MF**. The top-level output emits gear, mount, cap, crank
-  handle and crank insert (and pattern layers in `magnet_gear_patterns.scad`) as separate
+  handle and crank insert (and pattern layers in `magnet_gear_generator.scad`) as separate
   3MF objects/parts, so the slicer can assign a filament per part (e.g. a different cap
   color). The module definitions and all STL outputs are unchanged; [PATTERNS.md](PATTERNS.md)
   has the detailed workflow and caveats.
@@ -371,6 +374,9 @@ Small deliberate deviations for robust booleans (all invisible in print):
 ---
 
 ## Validation against the reference STEP files
+
+The crank validation numbers below were measured with the crank feature enabled
+(`crank_enabled = true`; the archived crank-only snapshot has it enabled by default).
 
 Reference volumes from the STEP solids (OCCT): gear with crank hole 37 209.39 mm³, crank
 handle 1 575.55 mm³, crank insert 388.77 mm³.
@@ -459,7 +465,7 @@ into the pocket wall, …). The original suite still passes unchanged, and
 | --- | --- |
 | `../Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Archived base snapshot, validated against the STEP exports. 54 Customizer parameters. |
 | `../Previous Versions/magnet_gear_features.scad` (crank feature) | Archived crank-only snapshot. 93 parameters = 54 base + 39 under `Features - Crank`. Superseded by the active model. |
-| [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) (active) | Full model with `Features - Pattern` added (7 patterns + none; 98 parameters). Contains all base + crank + pattern functionality. Documented in [PATTERNS.md](PATTERNS.md). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern` added (7 patterns + none; 98 parameters). Contains all base + crank + pattern functionality. Documented in [PATTERNS.md](PATTERNS.md). |
 | Crank feature (defaults) | Validated against `Crank Components.step`, `Old Gear Design with Crank - Combined.step` and `Old Gear Design with Crank Hole.step` (numbers in the validation section above). |
 | `crank_style` | `original` (Fusion knob, default), `stubby` (thick-necked mushroom knob), `hex` (tapered hexagonal knob). All interchangeable on the same insert/gear hole. |
 | Removed experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were removed; they no longer exist in the code and the validation suite asserts that `wheel`/`wing` are rejected. |
@@ -478,7 +484,7 @@ functions such as `crank_grip_table()`.
 
 ### Repository layout and development files
 
-* [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) — active model (base +
+* [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) — active model (base +
   crank + patterns); base code at the top, then `// FEATURES` with the crank and pattern
   code, then assembly / print plate / top-level output.
 * `../Previous Versions/magnet_gear.scad` — archived base model (edit only for
