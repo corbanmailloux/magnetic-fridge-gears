@@ -12,7 +12,7 @@ Note: the archived crank snapshot and its preset keep the historical
 `crank_hole_placement_radius`.
 
 The current active file is [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad)
-(106 parameters: 49 exposed in the Customizer, 57 in a hidden section), a superset of both. It defaults to the simple base model
+(107 parameters: 50 exposed in the Customizer, 57 in a hidden section), a superset of both. It defaults to the simple base model
 (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`):
 
 * With the defaults it reproduces the base model's output.

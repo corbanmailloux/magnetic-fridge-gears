@@ -7,11 +7,12 @@ Checks:
   * finger hole defaults: watertight/manifold, unchanged bounds, removed volume
     matches the integrated chamfered-hole volume (including the overlap with the
     gear back pocket);
-  * diameter / radius / angle / chamfer / thickness / tooth-count variations,
-    crank + finger hole combinations, curve_segments variations;
-  * all face patterns with the finger hole enabled: body + inlay volume
-    conservation, inlays clipped outside the finger keepout circle, patterns
-    on the print plate;
+  * diameter / count / radius / angle / chamfer / thickness / tooth-count variations,
+    evenly spaced multiple holes, crank + finger hole combinations, curve_segments
+    variations;
+  * all face patterns with the finger hole enabled (and multi-hole patterns): body +
+    inlay volume conservation, inlays clipped outside every finger keepout circle,
+    patterns on the print plate;
   * randomized valid combinations and expected assertion failures.
 """
 import sys, os, math, random, hashlib, warnings
@@ -103,10 +104,13 @@ def render_hash(scad, part, defs, tag):
 
 def check_equivalence():
     global bad, n
+    # Pin the tessellation to the archived snapshots' 96 segments so this checks the
+    # feature defaults (crank/pattern/finger hole off) independently of curve_segments.
+    eq = {'curve_segments': 96}
     print('== equivalence with archived snapshots (finger_hole_enabled=false)')
     for part in ['gear', 'mount', 'cap', 'print_plate']:
         n += 1
-        a = render_hash(PAT, part, {}, 'gen_base')
+        a = render_hash(PAT, part, eq, 'gen_base')
         b = render_hash(BASE, part, {}, 'snap_base')
         if a is None or b is None or a != b:
             print('NOT IDENTICAL base', part)
@@ -115,7 +119,7 @@ def check_equivalence():
             print('identical base', part)
     for part in ['gear', 'print_plate']:
         n += 1
-        a = render_hash(PAT, part, {'crank_enabled': True}, 'gen_crank')
+        a = render_hash(PAT, part, {**eq, 'crank_enabled': True}, 'gen_crank')
         b = render_hash(FEAT, part, {}, 'snap_crank')
         if a is None or b is None or a != b:
             print('NOT IDENTICAL crank', part)
@@ -126,7 +130,7 @@ def check_equivalence():
 
 # ---- expected removed volume -------------------------------------------------
 def _lens_area(R, r, d):
-    """Area of intersection of circles of radii R and r with centres d apart."""
+    """Area of intersection of circles of radii R and r with centers d apart."""
     if d >= R + r:
         return 0.0
     if d <= abs(R - r):
@@ -137,8 +141,8 @@ def _lens_area(R, r, d):
             - 0.5 * math.sqrt((-d + R + r) * (d + R - r) * (d - R + r) * (d + R + r)))
 
 
-def expected_removed_volume(R, r, c, t, pocket_r=18.0, pocket_depth=1.7, samples=400):
-    """Integrate the chamfered hole cross-section minus the back-pocket overlap."""
+def expected_removed_volume(R, r, c, t, pocket_r=18.0, pocket_depth=1.7, samples=400, count=1):
+    """Integrate one chamfered hole cross-section minus the back-pocket overlap; multiply by count (disjoint holes)."""
     def hole_r(z):
         if z < c:
             return r + c - z
@@ -160,7 +164,7 @@ def expected_removed_volume(R, r, c, t, pocket_r=18.0, pocket_depth=1.7, samples
             if z < pocket_depth:
                 area -= _lens_area(pocket_r, rr, R)
             total += area * dz
-    return total
+    return count * total
 
 
 def volume_check(tag, defs, expected_params, tol_frac=0.008, tol_abs=4.0):
@@ -189,34 +193,55 @@ def volume_check(tag, defs, expected_params, tol_frac=0.008, tol_abs=4.0):
     return removed
 
 
-def pattern_tests():
+def _pattern_case(pat, count, extra=None):
+    """Render body/layers/gear for one pattern, check volume conservation and keepout."""
     global bad
-    print('== all patterns with finger hole enabled (defaults)')
-    keepout = 7.5 + 1.5 + 0.8
-    min_keep = keepout * math.cos(math.pi / 96) - 0.02
-    for pat in PATTERNS:
-        defs = {'finger_hole_enabled': True, 'gear_pattern': pat}
-        body = test('gear_body', defs, f'{pat} body')
-        p1 = test('gear_pattern_1', defs, f'{pat} p1')
-        layer_stls = [os.path.join(OUT, f'sw_{n}.stl')]
-        layers = [p1]
-        if pat in TWO_COLOR:
-            layers.append(test('gear_pattern_2', defs, f'{pat} p2'))
-            layer_stls.append(os.path.join(OUT, f'sw_{n}.stl'))
-        gear = test('gear', defs, f'{pat} gear')
-        if any(c is None for c in [body, gear] + layers):
-            continue
-        total = body['vol'] + sum(c['vol'] for c in layers)
-        if abs(total - gear['vol']) > 0.5:
-            print(f'BAD PATTERN VOLUME {pat}: body+layers={total:.3f} gear={gear["vol"]:.3f}')
+    defs = {'finger_hole_enabled': True, 'gear_pattern': pat}
+    if count != 1:
+        defs['finger_hole_count'] = count
+    if extra:
+        defs.update(extra)
+    suffix = f' count {count}' if count != 1 else ''
+    body = test('gear_body', defs, f'{pat}{suffix} body')
+    p1 = test('gear_pattern_1', defs, f'{pat}{suffix} p1')
+    layer_stls = [os.path.join(OUT, f'sw_{n}.stl')]
+    layers = [p1]
+    if pat in TWO_COLOR:
+        layers.append(test('gear_pattern_2', defs, f'{pat}{suffix} p2'))
+        layer_stls.append(os.path.join(OUT, f'sw_{n}.stl'))
+    gear = test('gear', defs, f'{pat}{suffix} gear')
+    if any(c is None for c in [body, gear] + layers):
+        return
+    total = body['vol'] + sum(c['vol'] for c in layers)
+    if abs(total - gear['vol']) > 0.5:
+        print(f'BAD PATTERN VOLUME {pat}{suffix}: body+layers={total:.3f} gear={gear["vol"]:.3f}')
+        bad += 1
+    # Every inlay vertex must stay outside every finger hole's keepout circle.
+    angle = defs.get('finger_hole_angle', 90)
+    R = defs.get('finger_hole_placement_radius', 21)
+    margin = defs.get('gear_pattern_margin', 0.8)
+    keepout = (defs.get('finger_hole_diameter', 15) / 2
+               + defs.get('finger_hole_chamfer', 1.5) + margin)
+    min_keep = keepout * math.cos(math.pi / 128) - 0.02
+    centers = [(R * math.cos(math.radians(angle + i * 360 / count)),
+                R * math.sin(math.radians(angle + i * 360 / count)))
+               for i in range(count)]
+    for li, (lay, stl) in enumerate(zip(layers, layer_stls), 1):
+        m = trimesh.load(stl, process=False)
+        dist = np.min([np.hypot(m.vertices[:, 0] - cx, m.vertices[:, 1] - cy)
+                       for cx, cy in centers], axis=0)
+        if dist.min() < min_keep:
+            print(f'BAD KEEPOUT {pat}{suffix} layer {li}: min dist {dist.min():.4f} < {min_keep:.4f}')
             bad += 1
-        # Inlays must stay outside the finger clearance ring.
-        for li, (lay, stl) in enumerate(zip(layers, layer_stls), 1):
-            m = trimesh.load(stl, process=False)
-            dist = np.hypot(m.vertices[:, 0], m.vertices[:, 1] - 21.0)
-            if dist.min() < min_keep:
-                print(f'BAD KEEPOUT {pat} layer {li}: min dist {dist.min():.4f} < {min_keep:.4f}')
-                bad += 1
+
+
+def pattern_tests():
+    print('== all patterns with finger hole enabled (defaults)')
+    for pat in PATTERNS:
+        _pattern_case(pat, 1)
+    print('== patterns with multiple finger holes')
+    for pat, count in [('spiral', 2), ('rosette', 3), ('cog', 2)]:
+        _pattern_case(pat, count)
     # print-plate integration with a pattern and the finger hole
     for pat in ['spiral', 'cog']:
         test('print_plate', {'finger_hole_enabled': True, 'gear_pattern': pat}, f'plate {pat}')
@@ -224,6 +249,10 @@ def pattern_tests():
         test('print_plate_pattern_1', {'finger_hole_enabled': True, 'gear_pattern': pat}, f'plate_p1 {pat}')
         if pat in TWO_COLOR:
             test('print_plate_pattern_2', {'finger_hole_enabled': True, 'gear_pattern': pat}, f'plate_p2 {pat}')
+    test('print_plate', {'finger_hole_enabled': True, 'gear_pattern': 'rosette',
+                         'finger_hole_count': 3}, 'plate rosette count 3')
+    test('print_plate_body', {'finger_hole_enabled': True, 'gear_pattern': 'rosette',
+                              'finger_hole_count': 3}, 'plate_body rosette count 3')
 
 
 if __name__ == '__main__':
@@ -263,6 +292,25 @@ if __name__ == '__main__':
                              'finger_hole_chamfer': 1.0 if te == 12 else 2.0}, f'plate t{te}')
     for cs in [48, 64, 128]:
         test('gear', {'finger_hole_enabled': True, 'curve_segments': cs}, f'cs {cs}')
+
+    print('== multiple finger holes')
+    for cnt in [2, 3, 4, 6, 7]:
+        test('gear', {'finger_hole_enabled': True, 'finger_hole_count': cnt}, f'count {cnt}')
+    for cnt in [2, 3, 6]:
+        test('print_plate', {'finger_hole_enabled': True, 'finger_hole_count': cnt}, f'plate count {cnt}')
+    test('assembly', {'finger_hole_enabled': True, 'finger_hole_count': 3}, 'assembly count 3', loose=True)
+    test('gear', {'finger_hole_enabled': True, 'finger_hole_count': 2, 'finger_hole_angle': 0},
+         'count 2 angle 0')
+    volume_check('count2', {'finger_hole_count': 2}, dict(R=21, r=7.5, c=1.5, t=10, count=2))
+    volume_check('count3', {'finger_hole_count': 3}, dict(R=21, r=7.5, c=1.5, t=10, count=3))
+    volume_check('count3_t20', {'gear_teeth': 20, 'finger_hole_placement_radius': 32,
+                               'finger_hole_diameter': 16, 'finger_hole_chamfer': 2.0,
+                               'finger_hole_count': 3},
+                 dict(R=32, r=8, c=2.0, t=10, count=3))
+    test('gear', {'finger_hole_enabled': True, 'finger_hole_count': 2, 'crank_enabled': True},
+         'crank+2 fingers')
+    test('print_plate', {'finger_hole_enabled': True, 'finger_hole_count': 2, 'crank_enabled': True},
+         'plate crank+2 fingers')
 
     print('== crank + finger hole combinations')
     test('gear', {'finger_hole_enabled': True, 'crank_enabled': True}, 'crank+finger gear')
@@ -306,6 +354,12 @@ if __name__ == '__main__':
         ('gear', {'finger_hole_enabled': True, 'finger_hole_diameter': 18}, 'cuts bearing pocket'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_placement_radius': 23}, 'cuts tooth roots'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_placement_radius': 20}, 'near bearing pocket'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_count': 0}, 'count zero'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_count': -1}, 'count negative'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_count': 2.5}, 'count fractional'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_count': 8}, 'count too high overlaps'),
+        ('gear', {'finger_hole_enabled': True, 'crank_enabled': True,
+                  'finger_hole_count': 6}, 'count 6 overlaps crank'),
         ('gear', {'finger_hole_enabled': True, 'crank_enabled': True,
                   'finger_hole_angle': 132}, 'overlaps crank same angle'),
         ('gear', {'finger_hole_enabled': True, 'crank_enabled': True,

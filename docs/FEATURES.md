@@ -42,8 +42,8 @@ the reference below) and two new choices for `part`:
 | `part` | Output |
 | --- | --- |
 | `"gear"` | With `crank_enabled = true` the gear includes the stepped crank hole. |
-| `"crank_handle"` | Handle of the selected `crank_style` with D-shaped blind bore and two undercut snap pockets; modelled standing on its bottom face (z = 0) = print orientation. |
-| `"crank_insert"` | Snap-in rivet; exported **lying on its D-flat** (z = 0), footprint centred on the origin, axis along Y = print orientation. |
+| `"crank_handle"` | Handle of the selected `crank_style` with D-shaped blind bore and two undercut snap pockets; modeled standing on its bottom face (z = 0) = print orientation. |
+| `"crank_insert"` | Snap-in rivet; exported **lying on its D-flat** (z = 0), footprint centerd on the origin, axis along Y = print orientation. |
 | `"assembly"` | With `crank_enabled = true` the gear has the crank hole and the crank handle (selected style) + insert are shown snapped in place (handle in green, insert in purple), positioned like `Old Gear Design with Crank - Combined.step`. |
 | `"print_plate"` | With the crank enabled: compact two-row layout (footprint 85 × 124 mm for the original handle, 89 × 124 for the stubby and 91 × 124 for the hex): row 1 = gear; row 2 = mount (upright), cap (flipped top-down), crank handle (standing, selected style), crank insert (lying on its flat). With `crank_enabled = false` the original one-row layout is kept. |
 
@@ -115,7 +115,7 @@ cone (half-angle 27.48°) from the peak to z = 5.108, both meeting the bore wall
 45° cone to r 2.8 at the flat top z = 13.2. D-flat at y = −2.5926 with 45° bevels at the bottom
 (z 0 to 0.6) and top (z 12.6 to 13.2) so the part can be printed lying on that flat. A slot
 `|x| ≤ 1.25` from z = 5.945 to the top splits the shaft into two flexible legs. Each leg
-carries a barb centred at 30° / 150°, spanning z = 9.892 to 12.600 (assembly z 12.592 to
+carries a barb centerd at 30° / 150°, spanning z = 9.892 to 12.600 (assembly z 12.592 to
 15.300), peaking at r 4.65 at z = 10.196 (assembly 12.896). The barb's outer face is the same
 double cone as the handle pocket; its angular half-width runs from the full pocket width (30°)
 at the root to 15.93° at the peak, then narrows toward the tip; its side edges blend down to
@@ -144,7 +144,7 @@ same gear hole**. Only the outer shape of the handle changes.
 
 \* Rough comparison of static bending load on the handle: horizontal force at the grip
 height × lever arm divided by the section modulus of the weakest horizontal section
-(normalised to the original = 0.377; smaller is stronger). Layer lines are horizontal in
+(normalized to the original = 0.377; smaller is stronger). Layer lines are horizontal in
 every standing print, so the printed strength is dominated by the cross-section at the
 height where the handle bends: the original's Ø6 waist gives ~21 mm³ of section modulus, the
 stubby neck ~150 mm³, the hex knob ~393 mm³ across its 15.6 mm flats just above the pockets.
@@ -258,7 +258,7 @@ are in the `/* [Hidden] */` section for deeper fit/snap/mechanism tuning.
 | `crank_snap_depth` | 1.15 | Radial depth of the snap pockets beyond the bore wall. |
 | `crank_snap_catch_angle` | 76.33 | Half-angle from the crank axis of the undercut catch cone. |
 | `crank_snap_release_angle` | 27.48 | Half-angle from the crank axis of the lead-in slope cone. |
-| `crank_snap_angle` | 30 | Centre angle of the first barb/pocket; the second one sits at 180 − angle. |
+| `crank_snap_angle` | 30 | Center angle of the first barb/pocket; the second one sits at 180 − angle. |
 | `crank_snap_pocket_angle` | 60 | Angular width of each snap pocket in the handle bore. |
 | `crank_snap_barb_angle` | 31.86 | Angular width of the barb arc at its widest point. |
 
@@ -317,7 +317,7 @@ cross-sections (`_crank_barb_stations`). Each cross-section is an outer arc at r
 (the same double cone as the snap pocket), two straight side edges, and an inner arc that is
 buried 0.35 mm inside the shaft so the union with the shaft is clean (`r_e = shaft_r − 0.35`).
 
-Angular half-widths relative to the barb centre (calibrated against the Fusion insert):
+Angular half-widths relative to the barb center (calibrated against the Fusion insert):
 
 * **Catch zone** (root → widest point, normalized height s = 0…1):
   * outer arc: 30° → `crank_snap_barb_angle / 2` following the measured taper
@@ -404,7 +404,7 @@ level of the mesh chord error):
   on 517 mm²). The reference gear equals the current base gear minus the two hole cylinders.
 * **Crank insert**: slices perpendicular to the axis, horizontal slices in print orientation
   and x-slices: max 0.08 mm² on 25–50 mm² slices — the barb loft reproduces the freeform
-  barbs to within hundredths of a millimetre.
+  barbs to within hundredths of a millimeter.
 * **Crank handle**: horizontal slices max 0.47 mm² on 74 mm² (at the bore ceiling, 0.6%),
   radial slices through the axis max 0.25 mm² on 188 mm² (0.13%). The grip profile
   (27-point Hermite spline) deviates from the Fusion surface of revolution by at most
@@ -470,7 +470,7 @@ into the pocket wall, …). The original suite still passes unchanged, and
 | --- | --- |
 | `../Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Archived base snapshot, validated against the STEP exports. 54 Customizer parameters. |
 | `../Previous Versions/magnet_gear_features.scad` (crank feature) | Archived crank-only snapshot. 93 parameters = 54 base + 39 under `Features - Crank`. Superseded by the active model. |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern` and `Features - Finger Hole` added (7 patterns + none, 8 pattern parameters incl. preview/export colours, 5 finger hole parameters; 106 parameters total: 49 exposed in the Customizer and 57 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern` and `Features - Finger Hole` added (7 patterns + none, 8 pattern parameters incl. preview/export colors, 6 finger hole parameters; 107 parameters total: 50 exposed in the Customizer and 57 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
 | Crank feature (defaults) | Validated against `Crank Components.step`, `Old Gear Design with Crank - Combined.step` and `Old Gear Design with Crank Hole.step` (numbers in the validation section above). |
 | `crank_style` | `original` (Fusion knob, default), `stubby` (thick-necked mushroom knob), `hex` (tapered hexagonal knob). All interchangeable on the same insert/gear hole. |
 | Removed experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were removed; they no longer exist in the code and the validation suite asserts that `wheel`/`wing` are rejected. |
@@ -484,7 +484,7 @@ Dropdown option lists stay in a trailing `// [option, ...]` comment on the assig
 (`part`, `gear_pattern`, `crank_style`).
 
 Parameters not intended for routine Customizer use are kept with their description lines
-in a single `/* [Hidden] */` section before the derived-values banner (57 of the 106 at
+in a single `/* [Hidden] */` section before the derived-values banner (57 of the 107 at
 present). OpenSCAD omits that section from the Customizer, but the assignments remain
 ordinary top-level variables, so `-D name=value` still overrides them. To expose one,
 move its description + assignment pair into the matching `/* [Group] */` section above;

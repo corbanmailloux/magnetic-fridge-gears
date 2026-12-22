@@ -2,14 +2,14 @@
 //  Magnetic Fridge Gears  --  parametric OpenSCAD conversion of the Fusion 360
 //  design "Magnet Gear - Back Screwed" (Mount - Base, Mount - Cap and Gear).
 //
-//  Units: millimetres / degrees.
+//  Units: millimeters / degrees.
 //
 //  Three printed parts:
 //    * mount : base that holds the magnets (paused print) and the center post
 //    * cap   : press-fits over the post teeth and is screwed on from the back
 //    * gear  : spur gear with back cutaways for the mount flange and bearing
 //
-//  Parts are modelled in the coordinate system of the original Fusion exports:
+//  Parts are modeled in the coordinate system of the original Fusion exports:
 //    * mount : top face at z = 0, body below, post pointing +z
 //    * cap   : bottom (bore) face at z = 0, top face at z = cap_height
 //    * gear  : back face at z = 0, front face at z = gear_thickness
@@ -22,9 +22,9 @@
 //  the existing ones.
 //
 //  The pattern is sized for multi-color FDM printing face down: the pattern
-//  colours occupy only the first gear_pattern_depth mm at the gear front face
+//  colors occupy only the first gear_pattern_depth mm at the gear front face
 //  (default 0.8 mm, configurable 0 - 2 mm); above that depth the gear body is
-//  one colour.  For export, "gear" contains the body and every pattern object
+//  one color.  For export, "gear" contains the body and every pattern object
 //  in the same coordinate frame (export 3MF for colored objects); the parts
 //  "gear_body", "gear_pattern_1" and "gear_pattern_2" export the same layers
 //  separately for STL workflows, still aligned to the same origin.
@@ -62,7 +62,7 @@ magnet_thickness = 2.0;
 magnet_extra_height = 0.7;
 // Material between magnet pocket bottom and bottom of the mount
 magnet_bottom_wall_thickness = 0.2;
-// Radius at which the magnet centres sit
+// Radius at which the magnet centers sit
 magnet_center_radius = 10.7375;
 
 /* [Mount - Center Post] */
@@ -110,7 +110,7 @@ gear_pattern_depth = 0.8;
 gear_pattern_line_width = 1.8;
 // Pattern rotation about the gear axis (deg)
 gear_pattern_rotation = 0;
-// Clearance between the pattern and the centre hole, crank hole, finger hole and tooth roots (mm)
+// Clearance between the pattern and the center hole, crank hole, finger hole and tooth roots (mm)
 gear_pattern_margin = 0.8;
 // Preview/export color of the gear body (hex)
 pattern_body_preview_color = "#3d7fb8";
@@ -148,6 +148,8 @@ crank_hex_height = 17;
 finger_hole_enabled = false;
 // Through-hole diameter for spinning the gear by fingertip
 finger_hole_diameter = 15;
+// Number of finger holes evenly spaced around the gear
+finger_hole_count = 1;
 // Placement radius: distance from the gear axis to the finger hole axis
 finger_hole_placement_radius = 21;
 // Angle of the finger hole axis (deg from +X)
@@ -169,7 +171,7 @@ print_plate_spacing = 4;
 mount_bottom_chamfer = 0.6;
 // 45 deg chamfer on the outer top edge
 mount_top_chamfer = 1.077;
-// Angle of the first magnet centre (deg from +X)
+// Angle of the first magnet center (deg from +X)
 magnet_start_angle = 90;
 // Width of the keyhole slot and vent window over each magnet (= magnet_diameter / sqrt(10))
 magnet_slot_width = 3.1939;
@@ -191,7 +193,7 @@ center_post_teeth_gap_angle = 40;
 center_post_teeth_height = 1.5;
 // Draft angle on every tooth face (deg)
 center_post_teeth_taper = 7;
-// Angle of the first tooth centre (deg)
+// Angle of the first tooth center (deg)
 center_post_teeth_rotation = 45;
 
 // --- Gear --------------------------------------------------------------
@@ -269,7 +271,7 @@ crank_snap_depth = 1.15;
 crank_snap_catch_angle = 76.33;
 // Half-angle from the crank axis of the lead-in slope cone
 crank_snap_release_angle = 27.48;
-// Centre angle of the first barb/pocket; the second one sits at 180 - angle
+// Center angle of the first barb/pocket; the second one sits at 180 - angle
 crank_snap_angle = 30;
 // Angular width of each snap pocket in the handle bore
 crank_snap_pocket_angle = 60;
@@ -283,7 +285,7 @@ crank_hex_top_across_flats = 14.0;
 crank_hex_top_chamfer = 1.6;
 // Hex: 45 deg chamfer around the bottom edge
 crank_hex_bottom_chamfer = 0.5;
-// Hex: rotation about the crank axis (deg; 0 = corner towards +X, flat towards the D-flat)
+// Hex: rotation about the crank axis (deg; 0 = corner toward +X, flat toward the D-flat)
 crank_hex_rotation = 0;
 
 // ============================================================================
@@ -381,9 +383,15 @@ crank_handle_half_x = crank_style == "stubby" ? _crank_stubby_max_r() : crank_st
 crank_handle_half_y = crank_handle_half_x; // all handle styles fit in a circle of this radius
 
 // --- finger hole feature ------------------------------------------------------
+finger_hole_n = max(1, floor(finger_hole_count)); // safe loop count when the parameter is invalid
 finger_hole_r = finger_hole_diameter / 2;
-finger_hole_cx = finger_hole_placement_radius * cos(finger_hole_angle); // finger axis in gear coordinates
+finger_hole_cx = finger_hole_placement_radius * cos(finger_hole_angle); // first finger hole axis in gear coordinates
 finger_hole_cy = finger_hole_placement_radius * sin(finger_hole_angle);
+finger_hole_centers = [for (i = [0:finger_hole_n - 1])
+    _polar(finger_hole_placement_radius, finger_hole_angle + i * 360 / finger_hole_n)];
+finger_hole_spacing = finger_hole_n > 1
+    ? 2 * finger_hole_placement_radius * sin(180 / finger_hole_n) // chord between adjacent hole axes
+    : 0;
 finger_hole_outer_r = finger_hole_r + finger_hole_chamfer; // face opening radius incl. chamfer
 
 // --- pattern feature ----------------------------------------------------------
@@ -575,6 +583,8 @@ assert(!crank_active || crank_style != "hex" || (_crank_hex_inradius(crank_snap_
     "crank_hex taper too strong: hex too narrow around the snap pockets (increase crank_hex_top_across_flats / crank_hex_across_flats or lower crank_hex_height)");
 
 // --- finger hole feature (only checked when the finger hole is enabled) ------
+assert(!finger_hole_enabled || (finger_hole_count >= 1 && floor(finger_hole_count) == finger_hole_count),
+    str("finger_hole_count must be a whole number >= 1 (got ", finger_hole_count, ")"));
 assert(!finger_hole_enabled || (finger_hole_diameter > 2),
     str("finger_hole_diameter must be > 2 mm (got ", finger_hole_diameter, ")"));
 assert(!finger_hole_enabled || (finger_hole_placement_radius > 0),
@@ -592,10 +602,16 @@ assert(!finger_hole_enabled || (finger_hole_placement_radius + finger_hole_outer
     str("finger hole would cut into the tooth roots: finger_hole_placement_radius (", finger_hole_placement_radius,
         ") + hole + chamfer radius (", finger_hole_outer_r, ") must stay below gear_rf - 0.1 (",
         gear_rf - 0.1, ")"));
+assert(!finger_hole_enabled || finger_hole_n <= 1 ||
+    (finger_hole_spacing > 2 * finger_hole_outer_r + 0.1),
+    str("finger holes would overlap: count ", finger_hole_count, " gives adjacent axis spacing ",
+        finger_hole_spacing, " mm, which must exceed 2 * finger_hole_outer_r + 0.1 (",
+        2 * finger_hole_outer_r + 0.1, ") (reduce finger_hole_count or the hole diameter/chamfer)"));
 assert(!(finger_hole_enabled && crank_enabled) ||
-    (norm([finger_hole_cx - crank_cx, finger_hole_cy - crank_cy]) > finger_hole_outer_r + crank_counterbore_r + 0.1),
+    (min([for (p = finger_hole_centers) norm([p[0] - crank_cx, p[1] - crank_cy])])
+        > finger_hole_outer_r + crank_counterbore_r + 0.1),
     str("finger hole overlaps the crank counterbore: increase the angular separation (finger_hole_angle ",
-        finger_hole_angle, ", crank_hole_angle ", crank_hole_angle, ") or reduce the hole diameters"));
+        finger_hole_angle, ", crank_hole_angle ", crank_hole_angle, ") or reduce the hole diameters/count"));
 
 // --- pattern feature ----------------------------------------------------------
 assert(gear_pattern == "none" || gear_pattern == "spiral" || gear_pattern == "radioactive" ||
@@ -620,13 +636,13 @@ assert(!pattern_active || (gear_pattern_depth < gear_thickness - gear_back_pocke
 assert(part != "gear_pattern_1" || (pattern_active && _pattern_slot_count() >= 1),
     "part='gear_pattern_1' needs a pattern with depth > 0 (set gear_pattern and gear_pattern_depth)");
 assert(part != "gear_pattern_2" || (pattern_active && _pattern_slot_count() >= 2),
-    str("part='gear_pattern_2' needs a two-colour pattern with depth > 0 (selected pattern has ",
-        _pattern_slot_count(), " pattern colour layer(s))"));
+    str("part='gear_pattern_2' needs a two-color pattern with depth > 0 (selected pattern has ",
+        _pattern_slot_count(), " pattern color layer(s))"));
 assert(part != "print_plate_pattern_1" || (pattern_active && _pattern_slot_count() >= 1),
     "part='print_plate_pattern_1' needs a pattern with depth > 0 (set gear_pattern and gear_pattern_depth)");
 assert(part != "print_plate_pattern_2" || (pattern_active && _pattern_slot_count() >= 2),
-    str("part='print_plate_pattern_2' needs a two-colour pattern with depth > 0 (selected pattern has ",
-        _pattern_slot_count(), " pattern colour layer(s))"));
+    str("part='print_plate_pattern_2' needs a two-color pattern with depth > 0 (selected pattern has ",
+        _pattern_slot_count(), " pattern color layer(s))"));
 
 // ============================================================================
 //  2D helpers
@@ -634,7 +650,7 @@ assert(part != "print_plate_pattern_2" || (pattern_active && _pattern_slot_count
 // Involute function inv(a) = tan(a) - a, for angle a in degrees (result in radians)
 function _inv(a_deg) = tan(a_deg) - a_deg * PI / 180;
 
-// Polar angle (deg) of the tooth flank measured from the tooth centreline
+// Polar angle (deg) of the tooth flank measured from the tooth centerline
 function _flank_theta_deg(r, z, pa_deg, rb) =
     90 / z + (_inv(pa_deg) - _inv(acos(min(1, rb / r)))) * 180 / PI;
 
@@ -644,7 +660,7 @@ function _rot2(p, a_deg) = [p[0] * cos(a_deg) - p[1] * sin(a_deg), p[0] * sin(a_
 
 // ----------------------------------------------------------------------------
 //  Gear outline: true involute flanks, radial step from root to base circle
-//  (when base circle > root circle), root arcs, tip lands. Tooth 0 is centred
+//  (when base circle > root circle), root arcs, tip lands. Tooth 0 is centerd
 //  on +X, matching the exported STEP.
 // ----------------------------------------------------------------------------
 function gear_outline() =
@@ -660,7 +676,7 @@ function gear_outline() =
         n = gear_flank_steps,
         rs = [for (i = [0:n]) r_start + (ra - r_start) * i / n],
         as = [for (r = rs) _flank_theta_deg(r, z, gear_pressure_angle, rb)],
-        // One tooth plus the root arc that follows it (tooth centred on +X)
+        // One tooth plus the root arc that follows it (tooth centerd on +X)
         unit = concat(
             [for (j = [0:gear_root_steps - 1])
                 _polar(rf, -pitch + a0 + j * (pitch - 2 * a0) / gear_root_steps)],
@@ -709,7 +725,7 @@ function cap_profile() =
 // ============================================================================
 //  Mount - Base
 // ============================================================================
-// One magnet pocket (plus its raised strip and vent window), magnet centre on
+// One magnet pocket (plus its raised strip and vent window), magnet center on
 // the +X axis. z range: magnet_pocket_bottom_z ... magnet_window_roof_z.
 //   * cylindrical pocket for the magnet, roof at magnet_roof_z
 //   * strip  = (circle intersected with a radial slot) going magnet_vent_step higher
@@ -735,7 +751,7 @@ module magnet_pocket_cut() {
 }
 
 // One drive tooth on top of the center post, before rotation.
-// Local frame: tooth centred on +X, z = 0 at the post top.
+// Local frame: tooth centerd on +X, z = 0 at the post top.
 // The outer and inner faces are drafted cones; the two radial side faces lean
 // inward by center_post_teeth_taper degrees, pivoting on the post top plane.
 module _drive_tooth_profile(half_angle, taper_deg, height) {
@@ -814,7 +830,7 @@ function cap_recess_meridian() =
         ? [[0, 0], [r + c, 0], [r, c], [r, h], [0, h]]
         : [[0, 0], [r, 0], [r, h], [0, h]];
 
-// One drive recess in the cap underside, centred on +X, before rotation.
+// One drive recess in the cap underside, centerd on +X, before rotation.
 // A sector of the annulus [cap_recess_r_in, post_r] cut upward from the bore
 // ceiling, with a 45 deg chamfer on its outer opening edge (z local to the
 // bore ceiling).
@@ -877,7 +893,7 @@ module gear_blank() {
 
 // Gear solid without any face pattern (base gear + crank hole when enabled).
 // The pattern feature carves its inlays out of this and adds them back as
-// coloured pattern objects; with no pattern this is the complete gear.
+// colored pattern objects; with no pattern this is the complete gear.
 module gear_core() {
     difference() {
         gear_blank();
@@ -1022,26 +1038,28 @@ module gear_crank_hole_cut() {
 }
 
 // ---- gear finger hole --------------------------------------------------------
-// Simple through hole in the gear with 45 deg chamfers on the front and back
-// face edges. Chamfer cones start eps outside the faces so the cylinder and
-// cone cutters overlap cleanly, and pass exactly through the nominal face
-// opening radius r + chamfer at z = 0 and z = gear_thickness.
+// One or more simple through holes in the gear, evenly spaced around the gear
+// axis, with 45 deg chamfers on the front and back face edges. Chamfer cones
+// start eps outside the faces so the cylinder and cone cutters overlap cleanly,
+// and pass exactly through the nominal face opening radius r + chamfer at
+// z = 0 and z = gear_thickness.
 module gear_finger_hole_cut() {
     r = finger_hole_r;
     c = finger_hole_chamfer;
     t = gear_thickness;
-    translate([finger_hole_cx, finger_hole_cy, 0]) {
-        // straight through bore
-        translate([0, 0, -eps]) cylinder(h = t + 2 * eps, r = r);
-        if (c > eps) {
-            // 45 deg chamfer at the back face (z = 0)
-            translate([0, 0, -eps])
-                cylinder(h = c + eps, r1 = r + c + eps, r2 = r);
-            // 45 deg chamfer at the front face (z = t)
-            translate([0, 0, t - c])
-                cylinder(h = c + eps, r1 = r, r2 = r + c + eps);
+    for (p = finger_hole_centers)
+        translate([p[0], p[1], 0]) {
+            // straight through bore
+            translate([0, 0, -eps]) cylinder(h = t + 2 * eps, r = r);
+            if (c > eps) {
+                // 45 deg chamfer at the back face (z = 0)
+                translate([0, 0, -eps])
+                    cylinder(h = c + eps, r1 = r + c + eps, r2 = r);
+                // 45 deg chamfer at the front face (z = t)
+                translate([0, 0, t - c])
+                    cylinder(h = c + eps, r1 = r, r2 = r + c + eps);
+            }
         }
-    }
 }
 
 // ---- crank handle ------------------------------------------------------------
@@ -1175,7 +1193,7 @@ function _crank_barb_outer_r(z) =
     let (zp = crank_snap_barb_peak_i, R = crank_snap_r_peak)
     z <= zp ? R - (zp - z) * crank_snap_mc : R - (z - zp) * crank_snap_mr;
 
-// Half-angle (deg, relative to the barb centre) of the outer arc at height z
+// Half-angle (deg, relative to the barb center) of the outer arc at height z
 function _crank_barb_outer_half(z) =
     let (zp = crank_snap_barb_peak_i, dz = crank_snap_barb_dz_lo,
          s = max(0, min(1, (z - (zp - dz)) / dz)),
@@ -1184,7 +1202,7 @@ function _crank_barb_outer_half(z) =
         ? crank_snap_pocket_half - (crank_snap_pocket_half - crank_snap_barb_half) * _crank_barb_taper(s)
         : crank_snap_angle - asin(min(1, _crank_barb_yb() / R));
 
-// Half-angle (deg, relative to the barb centre) where the barb meets the shaft
+// Half-angle (deg, relative to the barb center) where the barb meets the shaft
 function _crank_barb_inner_half(z) =
     let (zp = crank_snap_barb_peak_i, dzlo = crank_snap_barb_dz_lo, dzhi = crank_snap_barb_dz_hi,
          s = (z - (zp - dzlo)) / dzlo, u = max(0, min(1, (z - zp) / dzhi)),
@@ -1196,7 +1214,7 @@ function _crank_barb_inner_half(z) =
         : peak_half + (tip_half - peak_half) * u;
 
 // Cross-section of one barb at insert-local height z, relative to the barb
-// centre: outer arc (lo -> hi) followed by the inner arc buried in the shaft
+// center: outer arc (lo -> hi) followed by the inner arc buried in the shaft
 // (hi -> lo), both arcs sampled with the same number of points.
 function _crank_barb_ring(z) =
     let (rs = crank_insert_shaft_r, re = rs - 0.35,
@@ -1222,7 +1240,7 @@ function _crank_barb_stations() =
         [for (u = [0.08, 0.18, 0.3, 0.43, 0.57, 0.71, 0.85, 0.99]) zp + dzhi * u]
     );
 
-// One snap barb as a lofted solid (polyhedron), centred on +X
+// One snap barb as a lofted solid (polyhedron), centerd on +X
 module _crank_barb() {
     zs = _crank_barb_stations();
     rings = [for (z = zs) _crank_barb_ring(z)];
@@ -1260,7 +1278,7 @@ module _crank_insert_flat_cut() {
         linear_extrude(height = 2 * big, center = true) polygon(pts);
 }
 
-// Crank insert, modelled with its axis along +Z and the D-flat facing -Y,
+// Crank insert, modeled with its axis along +Z and the D-flat facing -Y,
 // z = 0 at the bottom of the head.
 module crank_insert() {
     hh = crank_insert_head_height;
@@ -1291,7 +1309,7 @@ module crank_insert() {
 }
 
 // Crank insert in print orientation: lying on its D-flat (z = 0), footprint
-// centred on the origin, axis along Y.
+// centerd on the origin, axis along Y.
 module crank_insert_print() {
     translate([0, crank_insert_length / 2, crank_insert_flat])
         rotate([90, 0, 0]) crank_insert();
@@ -1300,7 +1318,7 @@ module crank_insert_print() {
 //  Pattern (feature)
 //    * front face carries a thin inlaid pattern for multi-color printing
 //    * gear_body : gear_core minus the pattern inlays (recess from the front face)
-//    * _pattern_slot_inlay(k) : pattern colour layer k (1 or 2) filling that recess
+//    * _pattern_slot_inlay(k) : pattern color layer k (1 or 2) filling that recess
 //
 //  Pattern-local frame: XY is the gear front face, +Z points out of the face.
 //  All pattern geometry is clipped in 2D to the full-thickness face annulus
@@ -1310,7 +1328,7 @@ module crank_insert_print() {
 //  exact original gear solid and never touch the back-pockets or thin front wall.
 // ----------------------------------------------------------------------------
 
-// Number of pattern colour layers (objects) for the selected pattern
+// Number of pattern color layers (objects) for the selected pattern
 function _pattern_slot_count() =
     gear_pattern == "spiral" ? 2
     : gear_pattern == "sunburst" ? 2
@@ -1344,8 +1362,8 @@ function _pat_stroke_pts(pts, width) =
             [pts[i][0] - nx * hw, pts[i][1] - ny * hw]]
     );
 
-// ---- pattern shape builders (slot 1 / slot 2 are separate colour layers) -----
-// Two-arm Archimedean spiral: one arm per colour layer; the radial pitch adapts
+// ---- pattern shape builders (slot 1 / slot 2 are separate color layers) -----
+// Two-arm Archimedean spiral: one arm per color layer; the radial pitch adapts
 // to the stroke width so the arms never touch.
 function _pat_spiral_arm_pts(r0, r1, a0, turns, width, n) =
     let (hw = width / 2)
@@ -1368,7 +1386,7 @@ module _pat_spiral(slot) {
             polygon(_pat_spiral_arm_pts(r0, r1, 180 * arm, turns, w, n));
 }
 
-// Classic trefoil: hub ring around the centre hole and three 60 degree blades.
+// Classic trefoil: hub ring around the center hole and three 60 degree blades.
 module _pat_radioactive(slot) {
     if (slot == 1) {
         w = gear_pattern_line_width;
@@ -1404,7 +1422,7 @@ module _pat_eccentric(slot) {
     }
 }
 
-// Six curved pinwheel vanes, alternating colour layers.
+// Six curved pinwheel vanes, alternating color layers.
 module _pat_pinwheel(slot) {
     w = 1.6 * gear_pattern_line_width;
     r0 = max(pattern_inner_r + 0.5 * w, 0.24 * pattern_outer_r);
@@ -1420,7 +1438,7 @@ module _pat_pinwheel(slot) {
         }
 }
 
-// Inner ring plus 16 tapered rays, alternating colour layers.
+// Inner ring plus 16 tapered rays, alternating color layers.
 module _pat_sunburst(slot) {
     w = gear_pattern_line_width;
     n_rays = 16;
@@ -1434,7 +1452,7 @@ module _pat_sunburst(slot) {
                 polygon([[r_start, -w / 2], [r_end, -0.85 * w], [r_end, 0.85 * w], [r_start, w / 2]]);
 }
 
-// Six tapered petals around the axis, alternating colour layers.
+// Six tapered petals around the axis, alternating color layers.
 function _pat_petal_pts(r0, r1, hw, n) =
     let (left = [for (i = [1:n - 1])
                     let (t = i / n, x = r0 + (r1 - r0) * t, y = hw * pow(sin(180 * t), 0.65))
@@ -1494,7 +1512,7 @@ module _pat_slot_2d(slot) {
 
 // Safe face area: annulus between the full-thickness front wall and the tooth
 // roots, minus a clearance ring around the crank hole when the crank is
-// enabled and around the finger hole when the finger hole is enabled.
+// enabled and around every finger hole when the finger hole is enabled.
 module _pattern_clip_2d() {
     difference() {
         circle(r = pattern_outer_r);
@@ -1502,11 +1520,12 @@ module _pattern_clip_2d() {
         if (crank_enabled)
             translate([crank_cx, crank_cy]) circle(r = pattern_crank_keepout_r);
         if (finger_hole_enabled)
-            translate([finger_hole_cx, finger_hole_cy]) circle(r = pattern_finger_keepout_r);
+            for (p = finger_hole_centers)
+                translate([p[0], p[1]]) circle(r = pattern_finger_keepout_r);
     }
 }
 
-// 2D shape of one colour layer in the gear frame (rotated + clipped)
+// 2D shape of one color layer in the gear frame (rotated + clipped)
 module _pattern_slot_shape(slot) {
     intersection() {
         rotate([0, 0, gear_pattern_rotation]) _pat_slot_2d(slot);
@@ -1514,7 +1533,7 @@ module _pattern_slot_shape(slot) {
     }
 }
 
-// Inlay solid for one colour layer: exact prism of gear_pattern_depth at the
+// Inlay solid for one color layer: exact prism of gear_pattern_depth at the
 // gear front face (top flush with z = gear_thickness)
 module _pattern_slot_inlay(slot) {
     translate([0, 0, gear_thickness - gear_pattern_depth])
@@ -1546,9 +1565,9 @@ module gear_body() {
         gear_core();
 }
 
-// Colored composite: body + all pattern colour layers, aligned in gear frame.
+// Colored composite: body + all pattern color layers, aligned in gear frame.
 // Exported as 3MF, OpenSCAD preserves the object colors on the union faces;
-// exported as STL, the union is the complete (single-colour) patterned gear.
+// exported as STL, the union is the complete (single-color) patterned gear.
 module gear_with_pattern() {
     color(pattern_body_preview_color) gear_body();
     if (pattern_active) {
@@ -1674,7 +1693,7 @@ module print_plate() {
 // ============================================================================
 //  Top-level output
 // ============================================================================
-// Every component (and every pattern colour layer) is emitted as its own
+// Every component (and every pattern color layer) is emitted as its own
 // top-level statement. With OpenSCAD's experimental "lazy-union" feature
 // enabled (GUI: Preferences -> Features -> lazy-union; CLI: --enable
 // lazy-union), a 3MF export keeps each statement as a separate object/part so

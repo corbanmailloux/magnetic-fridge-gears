@@ -27,7 +27,7 @@ The base `part` values (all also available in the active model):
 | `"gear"` | Spur gear, back face on z = 0 (print orientation). |
 | `"print_plate"` | All three parts laid out on z = 0, ready to slice: mount upright, cap flipped top-down, gear back-down. Footprint 144 × 85 mm. |
 
-All dimensions are in millimetres and degrees.
+All dimensions are in millimeters and degrees.
 
 ---
 
@@ -118,8 +118,8 @@ file hard-coded it).
 | `magnet_thickness` | 2.0 | `magnet_thickness` | Magnet thickness (use 2.9 for 10×3 magnets). |
 | `magnet_extra_height` | 0.7 | `tol_enclosed_magnet_height` | Pocket height above the magnet before the roof starts (room to bridge over the magnet). |
 | `magnet_bottom_wall_thickness` | 0.2 | `magnet_bottom_wall_thickness` | Material between the magnet pocket bottom and the bottom of the mount. |
-| `magnet_center_radius` | 10.7375 | sketch dim | Radius at which the magnet centres sit. |
-| `magnet_start_angle` | 90 | sketch | Angle of the first magnet centre (the other magnets follow at `360/num_magnets`). |
+| `magnet_center_radius` | 10.7375 | sketch dim | Radius at which the magnet centers sit. |
+| `magnet_start_angle` | 90 | sketch | Angle of the first magnet center (the other magnets follow at `360/num_magnets`). |
 | `magnet_slot_width` | 3.1939 | sketch dim (`= magnet_diameter/√10`) | Width of the raised strip and of the square vent window over each magnet. |
 | `magnet_vent_step` | 0.4 | sketch dims (three 0.4 dims) | Height of each of the two vent steps above the pocket roof. Set to 0 for plain pockets. |
 
@@ -143,7 +143,7 @@ Magnet pocket geometry (from the bottom up, mount-local z): bottom wall → cyli
 | `center_post_teeth_gap_angle` | 40 | sketch 40° | Angular gap between adjacent teeth; tooth width = `360/teeth − gap`. |
 | `center_post_teeth_height` | 1.5 | extrude depth | Tooth height above the post top = depth of the cap recesses. |
 | `center_post_teeth_taper` | 7 | taper −7° | Draft angle on every tooth face (outer cone, inner cone and both side planes lean inward). |
-| `center_post_teeth_rotation` | 45 | sketch | Angle of the first tooth centre. |
+| `center_post_teeth_rotation` | 45 | sketch | Angle of the first tooth center. |
 
 ### Bearing
 
@@ -178,7 +178,7 @@ The tooth profile is a true involute with zero profile shift (tooth thickness at
 circle = half the circular pitch), no undercut shortcuts: from the root circle a radial step
 rises to the base circle when the base circle is larger than the root circle (as in the
 original 15-tooth gear), then the involute runs to the tip circle, the tip land closes the
-tooth. Tooth 0 is centred on +X, like the exported STEP. The tip chamfer trims the extruded
+tooth. Tooth 0 is centerd on +X, like the exported STEP. The tip chamfer trims the extruded
 profile with a 45° cone on a revolved blank, so the chamfer follows the involute flanks
 exactly as in Fusion.
 

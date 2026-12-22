@@ -1,10 +1,10 @@
 # Finger Hole Feature
 
-The **Finger Hole** is an optional simple through-hole in the gear face with a 45° chamfer
-on both edges, sized so a fingertip can spin the gear directly. It is modelled like the
-crank hole (placed by a radius and angle from the gear axis) but is just a smooth hole —
-there are no extra printed parts. It is included in the active generator
-[`../magnet_gear_generator.scad`](../magnet_gear_generator.scad).
+The **Finger Hole** is an optional simple through-hole (or ring of evenly spaced holes) in
+the gear face with a 45° chamfer on both edges, sized so a fingertip can spin the gear
+directly. It is modeled like the crank hole (placed by a radius and angle from the gear
+axis) but is just a smooth hole — there are no extra printed parts. It is included in the
+active generator [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad).
 
 The feature is opt-in: `finger_hole_enabled` defaults to `false`, so the base model,
 crank feature and face patterns are unchanged unless it is enabled. When enabled it is
@@ -22,11 +22,11 @@ part of the gear itself (`gear`, `gear_body`, `print_plate`, `print_plate_body` 
 
 ### Customizer
 
-A new group **`Features - Finger Hole`** (5 parameters) with no new `part` values:
+A new group **`Features - Finger Hole`** (6 parameters) with no new `part` values:
 
 | `part` | Effect with `finger_hole_enabled = true` |
 | --- | --- |
-| `"gear"` / `"gear_body"` | The gear includes the chamfered through-hole; each pattern colour layer is clipped clear of a clearance ring around the hole. |
+| `"gear"` / `"gear_body"` | The gear includes the chamfered through-hole(s); each pattern color layer is clipped clear of a clearance ring around every hole. |
 | `"print_plate"` / `"print_plate_body"` | Same gear (and pattern layers) in the existing print-plate layout; the layout itself is unchanged. |
 | `"assembly"` | The gear has the finger hole; mount, cap, crank and hardware are unchanged. |
 | `"mount"`, `"cap"`, `"crank_handle"`, `"crank_insert"` | Not affected. |
@@ -35,18 +35,25 @@ A new group **`Features - Finger Hole`** (5 parameters) with no new `part` value
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `finger_hole_enabled` | `false` | Add the chamfered fingertip through-hole to the gear (set `true` to enable the feature). |
-| `finger_hole_diameter` | `15` | Diameter of the straight through-hole (mm). |
-| `finger_hole_placement_radius` | `21` | Placement radius: distance from the gear axis to the finger-hole axis (mm). |
-| `finger_hole_angle` | `90` | Angle of the finger-hole axis from +X in the gear frame (deg), same convention as `crank_hole_angle`. |
-| `finger_hole_chamfer` | `1.5` | 45° chamfer size on both the front and back edges of the hole (mm; `0` = sharp edges). |
+| `finger_hole_enabled` | `false` | Add the chamfered fingertip through-hole(s) to the gear (set `true` to enable the feature). |
+| `finger_hole_diameter` | `15` | Diameter of each straight through-hole (mm). |
+| `finger_hole_count` | `1` | Number of finger holes, evenly spaced around the gear (whole number ≥ 1). Hole `k` is at angle `finger_hole_angle + k × 360 / finger_hole_count`. |
+| `finger_hole_placement_radius` | `21` | Placement radius: distance from the gear axis to each finger-hole axis (mm). |
+| `finger_hole_angle` | `90` | Angle of the first finger-hole axis from +X in the gear frame (deg), same convention as `crank_hole_angle`. |
+| `finger_hole_chamfer` | `1.5` | 45° chamfer size on both the front and back edges of each hole (mm; `0` = sharp edges). |
 
 ### Derived values
 
 ```
-finger_hole_r          = finger_hole_diameter / 2
-finger_hole_cx, _cy    = finger_hole_placement_radius * (cos, sin)(finger_hole_angle)
-finger_hole_outer_r    = finger_hole_r + finger_hole_chamfer     (opening radius at each face)
+finger_hole_n            = max(1, floor(finger_hole_count))  (safe loop count; invalid counts stopped by assertions)
+finger_hole_r            = finger_hole_diameter / 2
+finger_hole_cx, _cy      = finger_hole_placement_radius * (cos, sin)(finger_hole_angle)
+finger_hole_centers      = [ _polar(finger_hole_placement_radius, finger_hole_angle + i * 360 / finger_hole_n)
+                             for i = 0 .. finger_hole_n - 1 ]
+finger_hole_spacing      = finger_hole_n > 1
+                           ? 2 * finger_hole_placement_radius * sin(180 / finger_hole_n)
+                           : 0                                (axis spacing between adjacent holes)
+finger_hole_outer_r      = finger_hole_r + finger_hole_chamfer     (opening radius at each face)
 pattern_finger_keepout_r = finger_hole_enabled
                            ? finger_hole_outer_r + gear_pattern_margin
                            : 0
@@ -62,9 +69,13 @@ z = `gear_thickness` (10 mm at defaults).
 * A straight cylindrical bore of radius `finger_hole_r` runs through the gear.
 * Each face edge has a 45° chamfer of size `finger_hole_chamfer`: the radius expands
   linearly from `finger_hole_r` at `z = chamfer` to `finger_hole_r + chamfer` at the face.
-* The bore and both chamfers are a single subtraction from `gear_core()`, so the hole is a
-  true through-hole and its edges are chamfered on both the front (fingertip) side and the
-  back side.
+* The bore and both chamfers are subtracted from `gear_core()` per hole in
+  `finger_hole_centers`, so each is a true through-hole chamfered on both the front
+  (fingertip) side and the back side.
+* With `finger_hole_count > 1`, identical holes are placed at evenly spaced angles around
+  the gear axis (`finger_hole_angle + k × 360 / count`), all at the same placement radius.
+  The array starts at `finger_hole_angle`, so rotating that angle rotates the whole pattern
+  of holes.
 
 ```
    gear front face (z = 10)       Ø18.0 opening at 45 deg chamfer
@@ -76,9 +87,12 @@ z = `gear_thickness` (10 mm at defaults).
         /---       ---\           back face (z = 0): Ø18.0 opening at 45 deg chamfer
 ```
 
-Defaults: hole axis at radius 21 mm, angle 90° → `(0, 21)`; bore Ø15 × 10 mm; 1.5 mm 45°
-chamfers at both ends (7.0 mm straight section). The hole removes 1 794.44 mm³ at the
-default 96 segments (gear volume 37 920.077 → 36 125.636 mm³).
+Defaults (`finger_hole_count = 1`): hole axis at radius 21 mm, angle 90° → `(0, 21)`;
+bore Ø15 × 10 mm; 1.5 mm 45° chamfers at both ends (7.0 mm straight section). One hole
+removes 1 794.44 mm³ at 96 segments (gear volume 37 920.077 → 36 125.636 mm³); multiple
+disjoint holes are additive (at 128 segments, three default holes remove 5 384.78 mm³).
+With the default geometry, the non-overlap spacing allows counts 1–7 (count 7 has
+18.22 mm between adjacent axes versus the 18.1 mm minimum); count 8 fails.
 
 ### Clearances at defaults
 
@@ -92,24 +106,27 @@ from the gear axis:
   depth 1.7 mm from the back face). The through wall there is still
   `gear_thickness − gear_back_pocket_depth` = 8.3 mm, and the outer part of the hole
   (radius > 18 mm) opens straight through.
-* with the crank enabled at its defaults (axis radius 24.625 mm, angle 132°), the two
-  axes are 16.70 mm apart, while the finger envelope + crank counterbore radii sum to
-  9.0 + 5.65 = 14.65 mm — about 2.0 mm of clearance.
+* with the crank enabled at its defaults (axis radius 24.625 mm, angle 132°), for a single
+  default hole the two axes are 16.70 mm apart, while the finger envelope + crank
+  counterbore radii sum to 9.0 + 5.65 = 14.65 mm — about 2.0 mm of clearance. With
+  `finger_hole_count > 1`, every hole is checked and the nearest hole governs (for
+  example 2 holes at 90°/270° clear the crank; 6 holes at 60° spacing do not).
 
 ### Interaction with face patterns
 
 When both `finger_hole_enabled` and a pattern are active, `_pattern_clip_2d()` subtracts
-a clearance circle of radius `finger_hole_outer_r + gear_pattern_margin` around the
-finger-hole axis (9.8 mm at defaults). This is in addition to the pattern's normal inner
-and outer annulus and the crank-hole keepout (if the crank is enabled). Because the
-keepout covers the chamfer's full face radius, no pattern inlay enters the hole or
-overlaps the chamfer; `gear_body` + all pattern layers still sum exactly to the gear
-volume with the finger hole.
+a clearance circle of radius `finger_hole_outer_r + gear_pattern_margin` around every
+center in `finger_hole_centers` (9.8 mm at defaults). This is in addition to the pattern's
+normal inner and outer annulus and the crank-hole keepout (if the crank is enabled).
+Because each keepout covers the chamfer's full face radius, no pattern inlay enters a hole
+or overlaps its chamfer; `gear_body` + all pattern layers still sum exactly to the gear
+volume with the finger holes.
 
 At defaults the clearance circle spans radius ≈ 11.2 … 30.8 mm from the gear axis, so it
-cuts a visible circular gap in the pattern around the finger hole. Use `finger_hole_angle`
-(or `gear_pattern_rotation`) to align the gap with a pattern feature where applicable:
-the angle is measured from +X in the gear frame, independent of `gear_pattern_rotation`.
+cuts a visible circular gap in the pattern around each hole; with several holes, each gets
+the same gap. Use `finger_hole_angle` (or `gear_pattern_rotation`) to align the gaps with
+a pattern feature where applicable: the angle is measured from +X in the gear frame,
+independent of `gear_pattern_rotation`.
 
 ### Printing
 
@@ -125,30 +142,37 @@ the angle is measured from +X in the gear frame, independent of `gear_pattern_ro
 
 Only checked when `finger_hole_enabled` is `true`:
 
-* `finger_hole_diameter > 2` mm, `finger_hole_placement_radius > 0`, `finger_hole_chamfer ≥ 0`.
+* `finger_hole_count` is a whole number ≥ 1, `finger_hole_diameter > 2` mm,
+  `finger_hole_placement_radius > 0`, `finger_hole_chamfer ≥ 0`.
 * The chamfers leave a straight through section:
   `2 × finger_hole_chamfer < gear_thickness − 0.5`.
 * The full hole envelope (bore + chamfer) stays clear of the bearing pocket:
   `finger_hole_placement_radius − finger_hole_outer_r > gear_bearing_pocket_r + 0.1`.
 * The envelope stays inside the tooth roots:
   `finger_hole_placement_radius + finger_hole_outer_r < gear_rf − 0.1`.
-* When the crank is also enabled, the hole and crank counterbore cannot overlap:
-  the axis distance must exceed `finger_hole_outer_r + crank_counterbore_r + 0.1`.
-  The assertion message reports both angles and suggests increasing their separation or
-  reducing the diameters.
+* With `finger_hole_count > 1`, adjacent holes do not overlap:
+  `2 × finger_hole_placement_radius × sin(180 / finger_hole_count) > 2 × finger_hole_outer_r + 0.1`.
+* When the crank is also enabled, no finger hole may overlap the crank counterbore:
+  the distance from every hole axis to the crank axis must exceed
+  `finger_hole_outer_r + crank_counterbore_r + 0.1`. The assertion message reports both
+  angles and suggests increasing their separation or reducing the diameters/count.
 
 Example invalid combinations and messages:
 
 * `finger_hole_diameter = 1` → `finger_hole_diameter must be > 2 mm (got 1)`
+* `finger_hole_count = 0` → `finger_hole_count must be a whole number >= 1 (got 0)`
+* `finger_hole_count = 8` → `finger holes would overlap: count 8 gives adjacent axis spacing 16.0727 mm, which must exceed ... 18.1`
 * `finger_hole_chamfer = 5` → `finger_hole_chamfer (5) too large: need 2 * chamfer < gear_thickness - 0.5 (9.5)`
 * `finger_hole_placement_radius = 23` → `finger hole would cut into the tooth roots: ... must stay below gear_rf - 0.1 (31.15)`
 * `finger_hole_angle = 132` with `crank_enabled = true` → `finger hole overlaps the crank counterbore: increase the angular separation (...)`
+* `finger_hole_count = 6` with `crank_enabled = true` → `finger hole overlaps the crank counterbore: ... or reduce the hole diameters/count`
 
 Example commands (from the repository root):
 
 ```bash
 openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -o gear_finger.stl magnet_gear_generator.scad
 openscad -D 'part="print_plate"' -D 'finger_hole_enabled=true' -D 'gear_pattern="rosette"' -o plate.stl magnet_gear_generator.scad
+openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -D 'finger_hole_count=3' -o gear_3fingers.stl magnet_gear_generator.scad
 openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -D 'crank_enabled=true' -D 'finger_hole_diameter=14' -o gear_both.stl magnet_gear_generator.scad
 ```
 
@@ -158,30 +182,34 @@ openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -D 'crank_enabled=true' 
 
 `tools/sweep_finger_hole.py` (also called from `tools/run_checks.sh`) checks:
 
-* **Equivalence:** with `finger_hole_enabled = false` (default), `gear`, `mount`, `cap`
-  and `print_plate` are byte-identical to `Previous Versions/magnet_gear.scad`; with
-  `crank_enabled = true` and no pattern, `gear` and `print_plate` are byte-identical to
+* **Equivalence:** with `finger_hole_enabled = false` (default) and tessellation matched
+  to the archived files' 96 segments, `gear`, `mount`, `cap` and `print_plate` are
+  byte-identical to `Previous Versions/magnet_gear.scad`; with `crank_enabled = true` and
+  no pattern, `gear` and `print_plate` are byte-identical to
   `Previous Versions/magnet_gear_features.scad`.
 * **Geometry/volume:** the default hole renders watertight and manifold, gear bounds are
   unchanged, and the removed volume matches the integrated chamfered-hole volume with the
-  back-pocket overlap subtracted (1 794.44 mm³ measured vs 1 795.55 mm³ integrated;
-  −0.06% from 96-gon chord error). The same volume check passes for Ø12/Ø16 holes,
-  0 and 2.4 mm chamfers, 12 mm thick gears, and 12- and 20-tooth gears.
-* **Sweeps:** radius/angle variations, crank + finger-hole combinations (including crank
-  styles and patterns together, print plate and assembly), curve_segments 48/64/128,
-  and 10 randomized valid combinations.
-* **Patterns:** all 7 patterns with the finger hole enabled at defaults — `gear_body` plus
-  inlay layers conserve the gear volume (e.g. spiral 35 176.134 + 475.664 + 473.838 =
-  36 125.636 mm³), every pattern layer stays outside the keepout ring (minimum vertex
-  radius ≈ 9.795 mm = 9.8 × cos(π/96)), and print-plate body/pattern parts render
-  watertight.
-* **Invalid cases:** 10 combinations that stop with assertions (diameter too small, zero
-  radius, negative/too-large chamfer, bearing-pocket/root interference, crank overlap).
+  back-pocket overlap subtracted (1 794.93 mm³ measured vs 1 795.55 mm³ integrated at 128
+  segments; −0.04% from chord error). The same volume check passes for Ø12/Ø16 holes,
+  0 and 2.4 mm chamfers, 12 mm thick gears, 12- and 20-tooth gears, and multiple holes
+  (count 2 measured 3 589.85 vs 3 591.10 mm³; count 3 measured 5 384.78 vs 5 386.64 mm³;
+  three Ø16 holes in a 20-tooth gear measured 6 682.63 vs 6 685.31 mm³).
+* **Sweeps:** radius/angle variations, finger hole counts 2, 3, 4, 6 and 7 (plus count 2
+  with crank enabled), crank + finger-hole combinations (including crank styles and
+  patterns together, print plate and assembly), curve_segments 48/64/128, and 10
+  randomized valid combinations.
+* **Patterns:** all 7 patterns with one finger hole at defaults (and spiral/rosette/cog
+  with 2–3 holes) — `gear_body` plus inlay layers conserve the gear volume (e.g. spiral
+  35 176.134 + 475.664 + 473.838 = 36 125.636 mm³) and every pattern layer stays outside
+  every keepout ring; print-plate body/pattern parts render watertight.
+* **Invalid cases:** 15 combinations that stop with assertions (diameter too small,
+  zero/negative/fractional count, too many holes to fit, zero radius, negative/too-large
+  chamfer, bearing-pocket/root interference, crank overlap including count 6 with crank).
 
 Latest run:
 
 ```
-sweep_finger_hole done: total 98 bad 0 expected_assert_fails 10
+sweep_finger_hole done: total 134 bad 0 expected_assert_fails 15
 ```
 
 The other validation scripts are unaffected when the feature is off (the default); see
@@ -193,18 +221,19 @@ The other validation scripts are unaffected when the feature is off (the default
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 106 parameters = 54 base + 8 pattern + 39 crank + 5 finger hole (49 exposed in the Customizer, 57 in `/* [Hidden] */`). |
-| Finger hole feature | 5 parameters (`Features - Finger Hole`); chamfered through-hole with pattern keepout, crank-overlap check and full design-rule assertions. |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 107 parameters = 54 base + 8 pattern + 39 crank + 6 finger hole (50 exposed in the Customizer, 57 in `/* [Hidden] */`). |
+| Finger hole feature | 6 parameters (`Features - Finger Hole`); one or more evenly spaced chamfered through-holes with pattern keepout, hole-spacing and crank-overlap checks plus full design-rule assertions. |
 | Finger hole preview | [`images/magnet_gear_finger_hole.png`](images/magnet_gear_finger_hole.png) (rosette pattern with the finger hole and keepout, defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md), [FEATURES.md](FEATURES.md) (crank), [PATTERNS.md](PATTERNS.md), [`../tools/README.md`](../tools/README.md). |
 
 ### Construction details
 
 * `gear_finger_hole_cut()` is subtracted in `gear_core()` when `finger_hole_enabled`.
-  The bore cylinder extends `eps` past both faces; each chamfer cone starts `eps` outside
-  its face and has unit slope, so at z = 0 / z = `gear_thickness` the opening radius is
-  exactly `finger_hole_r + finger_hole_chamfer` and the cutters overlap the bore cleanly.
-* The hole is not a separate `part`; the existing pattern-layering code automatically
-  carries it into `gear_body`, the print plate and the assembly.
-* `_pattern_clip_2d()` subtracts `pattern_finger_keepout_r` around `(finger_hole_cx,
-  finger_hole_cy)` when enabled, exactly like the crank keepout.
+  It loops over `finger_hole_centers` (evenly spaced by `360 / finger_hole_n`). The bore
+  cylinder extends `eps` past both faces; each chamfer cone starts `eps` outside its face
+  and has unit slope, so at z = 0 / z = `gear_thickness` the opening radius is exactly
+  `finger_hole_r + finger_hole_chamfer` and the cutters overlap the bore cleanly.
+* The holes are not a separate `part`; the existing pattern-layering code automatically
+  carries them into `gear_body`, the print plate and the assembly.
+* `_pattern_clip_2d()` subtracts `pattern_finger_keepout_r` around every center in
+  `finger_hole_centers` when enabled, exactly like the crank keepout.

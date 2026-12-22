@@ -1,7 +1,7 @@
 {
     "fileFormatVersion": "1",
     "parameterSets": {
-        "New set 1": {
+        "Big with 4 finger holes": {
             "bearing_id": "7.9500000000000002",
             "bearing_od": "21.899999999999999",
             "bearing_thickness": "7",
@@ -27,16 +27,17 @@
             "curve_segments": "128",
             "finger_hole_angle": "90",
             "finger_hole_chamfer": "1.5",
-            "finger_hole_diameter": "15",
+            "finger_hole_count": "4",
+            "finger_hole_diameter": "20",
             "finger_hole_enabled": "true",
-            "finger_hole_placement_radius": "21",
+            "finger_hole_placement_radius": "40",
             "gear_module": "5",
             "gear_pattern": "none",
             "gear_pattern_depth": "0.80000000000000004",
             "gear_pattern_line_width": "1.8",
             "gear_pattern_margin": "0.80000000000000004",
             "gear_pattern_rotation": "0",
-            "gear_teeth": "15",
+            "gear_teeth": "25",
             "gear_thickness": "10",
             "magnet_bottom_wall_thickness": "0.20000000000000001",
             "magnet_center_radius": "10.737500000000001",

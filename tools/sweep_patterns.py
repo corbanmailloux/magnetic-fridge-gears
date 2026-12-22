@@ -138,7 +138,7 @@ def test_lazy_union():
     global n, bad
     print('== lazy-union multi-object 3MF export (GUI Features -> lazy-union)')
     cases = [
-        # tag, scad, defs, part, n_objects, expected colour hints (None = uncolored), total volume
+        # tag, scad, defs, part, n_objects, expected color hints (None = uncolored), total volume
         ('base_pp', BASE, {}, 'print_plate', 3,
          {'#EA9E33FF', '#C64C42FF', '#3D84C6FF'}, 43771.719),
         ('base_asm', BASE, {'show_hardware': False}, 'assembly', 3,

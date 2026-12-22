@@ -2,14 +2,14 @@
 //  Magnetic Fridge Gears  --  parametric OpenSCAD conversion of the Fusion 360
 //  design "Magnet Gear - Back Screwed" (Mount - Base, Mount - Cap and Gear).
 //
-//  Units: millimetres / degrees.
+//  Units: millimeters / degrees.
 //
 //  Three printed parts:
 //    * mount : base that holds the magnets (paused print) and the center post
 //    * cap   : press-fits over the post teeth and is screwed on from the back
 //    * gear  : spur gear with back cutaways for the mount flange and bearing
 //
-//  Parts are modelled in the coordinate system of the original Fusion exports:
+//  Parts are modeled in the coordinate system of the original Fusion exports:
 //    * mount : top face at z = 0, body below, post pointing +z
 //    * cap   : bottom (bore) face at z = 0, top face at z = cap_height
 //    * gear  : back face at z = 0, front face at z = gear_thickness
@@ -42,8 +42,8 @@ magnet_diameter = 10.1; // Magnet diameter (pocket is printed to this size)
 magnet_thickness = 2.0; // Magnet thickness (2.9 for 10x3 magnets)
 magnet_extra_height = 0.7; // Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)
 magnet_bottom_wall_thickness = 0.2; // Material between magnet pocket bottom and bottom of the mount
-magnet_center_radius = 10.7375; // Radius at which the magnet centres sit
-magnet_start_angle = 90; // Angle of the first magnet centre (deg from +X)
+magnet_center_radius = 10.7375; // Radius at which the magnet centers sit
+magnet_start_angle = 90; // Angle of the first magnet center (deg from +X)
 magnet_slot_width = 3.1939; // Width of the keyhole slot and vent window over each magnet (= magnet_diameter / sqrt(10))
 magnet_vent_step = 0.4; // Height of each of the two vent steps above the magnet pocket roof
 
@@ -59,7 +59,7 @@ center_post_teeth = 4; // Number of drive teeth on the post top (and matching re
 center_post_teeth_gap_angle = 40; // Angular gap between teeth; tooth width = 360/teeth - gap
 center_post_teeth_height = 1.5; // Tooth height above the post top / depth of cap recesses
 center_post_teeth_taper = 7; // Draft angle on every tooth face (deg)
-center_post_teeth_rotation = 45; // Angle of the first tooth centre (deg)
+center_post_teeth_rotation = 45; // Angle of the first tooth center (deg)
 
 /* [Bearing] */
 bearing_od = 21.9; // Bearing outer diameter
@@ -118,7 +118,7 @@ crank_snap_z = 2.896; // Height of the widest point of the snap pockets above th
 crank_snap_depth = 1.15; // Radial depth of the snap pockets beyond the bore wall
 crank_snap_catch_angle = 76.33; // Half-angle from the crank axis of the undercut catch cone
 crank_snap_release_angle = 27.48; // Half-angle from the crank axis of the lead-in slope cone
-crank_snap_angle = 30; // Centre angle of the first barb/pocket; the second one sits at 180 - angle
+crank_snap_angle = 30; // Center angle of the first barb/pocket; the second one sits at 180 - angle
 crank_snap_pocket_angle = 60; // Angular width of each snap pocket in the handle bore
 crank_snap_barb_angle = 31.86; // Angular width of the barb arc at its widest point
 // Handle style "original": Fusion grip knob (25 mm hourglass, prints standing)
@@ -135,7 +135,7 @@ crank_hex_top_across_flats = 14.0; // Hex: across-flats size at the top (same as
 crank_hex_height = 17; // Hex: overall height above the gear front face
 crank_hex_top_chamfer = 1.6; // Hex: 45 deg chamfer around the top face
 crank_hex_bottom_chamfer = 0.5; // Hex: 45 deg chamfer around the bottom edge
-crank_hex_rotation = 0; // Hex: rotation about the crank axis (deg; 0 = corner towards +X, flat towards the D-flat)
+crank_hex_rotation = 0; // Hex: rotation about the crank axis (deg; 0 = corner toward +X, flat toward the D-flat)
 
 // ============================================================================
 //  Derived values (expressions are hidden from the Customizer)
@@ -407,7 +407,7 @@ assert(!crank_active || crank_style != "hex" || (_crank_hex_inradius(crank_snap_
 // Involute function inv(a) = tan(a) - a, for angle a in degrees (result in radians)
 function _inv(a_deg) = tan(a_deg) - a_deg * PI / 180;
 
-// Polar angle (deg) of the tooth flank measured from the tooth centreline
+// Polar angle (deg) of the tooth flank measured from the tooth centerline
 function _flank_theta_deg(r, z, pa_deg, rb) =
     90 / z + (_inv(pa_deg) - _inv(acos(min(1, rb / r)))) * 180 / PI;
 
@@ -417,7 +417,7 @@ function _rot2(p, a_deg) = [p[0] * cos(a_deg) - p[1] * sin(a_deg), p[0] * sin(a_
 
 // ----------------------------------------------------------------------------
 //  Gear outline: true involute flanks, radial step from root to base circle
-//  (when base circle > root circle), root arcs, tip lands. Tooth 0 is centred
+//  (when base circle > root circle), root arcs, tip lands. Tooth 0 is centerd
 //  on +X, matching the exported STEP.
 // ----------------------------------------------------------------------------
 function gear_outline() =
@@ -433,7 +433,7 @@ function gear_outline() =
         n = gear_flank_steps,
         rs = [for (i = [0:n]) r_start + (ra - r_start) * i / n],
         as = [for (r = rs) _flank_theta_deg(r, z, gear_pressure_angle, rb)],
-        // One tooth plus the root arc that follows it (tooth centred on +X)
+        // One tooth plus the root arc that follows it (tooth centerd on +X)
         unit = concat(
             [for (j = [0:gear_root_steps - 1])
                 _polar(rf, -pitch + a0 + j * (pitch - 2 * a0) / gear_root_steps)],
@@ -482,7 +482,7 @@ function cap_profile() =
 // ============================================================================
 //  Mount - Base
 // ============================================================================
-// One magnet pocket (plus its raised strip and vent window), magnet centre on
+// One magnet pocket (plus its raised strip and vent window), magnet center on
 // the +X axis. z range: magnet_pocket_bottom_z ... magnet_window_roof_z.
 //   * cylindrical pocket for the magnet, roof at magnet_roof_z
 //   * strip  = (circle intersected with a radial slot) going magnet_vent_step higher
@@ -508,7 +508,7 @@ module magnet_pocket_cut() {
 }
 
 // One drive tooth on top of the center post, before rotation.
-// Local frame: tooth centred on +X, z = 0 at the post top.
+// Local frame: tooth centerd on +X, z = 0 at the post top.
 // The outer and inner faces are drafted cones; the two radial side faces lean
 // inward by center_post_teeth_taper degrees, pivoting on the post top plane.
 module _drive_tooth_profile(half_angle, taper_deg, height) {
@@ -587,7 +587,7 @@ function cap_recess_meridian() =
         ? [[0, 0], [r + c, 0], [r, c], [r, h], [0, h]]
         : [[0, 0], [r, 0], [r, h], [0, h]];
 
-// One drive recess in the cap underside, centred on +X, before rotation.
+// One drive recess in the cap underside, centerd on +X, before rotation.
 // A sector of the annulus [cap_recess_r_in, post_r] cut upward from the bore
 // ceiling, with a 45 deg chamfer on its outer opening edge (z local to the
 // bore ceiling).
@@ -920,7 +920,7 @@ function _crank_barb_outer_r(z) =
     let (zp = crank_snap_barb_peak_i, R = crank_snap_r_peak)
     z <= zp ? R - (zp - z) * crank_snap_mc : R - (z - zp) * crank_snap_mr;
 
-// Half-angle (deg, relative to the barb centre) of the outer arc at height z
+// Half-angle (deg, relative to the barb center) of the outer arc at height z
 function _crank_barb_outer_half(z) =
     let (zp = crank_snap_barb_peak_i, dz = crank_snap_barb_dz_lo,
          s = max(0, min(1, (z - (zp - dz)) / dz)),
@@ -929,7 +929,7 @@ function _crank_barb_outer_half(z) =
         ? crank_snap_pocket_half - (crank_snap_pocket_half - crank_snap_barb_half) * _crank_barb_taper(s)
         : crank_snap_angle - asin(min(1, _crank_barb_yb() / R));
 
-// Half-angle (deg, relative to the barb centre) where the barb meets the shaft
+// Half-angle (deg, relative to the barb center) where the barb meets the shaft
 function _crank_barb_inner_half(z) =
     let (zp = crank_snap_barb_peak_i, dzlo = crank_snap_barb_dz_lo, dzhi = crank_snap_barb_dz_hi,
          s = (z - (zp - dzlo)) / dzlo, u = max(0, min(1, (z - zp) / dzhi)),
@@ -941,7 +941,7 @@ function _crank_barb_inner_half(z) =
         : peak_half + (tip_half - peak_half) * u;
 
 // Cross-section of one barb at insert-local height z, relative to the barb
-// centre: outer arc (lo -> hi) followed by the inner arc buried in the shaft
+// center: outer arc (lo -> hi) followed by the inner arc buried in the shaft
 // (hi -> lo), both arcs sampled with the same number of points.
 function _crank_barb_ring(z) =
     let (rs = crank_insert_shaft_r, re = rs - 0.35,
@@ -967,7 +967,7 @@ function _crank_barb_stations() =
         [for (u = [0.08, 0.18, 0.3, 0.43, 0.57, 0.71, 0.85, 0.99]) zp + dzhi * u]
     );
 
-// One snap barb as a lofted solid (polyhedron), centred on +X
+// One snap barb as a lofted solid (polyhedron), centerd on +X
 module _crank_barb() {
     zs = _crank_barb_stations();
     rings = [for (z = zs) _crank_barb_ring(z)];
@@ -1005,7 +1005,7 @@ module _crank_insert_flat_cut() {
         linear_extrude(height = 2 * big, center = true) polygon(pts);
 }
 
-// Crank insert, modelled with its axis along +Z and the D-flat facing -Y,
+// Crank insert, modeled with its axis along +Z and the D-flat facing -Y,
 // z = 0 at the bottom of the head.
 module crank_insert() {
     hh = crank_insert_head_height;
@@ -1036,7 +1036,7 @@ module crank_insert() {
 }
 
 // Crank insert in print orientation: lying on its D-flat (z = 0), footprint
-// centred on the origin, axis along Y.
+// centerd on the origin, axis along Y.
 module crank_insert_print() {
     translate([0, crank_insert_length / 2, crank_insert_flat])
         rotate([90, 0, 0]) crank_insert();

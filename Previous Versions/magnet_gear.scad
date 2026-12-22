@@ -2,14 +2,14 @@
 //  Magnetic Fridge Gears  --  parametric OpenSCAD conversion of the Fusion 360
 //  design "Magnet Gear - Back Screwed" (Mount - Base, Mount - Cap and Gear).
 //
-//  Units: millimetres / degrees.
+//  Units: millimeters / degrees.
 //
 //  Three printed parts:
 //    * mount : base that holds the magnets (paused print) and the center post
 //    * cap   : press-fits over the post teeth and is screwed on from the back
 //    * gear  : spur gear with back cutaways for the mount flange and bearing
 //
-//  Parts are modelled in the coordinate system of the original Fusion exports:
+//  Parts are modeled in the coordinate system of the original Fusion exports:
 //    * mount : top face at z = 0, body below, post pointing +z
 //    * cap   : bottom (bore) face at z = 0, top face at z = cap_height
 //    * gear  : back face at z = 0, front face at z = gear_thickness
@@ -35,8 +35,8 @@ magnet_diameter = 10.1; // Magnet diameter (pocket is printed to this size)
 magnet_thickness = 2.0; // Magnet thickness (2.9 for 10x3 magnets)
 magnet_extra_height = 0.7; // Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)
 magnet_bottom_wall_thickness = 0.2; // Material between magnet pocket bottom and bottom of the mount
-magnet_center_radius = 10.7375; // Radius at which the magnet centres sit
-magnet_start_angle = 90; // Angle of the first magnet centre (deg from +X)
+magnet_center_radius = 10.7375; // Radius at which the magnet centers sit
+magnet_start_angle = 90; // Angle of the first magnet center (deg from +X)
 magnet_slot_width = 3.1939; // Width of the keyhole slot and vent window over each magnet (= magnet_diameter / sqrt(10))
 magnet_vent_step = 0.4; // Height of each of the two vent steps above the magnet pocket roof
 
@@ -52,7 +52,7 @@ center_post_teeth = 4; // Number of drive teeth on the post top (and matching re
 center_post_teeth_gap_angle = 40; // Angular gap between teeth; tooth width = 360/teeth - gap
 center_post_teeth_height = 1.5; // Tooth height above the post top / depth of cap recesses
 center_post_teeth_taper = 7; // Draft angle on every tooth face (deg)
-center_post_teeth_rotation = 45; // Angle of the first tooth centre (deg)
+center_post_teeth_rotation = 45; // Angle of the first tooth center (deg)
 
 /* [Bearing] */
 bearing_od = 21.9; // Bearing outer diameter
@@ -213,7 +213,7 @@ assert(gear_center_hole_r < cap_r - cap_outer_chamfer,
 // Involute function inv(a) = tan(a) - a, for angle a in degrees (result in radians)
 function _inv(a_deg) = tan(a_deg) - a_deg * PI / 180;
 
-// Polar angle (deg) of the tooth flank measured from the tooth centreline
+// Polar angle (deg) of the tooth flank measured from the tooth centerline
 function _flank_theta_deg(r, z, pa_deg, rb) =
     90 / z + (_inv(pa_deg) - _inv(acos(min(1, rb / r)))) * 180 / PI;
 
@@ -223,7 +223,7 @@ function _rot2(p, a_deg) = [p[0] * cos(a_deg) - p[1] * sin(a_deg), p[0] * sin(a_
 
 // ----------------------------------------------------------------------------
 //  Gear outline: true involute flanks, radial step from root to base circle
-//  (when base circle > root circle), root arcs, tip lands. Tooth 0 is centred
+//  (when base circle > root circle), root arcs, tip lands. Tooth 0 is centerd
 //  on +X, matching the exported STEP.
 // ----------------------------------------------------------------------------
 function gear_outline() =
@@ -239,7 +239,7 @@ function gear_outline() =
         n = gear_flank_steps,
         rs = [for (i = [0:n]) r_start + (ra - r_start) * i / n],
         as = [for (r = rs) _flank_theta_deg(r, z, gear_pressure_angle, rb)],
-        // One tooth plus the root arc that follows it (tooth centred on +X)
+        // One tooth plus the root arc that follows it (tooth centerd on +X)
         unit = concat(
             [for (j = [0:gear_root_steps - 1])
                 _polar(rf, -pitch + a0 + j * (pitch - 2 * a0) / gear_root_steps)],
@@ -288,7 +288,7 @@ function cap_profile() =
 // ============================================================================
 //  Mount - Base
 // ============================================================================
-// One magnet pocket (plus its raised strip and vent window), magnet centre on
+// One magnet pocket (plus its raised strip and vent window), magnet center on
 // the +X axis. z range: magnet_pocket_bottom_z ... magnet_window_roof_z.
 //   * cylindrical pocket for the magnet, roof at magnet_roof_z
 //   * strip  = (circle intersected with a radial slot) going magnet_vent_step higher
@@ -314,7 +314,7 @@ module magnet_pocket_cut() {
 }
 
 // One drive tooth on top of the center post, before rotation.
-// Local frame: tooth centred on +X, z = 0 at the post top.
+// Local frame: tooth centerd on +X, z = 0 at the post top.
 // The outer and inner faces are drafted cones; the two radial side faces lean
 // inward by center_post_teeth_taper degrees, pivoting on the post top plane.
 module _drive_tooth_profile(half_angle, taper_deg, height) {
@@ -393,7 +393,7 @@ function cap_recess_meridian() =
         ? [[0, 0], [r + c, 0], [r, c], [r, h], [0, h]]
         : [[0, 0], [r, 0], [r, h], [0, h]];
 
-// One drive recess in the cap underside, centred on +X, before rotation.
+// One drive recess in the cap underside, centerd on +X, before rotation.
 // A sector of the annulus [cap_recess_r_in, post_r] cut upward from the bore
 // ceiling, with a 45 deg chamfer on its outer opening edge (z local to the
 // bore ceiling).

@@ -17,9 +17,9 @@ an optional chamfered finger hole.
 - **Multi-color face patterns** — optional thin inlaid patterns on the gear front face
   (`spiral`, `radioactive`, `eccentric`, `pinwheel`, `sunburst`, `rosette`, `cog`),
   designed for face-down printing with only the first 0–2 mm in pattern colors.
-- **Finger hole** — optional chamfered fingertip through-hole in the gear face
-  (`finger_hole_enabled`, diameter, placement radius, angle and chamfer), with automatic clearance
-  in face patterns and a non-overlap check against the crank hole.
+- **Finger hole** — optional chamfered fingertip through-hole(s) in the gear face
+  (`finger_hole_enabled`, count, diameter, placement radius, angle and chamfer), evenly
+  spaced when count > 1, with automatic pattern clearance and crank-overlap checks.
 - **Multi-part export** — separate parts for slicers via experimental OpenSCAD
   `lazy-union` or via the included multi-object 3MF export scripts.
 - **Design-rule assertions** — invalid parameter combinations stop with an explanatory
@@ -32,7 +32,7 @@ an optional chamfered finger hole.
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (106 parameters: 49 exposed in the Customizer, 57 in a hidden section): base assembly + optional crank + optional face patterns + optional finger hole. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (107 parameters: 50 exposed in the Customizer, 57 in a hidden section): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
 | [`docs/PATTERNS.md`](docs/PATTERNS.md) | Face patterns: designs, print model, multi-color export workflows and validation. |
@@ -57,7 +57,7 @@ Open `magnet_gear_generator.scad` in OpenSCAD and choose `part` in the **Customi
 base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled =
 false`); enable the crank with `crank_enabled = true`, choose a face pattern with
 `gear_pattern = "..."`, and enable the fingertip spin hole with
-`finger_hole_enabled = true`. All dimensions are in millimetres and degrees.
+`finger_hole_enabled = true`. All dimensions are in millimeters and degrees.
 
 | `part` | Output |
 | --- | --- |

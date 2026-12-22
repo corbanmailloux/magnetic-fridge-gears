@@ -9,7 +9,7 @@ and `crank_enabled` and `finger_hole_enabled` also default to `false`.
 The gear body, teeth, back cutaways, crank hole, finger hole, crank handle styles and
 insert are unchanged, so patterned gears are mechanically interchangeable with the
 existing gears.
-The pattern is cut out of the gear front face and exported as separate colour layers in
+The pattern is cut out of the gear front face and exported as separate color layers in
 the same coordinate frame as the gear body.
 
 ![Gear pattern options](images/magnet_gear_patterns.png)
@@ -20,18 +20,18 @@ the same coordinate frame as the gear body.
 
 ### Customizer
 
-A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 preview/export colours) and new `part` outputs:
+A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 preview/export colors) and new `part` outputs:
 
 | `part` | Output |
 | --- | --- |
-| `"gear"` | **With a pattern active:** gear body + all pattern colour layers, aligned in the gear coordinate frame. STL = the union (complete single-color gear). OpenSCAD 3MF = one merged mesh with per-triangle colors (see [Exporting for a multi-color printer](#exporting-for-a-multi-color-printer) — most slicers import that as one body). **Without a pattern:** exactly the base gear, byte-identical to the crank-only snapshot in `Previous Versions/magnet_gear_features.scad`. |
-| `"gear_body"` | Gear body with the pattern recess carved out of the front face (body colour only, no inlays). Same coordinate frame as the pattern layers. |
-| `"gear_pattern_1"` | Pattern colour layer 1 only (all patterns). Same coordinate frame. |
-| `"gear_pattern_2"` | Pattern colour layer 2 only (two-colour patterns only: `spiral`, `pinwheel`, `sunburst`, `rosette`). Same coordinate frame. |
+| `"gear"` | **With a pattern active:** gear body + all pattern color layers, aligned in the gear coordinate frame. STL = the union (complete single-color gear). OpenSCAD 3MF = one merged mesh with per-triangle colors (see [Exporting for a multi-color printer](#exporting-for-a-multi-color-printer) — most slicers import that as one body). **Without a pattern:** exactly the base gear, byte-identical to the crank-only snapshot in `Previous Versions/magnet_gear_features.scad`. |
+| `"gear_body"` | Gear body with the pattern recess carved out of the front face (body color only, no inlays). Same coordinate frame as the pattern layers. |
+| `"gear_pattern_1"` | Pattern color layer 1 only (all patterns). Same coordinate frame. |
+| `"gear_pattern_2"` | Pattern color layer 2 only (two-color patterns only: `spiral`, `pinwheel`, `sunburst`, `rosette`). Same coordinate frame. |
 | `"print_plate"` | With a pattern active, the gear is placed **front face down** on z = 0 (pattern at the bed, z = 0 … `gear_pattern_depth`, back cutaways open upward) and all other parts keep their existing layout. Without a pattern, the original plate is unchanged. |
 | `"print_plate_body"` | Print-plate layout without the pattern inlays (with a pattern active the face-down gear body has its recess open at z = 0; other parts as on `print_plate`). Without a pattern, byte-identical to `print_plate`. |
-| `"print_plate_pattern_1"` | Pattern colour layer 1 at the print-plate gear position, face down (z = 0 … `gear_pattern_depth`). |
-| `"print_plate_pattern_2"` | Pattern colour layer 2 at the print-plate gear position (two-colour patterns only). |
+| `"print_plate_pattern_1"` | Pattern color layer 1 at the print-plate gear position, face down (z = 0 … `gear_pattern_depth`). |
+| `"print_plate_pattern_2"` | Pattern color layer 2 at the print-plate gear position (two-color patterns only). |
 
 `gear_pattern = "none"` or `gear_pattern_depth = 0` disables the feature completely:
 every original part (`gear`, `mount`, `cap`, `crank_handle`, `crank_insert`,
@@ -40,21 +40,21 @@ every original part (`gear`, `mount`, `cap`, `crank_handle`, `crank_insert`,
 
 ### Pattern options
 
-| `gear_pattern` | Display name | Colour layers | Design |
+| `gear_pattern` | Display name | Color layers | Design |
 | --- | --- | --- | --- |
 | `"none"` | No Pattern | 0 | Current behavior; no pattern objects. |
-| `"spiral"` | Spiral | 2 | Two interleaved Archimedean spiral arms, one per colour layer; pitch adapts to the stroke width so the arms never touch. |
+| `"spiral"` | Spiral | 2 | Two interleaved Archimedean spiral arms, one per color layer; pitch adapts to the stroke width so the arms never touch. |
 | `"radioactive"` | Radioactive Symbol | 1 | Classic three-blade trefoil (60° blades, 60° gaps) around a hub ring clearing the center hole. |
 | `"eccentric"` | Eccentric Circles | 1 | Three equal bold rings whose centers orbit the gear axis at 120° spacing, overlapping like a spinning triquetra. |
-| `"pinwheel"` | Pinwheel | 2 | Six curved, swept vanes alternating between the two colour layers — reads as a vortex while rotating. |
-| `"sunburst"` | Sunburst | 2 | Inner hub ring plus 16 tapered radial rays, alternating colours. |
-| `"rosette"` | Rosette | 2 | Six tapered teardrop petals alternating colours — a flower/mandala for the face. |
+| `"pinwheel"` | Pinwheel | 2 | Six curved, swept vanes alternating between the two color layers — reads as a vortex while rotating. |
+| `"sunburst"` | Sunburst | 2 | Inner hub ring plus 16 tapered radial rays, alternating colors. |
+| `"rosette"` | Rosette | 2 | Six tapered teardrop petals alternating colors — a flower/mandala for the face. |
 | `"cog"` | Cog | 1 | A 12-tooth cog ring echoing the outer gear teeth. |
 
 The four added patterns (`pinwheel`, `sunburst`, `rosette`, `cog`) are chosen for
 rotational appeal: repeated symmetric elements make motion obvious when the gear spins.
-Two-colour patterns use two separate pattern objects; both can be mapped to the same
-filament in the slicer if you only want body + one accent colour.
+Two-color patterns use two separate pattern objects; both can be mapped to the same
+filament in the slicer if you only want body + one accent color.
 
 ### Print model
 
@@ -66,9 +66,9 @@ The pattern is an **inlay**, not a raised/engraved decoration:
   prism of thickness `gear_pattern_depth`; body + pattern layers union back to the exact
   original gear (volume conserved to the mesh precision).
 * Printed **face down** (front face on the bed, as in `part="print_plate"`), the pattern
-  colour layers are the first `gear_pattern_depth` mm. Above that height the entire gear
-  body is one colour, so a multi-colour printer only switches/purges during the first
-  `gear_pattern_depth` mm, and the rest of the gear prints in the body colour.
+  color layers are the first `gear_pattern_depth` mm. Above that height the entire gear
+  body is one color, so a multi-color printer only switches/purges during the first
+  `gear_pattern_depth` mm, and the rest of the gear prints in the body color.
 * The pattern is clipped to a safe full-thickness face annulus, so it never cuts into the
   back pockets, bearing pocket, upper relief recess, tooth roots or the thin front wall:
   * outer radius = `gear_rf − gear_pattern_margin` (= 30.45 mm at defaults; inside the tooth roots),
@@ -77,9 +77,10 @@ The pattern is an **inlay**, not a raised/engraved decoration:
     `crank_hole_r + gear_pattern_margin` (= 4.45 mm), widened to
     `crank_counterbore_r + gear_pattern_margin` (= 6.45 mm) if `crank_counterbore_depth`
     reaches into the pattern slab.
-  * subtracts a clearance circle around the finger hole when `finger_hole_enabled`:
+  * subtracts a clearance circle around every finger hole when `finger_hole_enabled`:
     radius `finger_hole_r + finger_hole_chamfer + gear_pattern_margin` (= 9.8 mm at
-    defaults), covering the full face opening of the chamfered hole.
+    defaults), covering the full face opening of each chamfered hole (all
+    `finger_hole_centers`, evenly spaced when `finger_hole_count > 1`).
 * Because the pattern lies on an annulus outside the bearing pocket, its default depth
   (0.8 mm) and maximum depth (2 mm) are always within a solid front wall (minimum wall
   above the back pocket is 8.3 mm at defaults). Pattern depth is asserted to stay above
@@ -90,13 +91,13 @@ The pattern is an **inlay**, not a raised/engraved decoration:
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `gear_pattern` | `"none"` | Pattern to inlay: `none`, `spiral`, `radioactive`, `eccentric`, `pinwheel`, `sunburst`, `rosette` or `cog`. |
-| `gear_pattern_depth` | `0.8` | Inlay thickness from the gear front face in mm (0 – 2 mm). `0` disables the pattern. Typical multi-colour range 0.6 – 1.0 mm. |
+| `gear_pattern_depth` | `0.8` | Inlay thickness from the gear front face in mm (0 – 2 mm). `0` disables the pattern. Typical multi-color range 0.6 – 1.0 mm. |
 | `gear_pattern_line_width` | `1.8` | Nominal stroke width of the pattern lines (0.4 – 3.0 mm). |
 | `gear_pattern_rotation` | `0` | Rotation of the pattern about the gear axis (deg). |
 | `gear_pattern_margin` | `0.8` | Clearance from the pattern to the tooth roots, center/bearing cutaways and the crank/finger holes (mm). |
-| `pattern_body_preview_color` | `"#3d7fb8"` | Preview/export colour of the gear body (hex string). |
-| `pattern_color_1_preview_color` | `"#f2a65a"` | Preview/export colour of pattern colour layer 1 (hex string). |
-| `pattern_color_2_preview_color` | `"#f4f1de"` | Preview/export colour of pattern colour layer 2 (hex string). |
+| `pattern_body_preview_color` | `"#3d7fb8"` | Preview/export color of the gear body (hex string). |
+| `pattern_color_1_preview_color` | `"#f2a65a"` | Preview/export color of pattern color layer 1 (hex string). |
+| `pattern_color_2_preview_color` | `"#f4f1de"` | Preview/export color of pattern color layer 2 (hex string). |
 
 ### Derived values
 
@@ -110,7 +111,7 @@ pattern_crank_keepout_r   = crank_enabled
                             : 0
 pattern_finger_keepout_r  = finger_hole_enabled
                             ? finger_hole_r + finger_hole_chamfer + gear_pattern_margin
-                            : 0
+                            : 0                 (subtracted around each finger-hole center)
 _pattern_slot_count()     = 2 for spiral/pinwheel/sunburst/rosette, 1 for radioactive/eccentric/cog, 0 for none
 ```
 
@@ -121,7 +122,7 @@ _pattern_slot_count()     = 2 for spiral/pinwheel/sunburst/rosette, 1 for radioa
 * `0.4 ≤ gear_pattern_line_width ≤ 3.0` mm.
 * `gear_pattern_margin` must leave a usable face annulus: `pattern_outer_r > pattern_inner_r + 4 × gear_pattern_line_width` when a pattern is active.
 * A pattern-inlay depth must stay above the back-pocket ceiling (`gear_pattern_depth < gear_thickness − gear_back_pocket_depth − 0.2`).
-* `part="gear_pattern_1"` requires an active pattern; `part="gear_pattern_2"` requires an active two-colour pattern.
+* `part="gear_pattern_1"` requires an active pattern; `part="gear_pattern_2"` requires an active two-color pattern.
 
 ---
 
@@ -163,17 +164,17 @@ With lazy-union enabled, every component emitted as a top-level statement become
 | --- | --- |
 | `print_plate`, pattern off | mount, flipped cap, gear |
 | `print_plate`, crank off | mount, flipped cap, gear (pattern layers split) |
-| `print_plate`, crank on | gear (body + pattern layers), mount, flipped cap, crank handle, crank insert — 7 objects for a two-colour pattern (5 with crank off), 6 for a one-colour pattern |
+| `print_plate`, crank on | gear (body + pattern layers), mount, flipped cap, crank handle, crank insert — 7 objects for a two-color pattern (5 with crank off), 6 for a one-color pattern |
 | `assembly` | gear (body + pattern layers), mount, cap, crank handle, crank insert (+ dummy hardware when `show_hardware`) |
 | `gear` with a pattern | `gear_body`, `gear_pattern_1` (+ `gear_pattern_2`) as separate objects |
 | single-part outputs (`mount`, `cap`, `crank_handle`, …) | one object |
 
 In the slicer, import the 3MF and choose **"load as a single object with multiple
 parts"** / keep the parts as an assembly. OpenSCAD does not name objects from SCAD
-(they appear as `OpenSCAD Model 1..N` / `Part 1..N`), so use the preview colours to
+(they appear as `OpenSCAD Model 1..N` / `Part 1..N`), so use the preview colors to
 identify them: gear body blue, mount orange, cap red, crank handle green, crank insert
 purple, pattern layers orange/off-white. Then assign any filament to any part — for
-example give the cap its own colour — and keep the parts in one object so their
+example give the cap its own color — and keep the parts in one object so their
 positions stay aligned. For a single patterned gear (`part="gear"`), rotate the whole
 multi-part object 180° about X to print face-down; `part="print_plate"` is already
 face-down with the pattern at z = 0 … `gear_pattern_depth`.
@@ -183,8 +184,8 @@ semantics; OpenSCAD's docs/OEP9 note it may change or be replaced by a `part()` 
 in future releases). It only separates *top-level* statements — a module call that
 contains several colored shapes still collapses to one object. The top-level output
 sections of the base snapshot, crank-only snapshot and active model are therefore
-structured as one top-level statement per part/colour layer; the module definitions are
-unchanged. The per-part preview colours
+structured as one top-level statement per part/color layer; the module definitions are
+unchanged. The per-part preview colors
 may be imported by some slicers as surface painting rather than part material; if yours
 does that, clear the paint and assign the filament per part. `assembly` remains a
 preview (parts interpenetrate); use `print_plate` for printing.
@@ -192,7 +193,7 @@ preview (parts interpenetrate); use `print_plate` for printing.
 The non-experimental alternative below produces a multi-object 3MF with **named**
 objects using a small helper instead of relying on `lazy-union`.
 
-### Stable route: multi-part 3MF (one named body per colour layer)
+### Stable route: multi-part 3MF (one named body per color layer)
 
 ```bash
 tools/export_pattern.sh spiral ./export_spiral -D 'gear_pattern_depth=1'
@@ -202,7 +203,7 @@ writes into `./export_spiral`:
 
 | File | Contents |
 | --- | --- |
-| `gear_parts.3mf` | True multi-object 3MF: `gear_body`, `gear_pattern_1` (and `gear_pattern_2` for two-colour patterns), all at the same gear coordinates (standard gear frame, back face z = 0). |
+| `gear_parts.3mf` | True multi-object 3MF: `gear_body`, `gear_pattern_1` (and `gear_pattern_2` for two-color patterns), all at the same gear coordinates (standard gear frame, back face z = 0). |
 | `gear_body.stl`, `gear_pattern_1.stl`, `gear_pattern_2.stl` | The same layers as individual aligned STLs. |
 | `gear_single.stl` | Single-color union (complete gear) for fit checks. |
 | `gear.3mf` | OpenSCAD's own colored single-object 3MF (preview / slicers that do understand per-face materials). |
@@ -230,7 +231,7 @@ writes:
 
 | File | Contents |
 | --- | --- |
-| `print_plate_parts.3mf` | Multi-object 3MF: `print_plate_body` (mount, flipped cap, face-down gear body with recess, crank handle, crank insert) + `print_plate_pattern_1` (+ `print_plate_pattern_2` for two-colour patterns), all in the print-plate layout. |
+| `print_plate_parts.3mf` | Multi-object 3MF: `print_plate_body` (mount, flipped cap, face-down gear body with recess, crank handle, crank insert) + `print_plate_pattern_1` (+ `print_plate_pattern_2` for two-color patterns), all in the print-plate layout. |
 | `print_plate_body.stl`, `print_plate_pattern_1.stl`, `print_plate_pattern_2.stl` | The same aligned parts as STLs. |
 | `print_plate_single.stl` | Single-color whole print plate union. |
 
@@ -296,9 +297,9 @@ Yes. In the model:
   `print_plate`; `gear_pattern_depth = 0` also reproduces them byte-for-byte.
 * **GUI lazy-union 3MF:** 11 exports with `--enable lazy-union` across the base snapshot,
   crank-only snapshot and active model produce the expected separate object counts
-  (3 for base print plate/assembly, 5 for crank print plate, 7 for patterned two-colour
-  print plate, 2/3 for single/two-colour gear, etc.), every object is edge-manifold and
-  single-material, colour hints match (blue gear body, orange mount, red cap, green
+  (3 for base print plate/assembly, 5 for crank print plate, 7 for patterned two-color
+  print plate, 2/3 for single/two-color gear, etc.), every object is edge-manifold and
+  single-material, color hints match (blue gear body, orange mount, red cap, green
   handle, purple insert, pattern accents) and the object volumes sum to the single-body
   volume.
 * **Defaults for all 7 patterns:** `gear`, `gear_body`, `gear_pattern_1`,
@@ -323,16 +324,17 @@ sweep_patterns done: total 436 bad 0 expected_assert_fails 18
 ```
 
 The export helper scripts were also checked: `gear_parts.3mf` and
-`print_plate_parts.3mf` contain one closed manifold `<object>` per colour layer
+`print_plate_parts.3mf` contain one closed manifold `<object>` per color layer
 (every edge shared by exactly two faces) and their bodies + layers sum to the single
-color gear/plate volume with and without crank and for one- and two-colour patterns.
+color gear/plate volume with and without crank and for one- and two-color patterns.
 
 The existing feature sweeps also run clean with the default `gear_pattern = "none"`:
 `sweep_base_features` 217/0/5, `sweep_crank` 250/0/5, `sweep_styles` 96/0/15,
-`sweep_finger_hole` 98/0/10. The finger-hole sweep additionally exercises all 7 patterns
-with `finger_hole_enabled = true`: body + inlay volumes are conserved (for example, the
-spiral body 35 176.134 mm³ plus layers 475.664 + 473.838 mm³ = 36 125.636 mm³) and every
-pattern layer vertex stays outside the 9.8 mm finger clearance ring.
+`sweep_finger_hole` 134/0/15. The finger-hole sweep additionally exercises all 7 patterns
+with `finger_hole_enabled = true` (and 2–3 evenly spaced finger holes with spiral, rosette
+and cog): body + inlay volumes are conserved (for example, the spiral body 35 176.134 mm³
+plus layers 475.664 + 473.838 mm³ = 36 125.636 mm³) and every pattern layer vertex stays
+outside every 9.8 mm finger clearance ring.
 
 Default pattern volumes at `gear_pattern_depth = 0.8` with `crank_enabled = false` (the
 generator defaults; base gear without crank hole 37 920.077 mm³). With `crank_enabled =
@@ -355,13 +357,13 @@ slightly (for example, spiral layers become 532.502 + 533.396 mm³).
 
 1. Add the name to the `gear_pattern` dropdown comment and the pattern assert in the
    design-rule section.
-2. Add its colour-layer count to `_pattern_slot_count()`.
+2. Add its color-layer count to `_pattern_slot_count()`.
 3. Write a `_pat_<name>(slot)` module in the pattern code using the shared clip:
-   * draw geometry in the gear XY plane (origin = gear axis), in millimetres;
+   * draw geometry in the gear XY plane (origin = gear axis), in millimeters;
    * let shapes extend past `pattern_outer_r` / `pattern_inner_r` if convenient — they
      are clipped to the safe annulus automatically;
-   * put disjoint color elements in `slot == 1` / `slot == 2` for a two-colour pattern,
-     or everything in `slot == 1` for a single-colour pattern;
+   * put disjoint color elements in `slot == 1` / `slot == 2` for a two-color pattern,
+     or everything in `slot == 1` for a single-color pattern;
    * use `gear_pattern_line_width` as the nominal stroke width and derive sizes from
      `pattern_inner_r` / `pattern_outer_r` so the pattern scales with other gears.
 4. Call it from `_pat_slot_2d(slot)`.
@@ -378,7 +380,7 @@ is flat 2D and clipped before extrusion.
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 106 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colours) + 39 crank + 5 finger hole (49 exposed in the Customizer, 57 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 107 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colors) + 39 crank + 6 finger hole (50 exposed in the Customizer, 57 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
 | Pattern feature | 7 patterns + `none`; 1 or 2 color layers; depth 0–2 mm; verified compatible with crank and finger hole on/off and other gear sizes. |
 | Pattern preview | [`images/magnet_gear_patterns.png`](images/magnet_gear_patterns.png) (top views of all options at defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [FEATURES.md](FEATURES.md) (crank), [FINGER_HOLE.md](FINGER_HOLE.md) (finger hole), [`../tools/README.md`](../tools/README.md) (validation kit). |
@@ -402,10 +404,10 @@ multi-part 3MF + STLs), `export_print_plate.sh` (print plate multi-part 3MF + ST
 ### Construction details for patterns that keep booleans clean
 
 * The pattern is clipped in 2D to a full-thickness annulus (inside the tooth roots,
-  outside the bearing pocket + margin, clear of the crank hole and finger hole) before
-  extrusion. No 3D intersection with the gear's internal cavities is needed, so pattern
-  prisms have simple planar bottoms and never touch the thin front skin over the upper
-  recess or the back pocket.
+  outside the bearing pocket + margin, clear of the crank hole and every finger hole)
+  before extrusion. No 3D intersection with the gear's internal cavities is needed, so
+  pattern prisms have simple planar bottoms and never touch the thin front skin over the
+  upper recess or the back pocket.
 * Body recess cutters extend 1 mm above the front face; the inlay prism itself is exactly
   `gear_pattern_depth` tall with its top at `gear_thickness`. Body + inlays reconstruct
   the original gear without coincident internal cavity surfaces (verified watertight for

@@ -10,10 +10,10 @@
 # Outputs (all in the print-plate coordinate frame, already face-down for the gear):
 #   <out_dir>/print_plate_parts.3mf       multi-object 3MF: print_plate_body +
 #                                         print_plate_pattern_1 [ + _2 ]
-#   <out_dir>/print_plate_single.stl      whole plate union (single colour)
+#   <out_dir>/print_plate_single.stl      whole plate union (single color)
 #   <out_dir>/print_plate_body.stl        plate without pattern inlays
-#   <out_dir>/print_plate_pattern_1.stl   pattern colour layer 1 at the bed (z = 0)
-#   <out_dir>/print_plate_pattern_2.stl   pattern colour layer 2 (two-colour only)
+#   <out_dir>/print_plate_pattern_1.stl   pattern color layer 1 at the bed (z = 0)
+#   <out_dir>/print_plate_pattern_2.stl   pattern color layer 2 (two-color only)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
@@ -32,8 +32,8 @@ case "$PATTERN" in
   *) echo "unknown pattern '$PATTERN' (use none, spiral, radioactive, eccentric, pinwheel, sunburst, rosette or cog)" >&2; exit 2 ;;
 esac
 case "$PATTERN" in
-  spiral|pinwheel|sunburst|rosette) TWO_COLOUR=1 ;;
-  *) TWO_COLOUR=0 ;;
+  spiral|pinwheel|sunburst|rosette) TWO_COLOR=1 ;;
+  *) TWO_COLOR=0 ;;
 esac
 
 OPENSCAD="${OPENSCAD:-/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD}"
@@ -63,7 +63,7 @@ PARTS=("print_plate_body=$OUTDIR/print_plate_body.stl")
 if [ "$PATTERN" != "none" ]; then
   render_extra print_plate_pattern_1 "$OUTDIR/print_plate_pattern_1.stl"
   PARTS+=("print_plate_pattern_1=$OUTDIR/print_plate_pattern_1.stl")
-  if [ "$TWO_COLOUR" = "1" ]; then
+  if [ "$TWO_COLOR" = "1" ]; then
     render_extra print_plate_pattern_2 "$OUTDIR/print_plate_pattern_2.stl"
     PARTS+=("print_plate_pattern_2=$OUTDIR/print_plate_pattern_2.stl")
   fi
