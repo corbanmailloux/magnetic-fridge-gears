@@ -1,11 +1,14 @@
-# Features — Crank
+# Crank Feature
 
-`Previous Versions/magnet_gear_features.scad` is a copy of the base model (`Previous Versions/magnet_gear.scad`, documented in
-`README.md`) with optional special features. The base model geometry is untouched.
+The **Crank** is a removable rotating knob that snaps into a hole in the gear, so a gear
+can be spun like a steering wheel (or used as the driver of a gear train). It is included
+in the active generator [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad);
+the standalone crank-only snapshot is archived in
+[`../Previous Versions/magnet_gear_features.scad`](../Previous%20Versions/magnet_gear_features.scad).
+The base assembly geometry is untouched.
 
-The first feature is the **Crank**: a removable rotating knob that snaps into a hole in the
-gear, so a gear can be spun like a steering wheel (or used as the driver of a gear train).
-It is converted from the reference files in `reference/`:
+The crank geometry was converted from the reference files in
+[`../reference/`](../reference):
 
 * `Old Gear Design with Crank Hole.step` / `Old Gear Design with Crank - Combined.step`
   (the crank hole in the gear and the assembled crank)
@@ -21,9 +24,9 @@ designs aimed at being stronger than the original standing knob. All styles shar
 bore, snap pockets, insert and gear hole, so the crank insert is interchangeable between
 them.
 
-![Crank sections](magnet_gear_crank_section.png)
+![Crank sections](images/magnet_gear_crank_section.png)
 
-![Crank styles](magnet_gear_crank_styles.png)
+![Crank styles](images/magnet_gear_crank_styles.png)
 
 ---
 
@@ -45,15 +48,16 @@ the reference below) and two new choices for `part`:
 `crank_enabled = false` turns the feature off completely: the gear, assembly and print plate
 are then identical to the base model. `mount` and `cap` never depend on the crank settings.
 `crank_handle` and `crank_insert` can still be exported on their own when the crank is disabled.
-`crank_style = "original"` reproduces the initial crank release byte-for-byte.
+`crank_style = "original"` matches the original Fusion-derived crank.
 
 ### Code structure
 
-All feature code is in the **FEATURES** section of `Previous Versions/magnet_gear_features.scad` (after the
-base `gear()` module) and is clearly separated:
+All crank feature code is in the **FEATURES** section of
+[`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) (the same code also exists
+in the archived crank-only snapshot) and is clearly separated:
 
 * derived values under `--- crank feature ---` and assertions prefixed `// --- crank feature ---`
-* `gear_crank_hole_cut()` — subtracted from the gear blank in `gear()` when `crank_enabled`
+* `gear_crank_hole_cut()` — subtracted from the gear blank in `gear_core()` when `crank_enabled`
 * `crank_handle()` = `crank_handle_body()` (style dispatcher) − `_crank_handle_bore_cut()` −
   `_crank_handle_snap_pockets()`
 * handle style bodies: `_crank_body_original()`, `_crank_body_stubby()`, `_crank_body_hex()`
@@ -213,10 +217,10 @@ Style-specific design rules (asserts):
 ## Parameters (`Features - Crank`)
 
 The 54 base parameters (`Part`, `Mount - Base`, `Mount - Center Post`, `Bearing`, `Gear`,
-`Cap`) are identical to `Previous Versions/magnet_gear.scad` and documented with a description for each in
-`README.md`; the feature copy only adds the 39 parameters listed here and in the style
-section above (common crank parameters first, then the `original` handle parameters;
-`stubby` / `hex` parameters are in the tables of the style section).
+`Cap`) are identical to the base model and documented in
+[`BASE_MODEL.md`](BASE_MODEL.md); the crank feature adds the 39 parameters listed here and
+in the style section above (common crank parameters first, then the `original` handle
+parameters; `stubby` / `hex` parameters are in the tables of the style section).
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
@@ -333,7 +337,7 @@ Small deliberate deviations for robust booleans (all invisible in print):
   parts ready to slice. The plate footprint adapts to the selected handle style:
   original 85 × 124 mm (max height 25 mm), stubby 89 × 124 (17.2), hex 91 × 124 (17.2):
   * gear back face down (crank hole and cutaways open upward)
-  * mount upright (pause for magnets as in the base README)
+  * mount upright (pause for magnets as described in [BASE_MODEL.md](BASE_MODEL.md))
   * cap flipped flat-top down
   * crank handle (selected style) standing on its bottom face (bore opening and pockets
     open upward)
@@ -361,8 +365,8 @@ Small deliberate deviations for robust booleans (all invisible in print):
   **File → Export → Export as 3MF**. The top-level output emits gear, mount, cap, crank
   handle and crank insert (and pattern layers in `magnet_gear_patterns.scad`) as separate
   3MF objects/parts, so the slicer can assign a filament per part (e.g. a different cap
-  color). The module definitions and all STL outputs are unchanged; `PATTERNS.md` has the
-  detailed workflow and caveats.
+  color). The module definitions and all STL outputs are unchanged; [PATTERNS.md](PATTERNS.md)
+  has the detailed workflow and caveats.
 
 ---
 
@@ -423,7 +427,7 @@ into the pocket wall, …). The original suite still passes unchanged, and
 
 ---
 
-## Adding more styles or designs (notes for future iterations)
+## Adding handle styles or crank variants
 
 * Adding a handle style is now a four-step recipe:
   1. add the name to the `crank_style` dropdown comment and the style assert;
@@ -447,45 +451,47 @@ into the pocket wall, …). The original suite still passes unchanged, and
 
 ---
 
-## Project status and handoff notes
+## Project status and development notes
 
-### Where things stand
+### Current status
 
 | Item | State |
 | --- | --- |
-| `Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Done and validated against the STEP exports. 54 Customizer parameters. Geometry unchanged since the first delivery (only the `part` description comment was added). |
-| `Previous Versions/magnet_gear_features.scad` (feature copy) | Archived crank-only version. 93 parameters = 54 base + 39 under `Features - Crank`. Contains the base code verbatim plus the `FEATURES` section. Superseded by `magnet_gear_patterns.scad`. |
-| `magnet_gear_patterns.scad` (active superset) | Feature file with `Features - Pattern` added (7 patterns + none; 98 parameters). Contains all base + crank + pattern functionality. Documented in `PATTERNS.md`. |
+| `../Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Archived base snapshot, validated against the STEP exports. 54 Customizer parameters. |
+| `../Previous Versions/magnet_gear_features.scad` (crank feature) | Archived crank-only snapshot. 93 parameters = 54 base + 39 under `Features - Crank`. Superseded by the active model. |
+| [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) (active) | Full model with `Features - Pattern` added (7 patterns + none; 98 parameters). Contains all base + crank + pattern functionality. Documented in [PATTERNS.md](PATTERNS.md). |
 | Crank feature (defaults) | Validated against `Crank Components.step`, `Old Gear Design with Crank - Combined.step` and `Old Gear Design with Crank Hole.step` (numbers in the validation section above). |
 | `crank_style` | `original` (Fusion knob, default), `stubby` (thick-necked mushroom knob), `hex` (tapered hexagonal knob). All interchangeable on the same insert/gear hole. |
-| Dropped experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were implemented and tested, then removed at the user's request. They no longer exist in the code; the validation suite asserts that `wheel`/`wing` are rejected. |
-| Documentation | This file (feature copy), `README.md` (base model), `tools/README.md` (validation kit). |
+| Removed experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were removed; they no longer exist in the code and the validation suite asserts that `wheel`/`wing` are rejected. |
+| Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [PATTERNS.md](PATTERNS.md) (patterns), [`../tools/README.md`](../tools/README.md) (validation kit). |
 
-Every parameter in both `.scad` files has a description: a trailing `// ...` comment on the
+Every parameter in the `.scad` files has a description: a trailing `// ...` comment on the
 assignment (shown by the OpenSCAD Customizer), mirrored in the parameter tables of
-`README.md` / `FEATURES.md`. `part` has its description on a comment line above it (its
-trailing comment holds only the option list) and `crank_style` has a comment line above it
-in addition to its trailing description. Derived values are expressions/functions below the `Derived values` banner and are
-therefore hidden from the Customizer. When adding parameters, keep that convention: literal
-top-level assignments in a `/* [Group] */` section are visible; anything with an operator or a
-function body is hidden. Avoid top-level vector literals (they show up as parameters) — put
-tables in functions such as `crank_grip_table()`.
+[BASE_MODEL.md](BASE_MODEL.md) and this file. `part` has its description on a comment
+line above it (its trailing comment holds only the option list) and `crank_style` has a
+comment line above it in addition to its trailing description. Derived values are
+expressions/functions below the `Derived values` banner and are therefore hidden from the
+Customizer. When adding parameters, keep that convention: literal top-level assignments in
+a `/* [Group] */` section are visible; anything with an operator or a function body is
+hidden. Avoid top-level vector literals (they show up as parameters) — put tables in
+functions such as `crank_grip_table()`.
 
-### Files a new session needs
+### Repository layout and development files
 
-* `Previous Versions/magnet_gear.scad` — base model, edit only for base-model changes (keep in sync manually
-  with the base part of the feature copy if both should change).
-* `Previous Versions/magnet_gear_features.scad` — the feature working copy; base code at the top, then
-  `// FEATURES` with the crank code, then assembly / print plate / top-level dispatch.
-* `magnet_gear_patterns.scad` — copy of the feature file with the **Pattern** feature
-  added (inlaid multi-color face patterns); documented in `PATTERNS.md`.
-* `FEATURES.md` (this file), `README.md`, `tools/` (validation kit).
-* `reference/` — archived original inputs (read-only, do not edit): the Fusion exports
+* [`../magnet_gear_patterns.scad`](../magnet_gear_patterns.scad) — active model (base +
+  crank + patterns); base code at the top, then `// FEATURES` with the crank and pattern
+  code, then assembly / print plate / top-level output.
+* `../Previous Versions/magnet_gear.scad` — archived base model (edit only for
+  base-model changes; keep in sync if both should change).
+* `../Previous Versions/magnet_gear_features.scad` — archived crank-only snapshot.
+* [BASE_MODEL.md](BASE_MODEL.md), [PATTERNS.md](PATTERNS.md), [`../README.md`](../README.md),
+  [`../tools/README.md`](../tools/README.md), and [`../reference/`](../reference).
+* `../reference/` — archived original inputs (read-only, do not edit): the Fusion exports
   `Mount - Base.step`, `Mount - Cap.step`, `Gear - 15 tooth (5mod, 20deg).step`, the combined
   files, `Crank Components.step`, `Old Gear Design with Crank*.step`,
   `Magnet Gear - Back Screwed.f3z`, `Fusion360 Parameter List.csv`, and `magnet_gear.json`
-  (a Customizer preset the user saved from the base file). The validation scripts read them
-  from this folder.
+  (a Customizer preset saved from the base file). The validation scripts read them from
+  this folder.
 
 ### Construction details that must be preserved (they keep booleans manifold)
 
@@ -540,9 +546,11 @@ first crank release.
 
 ### How to re-validate after edits
 
+From the repository root:
+
 ```bash
 cd tools
-./run_checks.sh        # see tools/README.md for one-time Python venv setup
+./run_checks.sh        # see ../tools/README.md for one-time Python venv setup
 ```
 
 Latest run: `validate.py` and `validate_crank.py` clean; `sweep_base_features.py` 217 runs
@@ -550,7 +558,7 @@ Latest run: `validate.py` and `validate_crank.py` clean; `sweep_base_features.py
 `sweep_styles.py` 96 runs (0 bad, 15 assertion stops). `tools/_work/` and `tools/cache/` are
 generated and can be deleted.
 
-### Ideas / open threads for future sessions
+### Ideas and future work
 
 * Print-test the three handle styles and the insert fit; the snap fit is nominal zero
   clearance on the cone surfaces (same as the Fusion model), so real prints may need

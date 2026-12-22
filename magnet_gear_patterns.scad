@@ -15,10 +15,11 @@
 //    * gear  : back face at z = 0, front face at z = gear_thickness
 //  "assembly" places them exactly like "Magnet Gear - Combined.step".
 //
-//  This file is a copy of Previous Versions/magnet_gear_features.scad with an inlaid face pattern
-//  feature added under the "Features - Pattern" Customizer group (see FEATURES
-//  below).  The gear geometry, cutaways, crank feature and crank styles are
-//  unchanged, so the gears stay mechanically compatible with the existing ones.
+//  This file extends the earlier crank-only snapshot (Previous Versions/) with an
+//  inlaid face pattern feature under the "Features - Pattern" Customizer group
+//  (see FEATURES below).  The gear geometry, cutaways, crank feature and crank
+//  styles are unchanged, so the gears stay mechanically compatible with the
+//  existing ones.
 //
 //  The pattern is sized for multi-color FDM printing face down: the pattern
 //  colours occupy only the first gear_pattern_depth mm at the gear front face
@@ -28,9 +29,10 @@
 //  "gear_body", "gear_pattern_1" and "gear_pattern_2" export the same layers
 //  separately for STL workflows, still aligned to the same origin.
 //
-//  See README.md for a parameter reference and print notes of the base model,
-//  FEATURES.md for the crank feature and handle styles, and PATTERNS.md for
-//  the pattern feature, export workflow and validation notes.
+//  See README.md for the project overview, docs/BASE_MODEL.md for the base
+//  geometry and parameter reference, docs/FEATURES.md for the crank feature and
+//  handle styles, and docs/PATTERNS.md for the pattern feature, multi-color
+//  export workflows and validation notes.
 // ============================================================================
 
 /* [Part] */
