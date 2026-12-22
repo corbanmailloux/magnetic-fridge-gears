@@ -38,7 +38,7 @@ cd tools
 
 Generated files go to `tools/_work/` (STL renders, per-test meshes) and `tools/cache/`
 (tessellated STEP references); both are git-ignored and can be deleted at any time.
-Expect the suite to take a few minutes, mostly the two 100–250-run parameter sweeps. At
+Expect the suite to take a few minutes, mostly the 100–450-run parameter sweeps. At
 defaults every command renders in well under a second.
 
 ## What each check does and what "good" looks like
@@ -51,6 +51,7 @@ defaults every command renders in well under a second.
 | `sweep_crank.py` | ~250 renders of the crank feature with the original handle style: crank/gear/insert/plate parameter variations, 30 randomized full-parameter combinations, invalid combos. | `sweep_crank2 done: total 250 bad 0 expected_assert_fails 5` (script keeps the historical label "sweep_crank2"). |
 | `sweep_styles.py` | 96 renders: defaults of every `crank_style` for all parts, targeted + randomized stubby/hex parameter combos, 15 invalid combos. | `sweep_styles done: total 96 bad 0 expected_assert_fails 15` |
 | `sweep_patterns.py` | 436 renders/checks: byte-equivalence with the crank-only snapshot (`crank_enabled = true`) and base snapshot (defaults), all 7 patterns at defaults (gear and print-plate body/pattern parts, volume conservation, 3MF colors, face-down print plate), lazy-union multi-object 3MF export across all three models, depth/rotation/width/margin/crank/gear-size/curve_segments sweeps, 10 randomized combos, 18 invalid cases. | `sweep_patterns done: total 436 bad 0 expected_assert_fails 18` |
+| `sweep_finger_hole.py` | 98 renders/checks: base/crank snapshot byte-equivalence with the feature off, default hole watertightness + removed-volume comparison against the integrated chamfered-hole volume (back-pocket overlap included), diameter/radius/angle/chamfer/thickness/tooth-count/curve_segments sweeps, crank + finger hole combos, all 7 patterns with finger keepout volume/vertex checks and print-plate parts, 10 randomized combos, 10 invalid cases. | `sweep_finger_hole done: total 98 bad 0 expected_assert_fails 10` |
 
 Notes on the helpers:
 
@@ -73,9 +74,9 @@ Notes on the helpers:
 * `stepinfo.py` — tiny OCP helpers for reading STEP solids, bounding boxes, volumes.
 * `sect.py`, `view.py`, `cmpsec.py` — tessellate STEP parts (with caching), section them with
   trimesh and compare 2D slice polygons with shapely (symmetric-difference area).
-* The `.step`, `.f3z`, CSV and `magnet_gear.json` files in
-  [`../reference/`](../reference) are archived read-only reference inputs (the scripts
-  read them from there; do not edit them).
+* The `.step`, `.f3z` and CSV files in [`../reference/`](../reference) are archived
+  read-only reference inputs (the scripts read them from there; do not edit them). The
+  Customizer presets are archived in [`../Previous Versions/`](../Previous%20Versions).
 
 ## OpenSCAD CLI gotchas
 

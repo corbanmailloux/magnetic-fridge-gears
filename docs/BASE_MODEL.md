@@ -6,9 +6,10 @@ OpenSCAD conversion of the Fusion 360 design *Magnet Gear - Back Screwed*, valid
 against the original STEP exports.
 
 The active model ([`magnet_gear_generator.scad`](../magnet_gear_generator.scad)) contains
-this base geometry plus the optional crank and face-pattern features. It defaults to
-`crank_enabled = false` and `gear_pattern = "none"`, which reproduces the base model. The
-standalone base snapshot is archived in
+this base geometry plus the optional crank, face-pattern and finger-hole features. It
+defaults to `crank_enabled = false`, `gear_pattern = "none"` and
+`finger_hole_enabled = false`, which reproduces the base model. The standalone base
+snapshot is archived in
 [`Previous Versions/magnet_gear.scad`](../Previous%20Versions/magnet_gear.scad)
 (54 parameters).
 
@@ -89,8 +90,11 @@ kept for an exact match; in the final "back screwed" design the cap does not ent
 
 ## Parameters
 
-Every parameter below appears in the OpenSCAD Customizer. “Fusion name” is the matching name
-in `Fusion360 Parameter List.csv` (or the sketch dimension where the Fusion file hard-coded it).
+The table lists all 54 base parameters. In the active generator, 25 of them are exposed in
+the Customizer and the other 29 are kept in its `/* [Hidden] */` section (easy to move back
+into a group when needed); the archived base snapshot shows all 54. “Fusion name” is the
+matching name in `Fusion360 Parameter List.csv` (or the sketch dimension where the Fusion
+file hard-coded it).
 
 ### Part / quality
 

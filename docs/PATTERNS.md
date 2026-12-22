@@ -2,12 +2,13 @@
 
 The Pattern feature adds an optional thin pattern inlaid into the gear front face for
 multi-color FDM printing. It is included in the active generator
-[`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) alongside the base assembly
-and crank feature. Patterns are opt-in: `gear_pattern` defaults to `"none"`, and
-`crank_enabled` also defaults to `false`.
+[`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) alongside the base assembly,
+crank and finger hole features. Patterns are opt-in: `gear_pattern` defaults to `"none"`,
+and `crank_enabled` and `finger_hole_enabled` also default to `false`.
 
-The gear body, teeth, back cutaways, crank hole, crank handle styles and insert are
-unchanged, so patterned gears are mechanically interchangeable with the existing gears.
+The gear body, teeth, back cutaways, crank hole, finger hole, crank handle styles and
+insert are unchanged, so patterned gears are mechanically interchangeable with the
+existing gears.
 The pattern is cut out of the gear front face and exported as separate colour layers in
 the same coordinate frame as the gear body.
 
@@ -19,7 +20,7 @@ the same coordinate frame as the gear body.
 
 ### Customizer
 
-A new group **`Features - Pattern`** (5 parameters) and new `part` outputs:
+A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 preview/export colours) and new `part` outputs:
 
 | `part` | Output |
 | --- | --- |
@@ -76,6 +77,9 @@ The pattern is an **inlay**, not a raised/engraved decoration:
     `crank_hole_r + gear_pattern_margin` (= 4.45 mm), widened to
     `crank_counterbore_r + gear_pattern_margin` (= 6.45 mm) if `crank_counterbore_depth`
     reaches into the pattern slab.
+  * subtracts a clearance circle around the finger hole when `finger_hole_enabled`:
+    radius `finger_hole_r + finger_hole_chamfer + gear_pattern_margin` (= 9.8 mm at
+    defaults), covering the full face opening of the chamfered hole.
 * Because the pattern lies on an annulus outside the bearing pocket, its default depth
   (0.8 mm) and maximum depth (2 mm) are always within a solid front wall (minimum wall
   above the back pocket is 8.3 mm at defaults). Pattern depth is asserted to stay above
@@ -89,7 +93,10 @@ The pattern is an **inlay**, not a raised/engraved decoration:
 | `gear_pattern_depth` | `0.8` | Inlay thickness from the gear front face in mm (0 – 2 mm). `0` disables the pattern. Typical multi-colour range 0.6 – 1.0 mm. |
 | `gear_pattern_line_width` | `1.8` | Nominal stroke width of the pattern lines (0.4 – 3.0 mm). |
 | `gear_pattern_rotation` | `0` | Rotation of the pattern about the gear axis (deg). |
-| `gear_pattern_margin` | `0.8` | Clearance from the pattern to the tooth roots, center/bearing cutaways and the crank hole (mm). |
+| `gear_pattern_margin` | `0.8` | Clearance from the pattern to the tooth roots, center/bearing cutaways and the crank/finger holes (mm). |
+| `pattern_body_preview_color` | `"#3d7fb8"` | Preview/export colour of the gear body (hex string). |
+| `pattern_color_1_preview_color` | `"#f2a65a"` | Preview/export colour of pattern colour layer 1 (hex string). |
+| `pattern_color_2_preview_color` | `"#f4f1de"` | Preview/export colour of pattern colour layer 2 (hex string). |
 
 ### Derived values
 
@@ -100,6 +107,9 @@ pattern_inner_r           = max(gear_center_hole_r, gear_upper_recess_r, gear_be
 pattern_crank_keepout_r   = crank_enabled
                             ? (crank_counterbore_depth > gear_thickness - gear_pattern_depth + 0.05
                                ? crank_counterbore_r : crank_hole_r) + gear_pattern_margin
+                            : 0
+pattern_finger_keepout_r  = finger_hole_enabled
+                            ? finger_hole_r + finger_hole_chamfer + gear_pattern_margin
                             : 0
 _pattern_slot_count()     = 2 for spiral/pinwheel/sunburst/rosette, 1 for radioactive/eccentric/cog, 0 for none
 ```
@@ -318,7 +328,11 @@ The export helper scripts were also checked: `gear_parts.3mf` and
 color gear/plate volume with and without crank and for one- and two-colour patterns.
 
 The existing feature sweeps also run clean with the default `gear_pattern = "none"`:
-`sweep_base_features` 217/0/5, `sweep_crank` 250/0/5, `sweep_styles` 96/0/15.
+`sweep_base_features` 217/0/5, `sweep_crank` 250/0/5, `sweep_styles` 96/0/15,
+`sweep_finger_hole` 98/0/10. The finger-hole sweep additionally exercises all 7 patterns
+with `finger_hole_enabled = true`: body + inlay volumes are conserved (for example, the
+spiral body 35 176.134 mm³ plus layers 475.664 + 473.838 mm³ = 36 125.636 mm³) and every
+pattern layer vertex stays outside the 9.8 mm finger clearance ring.
 
 Default pattern volumes at `gear_pattern_depth = 0.8` with `crank_enabled = false` (the
 generator defaults; base gear without crank hole 37 920.077 mm³). With `crank_enabled =
@@ -364,10 +378,10 @@ is flat 2D and clipped before extrusion.
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 98 parameters = 54 base + 5 pattern + 39 crank. Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
-| Pattern feature | 7 patterns + `none`; 1 or 2 color layers; depth 0–2 mm; verified compatible with crank on/off and other gear sizes. |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 106 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colours) + 39 crank + 5 finger hole (49 exposed in the Customizer, 57 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
+| Pattern feature | 7 patterns + `none`; 1 or 2 color layers; depth 0–2 mm; verified compatible with crank and finger hole on/off and other gear sizes. |
 | Pattern preview | [`images/magnet_gear_patterns.png`](images/magnet_gear_patterns.png) (top views of all options at defaults). |
-| Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [FEATURES.md](FEATURES.md) (crank), [`../tools/README.md`](../tools/README.md) (validation kit). |
+| Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [FEATURES.md](FEATURES.md) (crank), [FINGER_HOLE.md](FINGER_HOLE.md) (finger hole), [`../tools/README.md`](../tools/README.md) (validation kit). |
 
 ### Repository layout and development files
 
@@ -375,23 +389,23 @@ is flat 2D and clipped before extrusion.
   document's subject).
 * `Previous Versions/magnet_gear.scad` — archived base model, unchanged.
 * `Previous Versions/magnet_gear_features.scad` — archived crank-only snapshot, unchanged.
-* [BASE_MODEL.md](BASE_MODEL.md), [FEATURES.md](FEATURES.md),
+* [BASE_MODEL.md](BASE_MODEL.md), [FEATURES.md](FEATURES.md), [FINGER_HOLE.md](FINGER_HOLE.md),
   [`../README.md`](../README.md), [`../tools/`](../tools/README.md), and
   [`../reference/`](../reference).
 * `reference/` — archived read-only inputs (unchanged).
 
 Export helpers in [`../tools/`](../tools/README.md): `export_pattern.sh` (single gear
 multi-part 3MF + STLs), `export_print_plate.sh` (print plate multi-part 3MF + STLs),
-`stl_parts_to_3mf.py` (standard-library multi-object 3MF writer), and `sweep_patterns.py`
-(validation).
+`stl_parts_to_3mf.py` (standard-library multi-object 3MF writer), `sweep_patterns.py` and
+`sweep_finger_hole.py` (validation).
 
 ### Construction details for patterns that keep booleans clean
 
 * The pattern is clipped in 2D to a full-thickness annulus (inside the tooth roots,
-  outside the bearing pocket + margin, clear of the crank hole) before extrusion. No 3D
-  intersection with the gear's internal cavities is needed, so pattern prisms have simple
-  planar bottoms and never touch the thin front skin over the upper recess or the back
-  pocket.
+  outside the bearing pocket + margin, clear of the crank hole and finger hole) before
+  extrusion. No 3D intersection with the gear's internal cavities is needed, so pattern
+  prisms have simple planar bottoms and never touch the thin front skin over the upper
+  recess or the back pocket.
 * Body recess cutters extend 1 mm above the front face; the inlay prism itself is exactly
   `gear_pattern_depth` tall with its top at `gear_thickness`. Body + inlays reconstruct
   the original gear without coincident internal cavity surfaces (verified watertight for
@@ -408,7 +422,8 @@ multi-part 3MF + STLs), `export_print_plate.sh` (print plate multi-part 3MF + ST
   (origin with crank parts, shifted row position when `crank_enabled = false`) so the
   pattern sits at z = 0 … `gear_pattern_depth`. `part="print_plate"` is the colored union
   of those; without a pattern the original layout is kept byte-for-byte.
-* Pattern parameters follow the project convention: literal top-level assignments with
-  trailing `//` descriptions in a `/* [Features - Pattern] */` group; everything derived
-  uses expressions/functions below the derived-values banner and stays hidden from the
-  Customizer.
+* Pattern parameters follow the project convention: literal top-level assignments in a
+  `/* [Features - Pattern] */` group with the description on the comment line directly
+  above each assignment (dropdown options stay in a trailing `// [...]` comment);
+  everything derived uses expressions/functions below the derived-values banner and stays
+  hidden from the Customizer.

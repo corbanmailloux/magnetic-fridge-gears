@@ -3,7 +3,8 @@
 A parametric OpenSCAD model of a 3D-printed magnetic gear assembly: a magnet-holding
 mount base, a screw-on cap and a spur gear. The model is a conversion of the Fusion 360
 design *Magnet Gear - Back Screwed*, validated against the original STEP exports, and
-extended with an optional snap-in crank and optional multi-color inlaid face patterns.
+extended with an optional snap-in crank, optional multi-color inlaid face patterns and
+an optional chamfered finger hole.
 
 ![Gear face pattern options](docs/images/magnet_gear_patterns.png)
 
@@ -16,6 +17,9 @@ extended with an optional snap-in crank and optional multi-color inlaid face pat
 - **Multi-color face patterns** — optional thin inlaid patterns on the gear front face
   (`spiral`, `radioactive`, `eccentric`, `pinwheel`, `sunburst`, `rosette`, `cog`),
   designed for face-down printing with only the first 0–2 mm in pattern colors.
+- **Finger hole** — optional chamfered fingertip through-hole in the gear face
+  (`finger_hole_enabled`, diameter, placement radius, angle and chamfer), with automatic clearance
+  in face patterns and a non-overlap check against the crank hole.
 - **Multi-part export** — separate parts for slicers via experimental OpenSCAD
   `lazy-union` or via the included multi-object 3MF export scripts.
 - **Design-rule assertions** — invalid parameter combinations stop with an explanatory
@@ -28,15 +32,15 @@ extended with an optional snap-in crank and optional multi-color inlaid face pat
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (98 parameters): base assembly + optional crank + optional face patterns. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (106 parameters: 49 exposed in the Customizer, 57 in a hidden section): base assembly + optional crank + optional face patterns + optional finger hole. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
 | [`docs/PATTERNS.md`](docs/PATTERNS.md) | Face patterns: designs, print model, multi-color export workflows and validation. |
+| [`docs/FINGER_HOLE.md`](docs/FINGER_HOLE.md) | Finger hole feature: chamfered through-hole geometry, placements, pattern clearance, parameters and validation. |
 | [`docs/images/`](docs/images) | Rendered documentation images used by the Markdown files. |
 | [`tools/`](tools/README.md) | Validation suite (`run_checks.sh`) and multi-part export helpers. |
-| [`Previous Versions/`](Previous%20Versions/README.md) | Archived earlier snapshots: original base model and crank-only version. |
-| [`reference/`](reference) | Archived original Fusion 360 inputs (STEP/F3Z, parameter CSV, preset) kept for provenance and validation. |
-| `magnet_gear_patterns.json`, `magnet_gear_features.json` | OpenSCAD Customizer preset files. |
+| [`Previous Versions/`](Previous%20Versions/README.md) | Archived earlier snapshots: original base model and crank-only version, plus their Customizer preset files. |
+| [`reference/`](reference) | Archived original Fusion 360 inputs (STEP/F3Z, parameter CSV) kept for provenance and validation. |
 
 ## Requirements
 
@@ -50,9 +54,10 @@ extended with an optional snap-in crank and optional multi-color inlaid face pat
 
 Open `magnet_gear_generator.scad` in OpenSCAD and choose `part` in the **Customizer**
 (or pass `-D 'part="..."'` on the command line). The generator defaults to the simple
-base model (`crank_enabled = false`, `gear_pattern = "none"`); enable the crank with
-`crank_enabled = true` and choose a face pattern with `gear_pattern = "..."`. All
-dimensions are in millimetres and degrees.
+base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled =
+false`); enable the crank with `crank_enabled = true`, choose a face pattern with
+`gear_pattern = "..."`, and enable the fingertip spin hole with
+`finger_hole_enabled = true`. All dimensions are in millimetres and degrees.
 
 | `part` | Output |
 | --- | --- |
@@ -76,17 +81,19 @@ openscad -D 'part="gear"' -D 'gear_teeth=20' -o gear_20t.stl magnet_gear_generat
 # optional features:
 openscad -D 'part="gear"' -D 'crank_enabled=true' -o gear_crank.stl magnet_gear_generator.scad
 openscad -D 'part="print_plate"' -D 'gear_pattern="spiral"' -o print_plate_spiral.stl magnet_gear_generator.scad
+openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -o gear_finger.stl magnet_gear_generator.scad
 ```
 
-The defaults reproduce the original three-part model without crank hole or patterns.
-Archived simpler versions are available in
+The defaults reproduce the original three-part model without crank hole, patterns or
+finger hole. Archived simpler versions are available in
 [`Previous Versions/`](Previous%20Versions/README.md).
 
 ## Printing and multi-color workflows
 
 - **Single color:** `part="print_plate"` lays out mount, flipped cap and gear ready to
   slice. None of the parts needs supports. `crank_enabled = true` adds the crank handle
-  and insert on a second row.
+  and insert on a second row. `finger_hole_enabled = true` adds only the chamfered hole
+  to the gear (the layout is unchanged; both 45° chamfers print without supports).
 - **Face-down patterns:** with a pattern active, `print_plate` prints the gear front face
   down; pattern colors occupy only `gear_pattern_depth` (default 0.8 mm, range 0–2 mm),
   and the rest of the gear body is one color.
@@ -112,7 +119,7 @@ assembly diagram, mating clearances and printing notes.
 The model was checked against the original STEP exports (volume differences ≤ 0.08% at
 the default 96 segments; ≤ 0.02% at 360 segments) and slice-by-slice geometry comparisons.
 The validation suite also runs watertight/manifold checks and parameter sweeps across the
-base, crank and pattern features:
+base, crank, pattern and finger hole features:
 
 ```bash
 cd tools
@@ -123,6 +130,6 @@ See [`tools/README.md`](tools/README.md) for setup and the full list of checks.
 
 ## Provenance
 
-The original Fusion 360 exports (`*.step`, `*.f3z`, parameter CSV and base preset) are
-kept unchanged in [`reference/`](reference) for provenance and to drive the validation
-comparisons.
+The original Fusion 360 exports (`*.step`, `*.f3z` and parameter CSV) are kept unchanged
+in [`reference/`](reference) for provenance and to drive the validation comparisons; the
+archived Customizer presets are in [`Previous Versions/`](Previous%20Versions/README.md).

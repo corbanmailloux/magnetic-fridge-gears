@@ -15,11 +15,11 @@
 //    * gear  : back face at z = 0, front face at z = gear_thickness
 //  "assembly" places them exactly like "Magnet Gear - Combined.step".
 //
-//  This file extends the earlier crank-only snapshot (Previous Versions/) with an
-//  inlaid face pattern feature under the "Features - Pattern" Customizer group
-//  (see FEATURES below).  The gear geometry, cutaways, crank feature and crank
-//  styles are unchanged, so the gears stay mechanically compatible with the
-//  existing ones.
+//  This file extends the earlier crank-only snapshot (Previous Versions/) with
+//  inlaid face pattern and finger hole features under their own Customizer
+//  groups (see FEATURES below).  The gear geometry, cutaways, crank feature and
+//  crank styles are unchanged, so the gears stay mechanically compatible with
+//  the existing ones.
 //
 //  The pattern is sized for multi-color FDM printing face down: the pattern
 //  colours occupy only the first gear_pattern_depth mm at the gear front face
@@ -29,131 +29,262 @@
 //  "gear_body", "gear_pattern_1" and "gear_pattern_2" export the same layers
 //  separately for STL workflows, still aligned to the same origin.
 //
+//  The finger hole is a simple through-hole with 45 deg chamfers on the front
+//  and back face edges, positioned by radius and angle like the crank hole and
+//  clipped out of face patterns.  It is disabled by default.
+//
 //  See README.md for the project overview, docs/BASE_MODEL.md for the base
 //  geometry and parameter reference, docs/FEATURES.md for the crank feature and
-//  handle styles, and docs/PATTERNS.md for the pattern feature, multi-color
-//  export workflows and validation notes.
+//  handle styles, docs/PATTERNS.md for the pattern feature, multi-color export
+//  workflows and validation notes, and docs/FINGER_HOLE.md for the finger hole.
 // ============================================================================
 
 /* [Part] */
-// Which output to generate: assembly (preview), mount, cap, gear (body + pattern objects aligned), gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1 or print_plate_pattern_2
+// Which output to generate
 part = "assembly"; // [assembly, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1, print_plate_pattern_2]
-show_hardware = true; // Show dummy bearing + magnets in the assembly view only
-print_plate_spacing = 4; // Gap between parts when part = "print_plate"
-curve_segments = 96; // Facets per full circle (raise for smoother STLs)
+// Show dummy bearing + magnets in the assembly view only
+show_hardware = true;
+// Facets per full circle (raise for smoother STLs)
+curve_segments = 128;
 
 /* [Mount - Base] */
-mount_diameter = 35; // Outer diameter of the mount base
-mount_thickness = 5.5; // Total base height, top face to bottom (Fusion: enclosed_mount_thickness)
-mount_bottom_chamfer = 0.6; // 45 deg chamfer on the outer bottom edge
-mount_top_chamfer = 1.077; // 45 deg chamfer on the outer top edge
-num_magnets = 3; // Number of magnets embedded in the base
-magnet_diameter = 10.1; // Magnet diameter (pocket is printed to this size)
-magnet_thickness = 2.0; // Magnet thickness (2.9 for 10x3 magnets)
-magnet_extra_height = 0.7; // Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)
-magnet_bottom_wall_thickness = 0.2; // Material between magnet pocket bottom and bottom of the mount
-magnet_center_radius = 10.7375; // Radius at which the magnet centres sit
-magnet_start_angle = 90; // Angle of the first magnet centre (deg from +X)
-magnet_slot_width = 3.1939; // Width of the keyhole slot and vent window over each magnet (= magnet_diameter / sqrt(10))
-magnet_vent_step = 0.4; // Height of each of the two vent steps above the magnet pocket roof
+// Outer diameter of the mount base
+mount_diameter = 35;
+// Total base height, top face to bottom (Fusion: enclosed_mount_thickness)
+mount_thickness = 5.5;
+// Number of magnets embedded in the base
+num_magnets = 3;
+// Magnet diameter (pocket is printed to this size)
+magnet_diameter = 10.1;
+// Magnet thickness (2.9 for 10x3 magnets)
+magnet_thickness = 2.0;
+// Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)
+magnet_extra_height = 0.7;
+// Material between magnet pocket bottom and bottom of the mount
+magnet_bottom_wall_thickness = 0.2;
+// Radius at which the magnet centres sit
+magnet_center_radius = 10.7375;
 
 /* [Mount - Center Post] */
-center_post_standoff = 0.6; // Height of the bearing shoulder above the mount top face (Fusion: center_post_standoff)
-bearing_wall_thickness = 1.5; // Radial width of the bearing shoulder; also radial wall kept around the gear's upper recess
-center_post_top_height = 1.2; // How far the post top rises above the gear front face
-center_post_screw_hole_diameter = 3.9; // Clearance hole through the whole post (must be <= bearing_id - 0.6)
-center_post_screw_head_diameter = 7.2; // Pocket diameter for the screw head (Fusion: center_post_screw_hole_shoulder_diameter)
-center_post_screw_head_depth = 3.5; // Depth of the screw head pocket, measured from the bottom of the mount
-center_post_screw_head_taper_height = 0.6; // Height of the conical funnel from the head pocket down to the screw hole
-center_post_teeth = 4; // Number of drive teeth on the post top (and matching recesses in the cap)
-center_post_teeth_gap_angle = 40; // Angular gap between teeth; tooth width = 360/teeth - gap
-center_post_teeth_height = 1.5; // Tooth height above the post top / depth of cap recesses
-center_post_teeth_taper = 7; // Draft angle on every tooth face (deg)
-center_post_teeth_rotation = 45; // Angle of the first tooth centre (deg)
+// Clearance hole through the whole post (must be <= bearing_id - 0.6)
+center_post_screw_hole_diameter = 3.9;
+// Pocket diameter for the screw head (Fusion: center_post_screw_hole_shoulder_diameter)
+center_post_screw_head_diameter = 7.2;
+// Depth of the screw head pocket, measured from the bottom of the mount
+center_post_screw_head_depth = 3.5;
+// Height of the conical funnel from the head pocket down to the screw hole
+center_post_screw_head_taper_height = 0.6;
 
 /* [Bearing] */
-bearing_od = 21.9; // Bearing outer diameter
-bearing_id = 7.95; // Bearing inner diameter (also sets the center post outer diameter)
-bearing_thickness = 7.0; // Bearing thickness
+// Bearing outer diameter
+bearing_od = 21.9;
+// Bearing inner diameter (also sets the center post outer diameter)
+bearing_id = 7.95;
+// Bearing thickness
+bearing_thickness = 7.0;
 
 /* [Gear] */
-gear_teeth = 15; // Number of teeth
-gear_module = 5; // Module (mm)
-gear_pressure_angle = 20; // Pressure angle (deg)
-gear_addendum = 1.0; // Addendum in modules (tip radius = pitch radius + addendum * module)
-gear_dedendum = 1.25; // Dedendum in modules (root radius = pitch radius - dedendum * module)
-gear_thickness = 10; // Gear thickness, back face to front face
-gear_tip_chamfer = 1.5; // 45 deg chamfer on the tooth tips, front and back
-gear_flank_steps = 14; // Polyline segments along each involute flank (raise for finer tooth curves)
-gear_mount_overlap = 1.0; // How far the mount top face sits above the gear back face (skirt overlap)
-gear_to_mount_clearance = 0.5; // Radial gap between gear back pocket and mount edge (Fusion: tol_gear_to_mount)
-gear_back_to_mount_face = 0.7; // Axial gap between gear pocket ceiling and mount top face (Fusion: tol_mount_face_to_gear_face)
-gear_bearing_press_fit = 0.08; // Radial clearance of the bearing pocket (Fusion: tol_bearing_press_fit)
-gear_center_hole_to_center_post_edge = 0.4; // Radial gap between gear top center hole and center post (Fusion: tol_post_to_gear)
+// Number of teeth
+gear_teeth = 15;
+// Module (mm)
+gear_module = 5;
+// Gear thickness, back face to front face
+gear_thickness = 10;
 
 /* [Cap] */
-cap_height = 6.0; // Cap thickness, bottom face to top face
-cap_outer_diameter = 16.0; // Cap outer diameter (Fusion: post_cap_outer_diameter)
-cap_bottom_to_gear_face = 0.45; // Gap between cap bottom face and gear front face
-cap_outer_chamfer = 0.814; // 45 deg chamfer on the outer top and bottom edges
-cap_screw_hole_diameter = 2.7; // Pilot hole that the screw cuts its thread into (smaller than center_post_screw_hole_diameter)
-cap_screw_hole_roof = 1.5; // Material left above the screw hole
-cap_post_clearance = 0.1; // Radial clearance between the cap bore and the center post
-cap_bore_chamfer = 0.14; // 45 deg chamfer at the bore opening on the cap bottom
-cap_tooth_chamfer = 0.069; // 45 deg chamfer at the outer opening edge of each drive recess
+// Cap thickness, bottom face to top face
+cap_height = 6.0;
+// Cap outer diameter (Fusion: post_cap_outer_diameter)
+cap_outer_diameter = 16.0;
+// Gap between cap bottom face and gear front face
+cap_bottom_to_gear_face = 0.45;
+// Pilot hole that the screw cuts its thread into (smaller than center_post_screw_hole_diameter)
+cap_screw_hole_diameter = 2.7;
 
 /* [Features - Pattern] */
 // Inlaid front-face pattern (multi-color print: pattern occupies the first gear_pattern_depth mm when printed face down)
 gear_pattern = "none"; // [none, spiral, radioactive, eccentric, pinwheel, sunburst, rosette, cog]
-gear_pattern_depth = 0.8; // Pattern inlay depth from the gear front face (mm; 0-2, 0 = no pattern)
-gear_pattern_line_width = 1.8; // Nominal width of pattern strokes (mm)
-gear_pattern_rotation = 0; // Pattern rotation about the gear axis (deg)
-gear_pattern_margin = 0.8; // Clearance between the pattern and the centre hole, crank hole and tooth roots (mm)
+// Pattern inlay depth from the gear front face (mm; 0-2, 0 = no pattern)
+gear_pattern_depth = 0.8;
+// Nominal width of pattern strokes (mm)
+gear_pattern_line_width = 1.8;
+// Pattern rotation about the gear axis (deg)
+gear_pattern_rotation = 0;
+// Clearance between the pattern and the centre hole, crank hole, finger hole and tooth roots (mm)
+gear_pattern_margin = 0.8;
+// Preview/export color of the gear body (hex)
+pattern_body_preview_color = "#3d7fb8";
+// Preview/export color of pattern layer 1 (hex)
+pattern_color_1_preview_color = "#f2a65a";
+// Preview/export color of pattern layer 2 (hex)
+pattern_color_2_preview_color = "#f4f1de";
 
 /* [Features - Crank] */
-crank_enabled = false; // Add the crank hole to the gear and show the crank in assembly/print plate (default false: simple base model)
+// Add the crank hole to the gear and show the crank in assembly/print plate (default false: simple base model)
+crank_enabled = false;
 // Handle design (all styles share the same bore, snap pockets and insert):
 crank_style = "original"; // [original, stubby, hex]
-crank_hole_radius = 24.625; // Distance from the gear axis to the crank axis
-crank_hole_angle = 132; // Angle of the crank axis (deg from +X)
-crank_hole_diameter = 7.3; // Through hole in the gear for the insert shaft
-crank_counterbore_diameter = 11.3; // Counterbore in the gear back face for the insert head
-crank_counterbore_depth = 5.0; // Counterbore depth measured from the gear back face
-crank_insert_head_diameter = 9.4; // Insert head diameter
-crank_insert_head_height = 2.0; // Insert head height
-crank_insert_head_chamfer = 0.6; // 45 deg lead-in chamfer on the bottom of the insert head
-crank_axial_clearance = 0.3; // Gap between insert head top and counterbore ceiling (axial play of the gear)
-crank_insert_shaft_diameter = 6.8; // Insert shaft diameter
-crank_shaft_clearance = 0.1; // Radial clearance between insert shaft and handle bore (also between their D-flats)
-crank_insert_length = 13.2; // Insert overall length, from the head bottom to the shaft tip
-crank_insert_top_cone_height = 0.6; // Height of the 45 deg lead-in cone at the top of the insert
-crank_insert_slot_width = 2.5; // Width of the flex slot that splits the insert into two snap legs
-crank_insert_slot_floor = 5.945; // Flex slot floor height above the insert head bottom
-crank_flat_offset = 2.6926; // Crank axis to D-flat of the handle bore (insert flat = this minus crank_shaft_clearance)
-crank_handle_bore_depth = 6.1; // Depth of the D-shaped blind bore in the handle bottom
-crank_handle_bore_lead_in = 0.6; // 45 deg lead-in chamfer at the bore opening
-crank_snap_z = 2.896; // Height of the widest point of the snap pockets above the handle bottom face
-crank_snap_depth = 1.15; // Radial depth of the snap pockets beyond the bore wall
-crank_snap_catch_angle = 76.33; // Half-angle from the crank axis of the undercut catch cone
-crank_snap_release_angle = 27.48; // Half-angle from the crank axis of the lead-in slope cone
-crank_snap_angle = 30; // Centre angle of the first barb/pocket; the second one sits at 180 - angle
-crank_snap_pocket_angle = 60; // Angular width of each snap pocket in the handle bore
-crank_snap_barb_angle = 31.86; // Angular width of the barb arc at its widest point
-// Handle style "original": Fusion grip knob (25 mm hourglass, prints standing)
-crank_handle_height = 25; // Original: handle height above the gear front face
-crank_handle_grip_scale = 1.0; // Original: radial scale of the grip profile (bore and pockets are not scaled)
-// Handle style "stubby": short, thick-necked mushroom knob (prints standing)
-crank_stubby_height = 16; // Stubby: overall height above the gear front face
-crank_stubby_neck_diameter = 11.6; // Stubby: narrowest neck diameter
-crank_stubby_cap_diameter = 16.8; // Stubby: widest cap diameter
-crank_stubby_top_diameter = 10.6; // Stubby: flat top face diameter
-// Handle style "hex": hexagonal knob, tapered with chamfered ends (prints standing)
-crank_hex_across_flats = 16.5; // Hex: across-flats size at the bottom
-crank_hex_top_across_flats = 14.0; // Hex: across-flats size at the top (same as bottom = straight prism)
-crank_hex_height = 17; // Hex: overall height above the gear front face
-crank_hex_top_chamfer = 1.6; // Hex: 45 deg chamfer around the top face
-crank_hex_bottom_chamfer = 0.5; // Hex: 45 deg chamfer around the bottom edge
-crank_hex_rotation = 0; // Hex: rotation about the crank axis (deg; 0 = corner towards +X, flat towards the D-flat)
+// Placement radius: distance from the gear axis to the crank axis
+crank_hole_placement_radius = 24.625;
+// Angle of the crank axis (deg from +X)
+crank_hole_angle = 132;
+// Original: handle height above the gear front face
+crank_handle_height = 25;
+// Stubby: overall height above the gear front face
+crank_stubby_height = 16;
+// Stubby: narrowest neck diameter
+crank_stubby_neck_diameter = 11.6;
+// Stubby: widest cap diameter
+crank_stubby_cap_diameter = 16.8;
+// Stubby: flat top face diameter
+crank_stubby_top_diameter = 10.6;
+// Hex: across-flats size at the bottom
+crank_hex_across_flats = 16.5;
+// Hex: overall height above the gear front face
+crank_hex_height = 17;
+
+/* [Features - Finger Hole] */
+// Add a chamfered fingertip through-hole to the gear (default false: simple base model)
+finger_hole_enabled = false;
+// Through-hole diameter for spinning the gear by fingertip
+finger_hole_diameter = 15;
+// Placement radius: distance from the gear axis to the finger hole axis
+finger_hole_placement_radius = 21;
+// Angle of the finger hole axis (deg from +X)
+finger_hole_angle = 90;
+// 45 deg chamfer on the front and back edges of the finger hole
+finger_hole_chamfer = 1.5;
+
+/* [Hidden] */
+// Hidden parameters: not shown in the Customizer. To expose one, move its
+// description and assignment into the matching group above. To hide a
+// parameter, move it here with its description line.
+
+// --- Part --------------------------------------------------------------
+// Gap between parts when part = "print_plate"
+print_plate_spacing = 4;
+
+// --- Mount - Base ------------------------------------------------------
+// 45 deg chamfer on the outer bottom edge
+mount_bottom_chamfer = 0.6;
+// 45 deg chamfer on the outer top edge
+mount_top_chamfer = 1.077;
+// Angle of the first magnet centre (deg from +X)
+magnet_start_angle = 90;
+// Width of the keyhole slot and vent window over each magnet (= magnet_diameter / sqrt(10))
+magnet_slot_width = 3.1939;
+// Height of each of the two vent steps above the magnet pocket roof
+magnet_vent_step = 0.4;
+
+// --- Mount - Center Post -----------------------------------------------
+// Height of the bearing shoulder above the mount top face (Fusion: center_post_standoff)
+center_post_standoff = 0.6;
+// Radial width of the bearing shoulder; also radial wall kept around the gear's upper recess
+bearing_wall_thickness = 1.5;
+// How far the post top rises above the gear front face
+center_post_top_height = 1.2;
+// Number of drive teeth on the post top (and matching recesses in the cap)
+center_post_teeth = 4;
+// Angular gap between teeth; tooth width = 360/teeth - gap
+center_post_teeth_gap_angle = 40;
+// Tooth height above the post top / depth of cap recesses
+center_post_teeth_height = 1.5;
+// Draft angle on every tooth face (deg)
+center_post_teeth_taper = 7;
+// Angle of the first tooth centre (deg)
+center_post_teeth_rotation = 45;
+
+// --- Gear --------------------------------------------------------------
+// Pressure angle (deg)
+gear_pressure_angle = 20;
+// Addendum in modules (tip radius = pitch radius + addendum * module)
+gear_addendum = 1.0;
+// Dedendum in modules (root radius = pitch radius - dedendum * module)
+gear_dedendum = 1.25;
+// 45 deg chamfer on the tooth tips, front and back
+gear_tip_chamfer = 1.5;
+// Polyline segments along each involute flank (raise for finer tooth curves)
+gear_flank_steps = 14;
+// How far the mount top face sits above the gear back face (skirt overlap)
+gear_mount_overlap = 1.0;
+// Radial gap between gear back pocket and mount edge (Fusion: tol_gear_to_mount)
+gear_to_mount_clearance = 0.5;
+// Axial gap between gear pocket ceiling and mount top face (Fusion: tol_mount_face_to_gear_face)
+gear_back_to_mount_face = 0.7;
+// Radial clearance of the bearing pocket (Fusion: tol_bearing_press_fit)
+gear_bearing_press_fit = 0.08;
+// Radial gap between gear top center hole and center post (Fusion: tol_post_to_gear)
+gear_center_hole_to_center_post_edge = 0.4;
+
+// --- Cap ---------------------------------------------------------------
+// 45 deg chamfer on the outer top and bottom edges
+cap_outer_chamfer = 0.814;
+// Material left above the screw hole
+cap_screw_hole_roof = 1.5;
+// Radial clearance between the cap bore and the center post
+cap_post_clearance = 0.1;
+// 45 deg chamfer at the bore opening on the cap bottom
+cap_bore_chamfer = 0.14;
+// 45 deg chamfer at the outer opening edge of each drive recess
+cap_tooth_chamfer = 0.069;
+
+// --- Features - Crank --------------------------------------------------
+// Through hole in the gear for the insert shaft
+crank_hole_diameter = 7.3;
+// Counterbore in the gear back face for the insert head
+crank_counterbore_diameter = 11.3;
+// Counterbore depth measured from the gear back face
+crank_counterbore_depth = 5.0;
+// Insert head diameter
+crank_insert_head_diameter = 9.4;
+// Insert head height
+crank_insert_head_height = 2.0;
+// 45 deg lead-in chamfer on the bottom of the insert head
+crank_insert_head_chamfer = 0.6;
+// Gap between insert head top and counterbore ceiling (axial play of the gear)
+crank_axial_clearance = 0.3;
+// Insert shaft diameter
+crank_insert_shaft_diameter = 6.8;
+// Radial clearance between insert shaft and handle bore (also between their D-flats)
+crank_shaft_clearance = 0.1;
+// Insert overall length, from the head bottom to the shaft tip
+crank_insert_length = 13.2;
+// Height of the 45 deg lead-in cone at the top of the insert
+crank_insert_top_cone_height = 0.6;
+// Width of the flex slot that splits the insert into two snap legs
+crank_insert_slot_width = 2.5;
+// Flex slot floor height above the insert head bottom
+crank_insert_slot_floor = 5.945;
+// Crank axis to D-flat of the handle bore (insert flat = this minus crank_shaft_clearance)
+crank_flat_offset = 2.6926;
+// Depth of the D-shaped blind bore in the handle bottom
+crank_handle_bore_depth = 6.1;
+// 45 deg lead-in chamfer at the bore opening
+crank_handle_bore_lead_in = 0.6;
+// Height of the widest point of the snap pockets above the handle bottom face
+crank_snap_z = 2.896;
+// Radial depth of the snap pockets beyond the bore wall
+crank_snap_depth = 1.15;
+// Half-angle from the crank axis of the undercut catch cone
+crank_snap_catch_angle = 76.33;
+// Half-angle from the crank axis of the lead-in slope cone
+crank_snap_release_angle = 27.48;
+// Centre angle of the first barb/pocket; the second one sits at 180 - angle
+crank_snap_angle = 30;
+// Angular width of each snap pocket in the handle bore
+crank_snap_pocket_angle = 60;
+// Angular width of the barb arc at its widest point
+crank_snap_barb_angle = 31.86;
+// Original: radial scale of the grip profile (bore and pockets are not scaled)
+crank_handle_grip_scale = 1.0;
+// Hex: across-flats size at the top (same as bottom = straight prism)
+crank_hex_top_across_flats = 14.0;
+// Hex: 45 deg chamfer around the top face
+crank_hex_top_chamfer = 1.6;
+// Hex: 45 deg chamfer around the bottom edge
+crank_hex_bottom_chamfer = 0.5;
+// Hex: rotation about the crank axis (deg; 0 = corner towards +X, flat towards the D-flat)
+crank_hex_rotation = 0;
 
 // ============================================================================
 //  Derived values (expressions are hidden from the Customizer)
@@ -217,8 +348,8 @@ cap_recess_chamfer = max(0, min(cap_tooth_chamfer, cap_post_clearance - 0.01));
 
 // --- crank feature ------------------------------------------------------------
 crank_active = crank_enabled || part == "crank_handle" || part == "crank_insert";
-crank_cx = crank_hole_radius * cos(crank_hole_angle); // crank axis in gear coordinates
-crank_cy = crank_hole_radius * sin(crank_hole_angle);
+crank_cx = crank_hole_placement_radius * cos(crank_hole_angle); // crank axis in gear coordinates
+crank_cy = crank_hole_placement_radius * sin(crank_hole_angle);
 crank_counterbore_r = crank_counterbore_diameter / 2;
 crank_hole_r = crank_hole_diameter / 2;
 crank_insert_head_r = crank_insert_head_diameter / 2;
@@ -249,6 +380,12 @@ crank_hex_inset_top = crank_hex_r_top - crank_hex_top_chamfer;
 crank_handle_half_x = crank_style == "stubby" ? _crank_stubby_max_r() : crank_style == "hex" ? _crank_hex_max_r() : _crank_grip_max_r();
 crank_handle_half_y = crank_handle_half_x; // all handle styles fit in a circle of this radius
 
+// --- finger hole feature ------------------------------------------------------
+finger_hole_r = finger_hole_diameter / 2;
+finger_hole_cx = finger_hole_placement_radius * cos(finger_hole_angle); // finger axis in gear coordinates
+finger_hole_cy = finger_hole_placement_radius * sin(finger_hole_angle);
+finger_hole_outer_r = finger_hole_r + finger_hole_chamfer; // face opening radius incl. chamfer
+
 // --- pattern feature ----------------------------------------------------------
 pattern_active = gear_pattern != "none" && gear_pattern_depth > eps;
 pattern_outer_r = gear_rf - gear_pattern_margin; // pattern stays inside the tooth roots
@@ -261,9 +398,10 @@ pattern_crank_keepout_r = crank_enabled
     ? ((crank_counterbore_depth > gear_thickness - gear_pattern_depth + 0.05
         ? crank_counterbore_r : crank_hole_r) + gear_pattern_margin)
     : 0;
-pattern_body_preview_color = "#3d7fb8";
-pattern_color_1_preview_color = "#f2a65a";
-pattern_color_2_preview_color = "#f4f1de";
+// clearance ring around the finger hole (the chamfer reaches the front face)
+pattern_finger_keepout_r = finger_hole_enabled
+    ? finger_hole_outer_r + gear_pattern_margin
+    : 0;
 
 // --- assembly ---------------------------------------------------------------
 mount_assembly_z = gear_mount_overlap;
@@ -345,9 +483,9 @@ assert(gear_center_hole_r < cap_r - cap_outer_chamfer,
     "gear_center_hole_to_center_post_edge too large: the gear center hole must stay inside the cap footprint");
 
 // --- crank feature (only checked when the crank is used) ----------------------
-assert(!crank_active || (crank_hole_radius - crank_counterbore_r > gear_back_pocket_r + 0.1 &&
-    crank_hole_radius + crank_counterbore_r < gear_rf - 0.1),
-    "crank counterbore must sit between the gear back pocket and the tooth roots (check crank_hole_radius / diameters)");
+assert(!crank_active || (crank_hole_placement_radius - crank_counterbore_r > gear_back_pocket_r + 0.1 &&
+    crank_hole_placement_radius + crank_counterbore_r < gear_rf - 0.1),
+    "crank counterbore must sit between the gear back pocket and the tooth roots (check crank_hole_placement_radius / diameters)");
 assert(!crank_active || (crank_counterbore_diameter > crank_insert_head_diameter + 0.2),
     "crank_counterbore_diameter must exceed crank_insert_head_diameter by at least 0.2 mm");
 assert(!crank_active || (crank_hole_diameter > crank_insert_shaft_diameter + 0.1),
@@ -435,6 +573,29 @@ assert(!crank_active || crank_style != "hex" || (_crank_hex_inradius(min(crank_h
     "crank_hex taper too strong: hex too narrow around the bore (increase crank_hex_top_across_flats / crank_hex_across_flats)");
 assert(!crank_active || crank_style != "hex" || (_crank_hex_inradius(crank_snap_pocket_z_hi) > crank_snap_r_peak + 0.8),
     "crank_hex taper too strong: hex too narrow around the snap pockets (increase crank_hex_top_across_flats / crank_hex_across_flats or lower crank_hex_height)");
+
+// --- finger hole feature (only checked when the finger hole is enabled) ------
+assert(!finger_hole_enabled || (finger_hole_diameter > 2),
+    str("finger_hole_diameter must be > 2 mm (got ", finger_hole_diameter, ")"));
+assert(!finger_hole_enabled || (finger_hole_placement_radius > 0),
+    "finger_hole_placement_radius must be > 0");
+assert(!finger_hole_enabled || (finger_hole_chamfer >= 0),
+    "finger_hole_chamfer must be >= 0");
+assert(!finger_hole_enabled || (2 * finger_hole_chamfer < gear_thickness - 0.5),
+    str("finger_hole_chamfer (", finger_hole_chamfer, ") too large: need 2 * chamfer < gear_thickness - 0.5 (",
+        gear_thickness - 0.5, ")"));
+assert(!finger_hole_enabled || (finger_hole_placement_radius - finger_hole_outer_r > gear_bearing_pocket_r + 0.1),
+    str("finger hole would cut into the bearing pocket: finger_hole_placement_radius (", finger_hole_placement_radius,
+        ") - hole + chamfer radius (", finger_hole_outer_r, ") must exceed gear_bearing_pocket_r + 0.1 (",
+        gear_bearing_pocket_r + 0.1, ")"));
+assert(!finger_hole_enabled || (finger_hole_placement_radius + finger_hole_outer_r < gear_rf - 0.1),
+    str("finger hole would cut into the tooth roots: finger_hole_placement_radius (", finger_hole_placement_radius,
+        ") + hole + chamfer radius (", finger_hole_outer_r, ") must stay below gear_rf - 0.1 (",
+        gear_rf - 0.1, ")"));
+assert(!(finger_hole_enabled && crank_enabled) ||
+    (norm([finger_hole_cx - crank_cx, finger_hole_cy - crank_cy]) > finger_hole_outer_r + crank_counterbore_r + 0.1),
+    str("finger hole overlaps the crank counterbore: increase the angular separation (finger_hole_angle ",
+        finger_hole_angle, ", crank_hole_angle ", crank_hole_angle, ") or reduce the hole diameters"));
 
 // --- pattern feature ----------------------------------------------------------
 assert(gear_pattern == "none" || gear_pattern == "spiral" || gear_pattern == "radioactive" ||
@@ -733,6 +894,8 @@ module gear_core() {
             cylinder(h = gear_thickness - gear_center_hole_bottom_z + 1, r = gear_center_hole_r);
         // crank hole: counterbore from the back face + through hole (feature)
         if (crank_enabled) gear_crank_hole_cut();
+        // finger hole: chamfered through hole for spinning by fingertip (feature)
+        if (finger_hole_enabled) gear_finger_hole_cut();
     }
 }
 
@@ -856,6 +1019,29 @@ module gear_crank_hole_cut() {
         cylinder(h = crank_counterbore_depth + 1, r = crank_counterbore_r);
     translate([crank_cx, crank_cy, crank_counterbore_depth])
         cylinder(h = gear_thickness - crank_counterbore_depth + 1, r = crank_hole_r);
+}
+
+// ---- gear finger hole --------------------------------------------------------
+// Simple through hole in the gear with 45 deg chamfers on the front and back
+// face edges. Chamfer cones start eps outside the faces so the cylinder and
+// cone cutters overlap cleanly, and pass exactly through the nominal face
+// opening radius r + chamfer at z = 0 and z = gear_thickness.
+module gear_finger_hole_cut() {
+    r = finger_hole_r;
+    c = finger_hole_chamfer;
+    t = gear_thickness;
+    translate([finger_hole_cx, finger_hole_cy, 0]) {
+        // straight through bore
+        translate([0, 0, -eps]) cylinder(h = t + 2 * eps, r = r);
+        if (c > eps) {
+            // 45 deg chamfer at the back face (z = 0)
+            translate([0, 0, -eps])
+                cylinder(h = c + eps, r1 = r + c + eps, r2 = r);
+            // 45 deg chamfer at the front face (z = t)
+            translate([0, 0, t - c])
+                cylinder(h = c + eps, r1 = r, r2 = r + c + eps);
+        }
+    }
 }
 
 // ---- crank handle ------------------------------------------------------------
@@ -1307,13 +1493,16 @@ module _pat_slot_2d(slot) {
 }
 
 // Safe face area: annulus between the full-thickness front wall and the tooth
-// roots, minus a clearance ring around the crank hole when the crank is enabled.
+// roots, minus a clearance ring around the crank hole when the crank is
+// enabled and around the finger hole when the finger hole is enabled.
 module _pattern_clip_2d() {
     difference() {
         circle(r = pattern_outer_r);
         circle(r = pattern_inner_r);
         if (crank_enabled)
             translate([crank_cx, crank_cy]) circle(r = pattern_crank_keepout_r);
+        if (finger_hole_enabled)
+            translate([finger_hole_cx, finger_hole_cy]) circle(r = pattern_finger_keepout_r);
     }
 }
 

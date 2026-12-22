@@ -223,13 +223,18 @@ The 54 base parameters (`Part`, `Mount - Base`, `Mount - Center Post`, `Bearing`
 `Cap`) are identical to the base model and documented in
 [`BASE_MODEL.md`](BASE_MODEL.md); the crank feature adds the 39 parameters listed here and
 in the style section above (common crank parameters first, then the `original` handle
-parameters; `stubby` / `hex` parameters are in the tables of the style section).
+parameters; `stubby` / `hex` parameters are in the tables of the style section). Of the
+39, 11 are exposed in the Customizer (`crank_enabled`, `crank_style`,
+`crank_hole_placement_radius`, `crank_hole_angle`, `crank_handle_height`,
+`crank_stubby_height`, `crank_stubby_neck_diameter`, `crank_stubby_cap_diameter`,
+`crank_stubby_top_diameter`, `crank_hex_across_flats`, `crank_hex_height`); the other 28
+are in the `/* [Hidden] */` section for deeper fit/snap/mechanism tuning.
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `crank_enabled` | `false` | Add the crank hole to the gear and show the crank in assembly / print plate (set `true` to enable the crank feature). |
 | `crank_style` | `"original"` | Handle design: `original`, `stubby` or `hex` (see above). |
-| `crank_hole_radius` | 24.625 | Distance from the gear axis to the crank axis. |
+| `crank_hole_placement_radius` | 24.625 | Placement radius: distance from the gear axis to the crank axis. |
 | `crank_hole_angle` | 132 | Angle of the crank axis (deg from +X). |
 | `crank_hole_diameter` | 7.3 | Through hole in the gear for the insert shaft. |
 | `crank_counterbore_diameter` | 11.3 | Counterbore in the gear back face for the insert head. |
@@ -260,7 +265,7 @@ parameters; `stubby` / `hex` parameters are in the tables of the style section).
 ### Derived values
 
 ```
-crank_cx, crank_cy          = crank_hole_radius * (cos, sin)(crank_hole_angle)
+crank_cx, crank_cy          = crank_hole_placement_radius * (cos, sin)(crank_hole_angle)
 crank_bore_r                = crank_insert_shaft_diameter/2 + crank_shaft_clearance          (3.5)
 crank_insert_flat           = crank_flat_offset - crank_shaft_clearance                      (2.5926)
 crank_insert_asm_z          = crank_counterbore_depth - crank_axial_clearance - crank_insert_head_height   (2.7)
@@ -465,39 +470,50 @@ into the pocket wall, …). The original suite still passes unchanged, and
 | --- | --- |
 | `../Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Archived base snapshot, validated against the STEP exports. 54 Customizer parameters. |
 | `../Previous Versions/magnet_gear_features.scad` (crank feature) | Archived crank-only snapshot. 93 parameters = 54 base + 39 under `Features - Crank`. Superseded by the active model. |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern` added (7 patterns + none; 98 parameters). Contains all base + crank + pattern functionality. Documented in [PATTERNS.md](PATTERNS.md). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern` and `Features - Finger Hole` added (7 patterns + none, 8 pattern parameters incl. preview/export colours, 5 finger hole parameters; 106 parameters total: 49 exposed in the Customizer and 57 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
 | Crank feature (defaults) | Validated against `Crank Components.step`, `Old Gear Design with Crank - Combined.step` and `Old Gear Design with Crank Hole.step` (numbers in the validation section above). |
 | `crank_style` | `original` (Fusion knob, default), `stubby` (thick-necked mushroom knob), `hex` (tapered hexagonal knob). All interchangeable on the same insert/gear hole. |
 | Removed experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were removed; they no longer exist in the code and the validation suite asserts that `wheel`/`wing` are rejected. |
-| Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [PATTERNS.md](PATTERNS.md) (patterns), [`../tools/README.md`](../tools/README.md) (validation kit). |
+| Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [PATTERNS.md](PATTERNS.md) (patterns), [FINGER_HOLE.md](FINGER_HOLE.md) (finger hole), [`../tools/README.md`](../tools/README.md) (validation kit). |
 
-Every parameter in the `.scad` files has a description: a trailing `// ...` comment on the
-assignment (shown by the OpenSCAD Customizer), mirrored in the parameter tables of
-[BASE_MODEL.md](BASE_MODEL.md) and this file. `part` has its description on a comment
-line above it (its trailing comment holds only the option list) and `crank_style` has a
-comment line above it in addition to its trailing description. Derived values are
-expressions/functions below the `Derived values` banner and are therefore hidden from the
-Customizer. When adding parameters, keep that convention: literal top-level assignments in
-a `/* [Group] */` section are visible; anything with an operator or a function body is
-hidden. Avoid top-level vector literals (they show up as parameters) — put tables in
-functions such as `crank_grip_table()`.
+Every parameter in the active generator has a description comment on the line directly
+above its assignment (this is what the OpenSCAD Customizer shows as help text), mirrored
+in the parameter tables of [BASE_MODEL.md](BASE_MODEL.md) and the feature docs
+([FEATURES.md](FEATURES.md), [PATTERNS.md](PATTERNS.md), [FINGER_HOLE.md](FINGER_HOLE.md)).
+Dropdown option lists stay in a trailing `// [option, ...]` comment on the assignment
+(`part`, `gear_pattern`, `crank_style`).
+
+Parameters not intended for routine Customizer use are kept with their description lines
+in a single `/* [Hidden] */` section before the derived-values banner (57 of the 106 at
+present). OpenSCAD omits that section from the Customizer, but the assignments remain
+ordinary top-level variables, so `-D name=value` still overrides them. To expose one,
+move its description + assignment pair into the matching `/* [Group] */` section above;
+to hide a parameter later, move it into `/* [Hidden] */` the same way.
+
+Derived values are expressions/functions below the `Derived values` banner and are
+therefore hidden from the Customizer. When adding parameters, keep that convention:
+literal top-level assignments in a `/* [Group] */` section with a `// ...` description
+line above are visible; anything with an operator or a function body is hidden, and
+anything in `/* [Hidden] */` is hidden. Avoid top-level vector literals (they show up as
+parameters) — put tables in functions such as `crank_grip_table()`.
 
 ### Repository layout and development files
 
 * [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) — active model (base +
-  crank + patterns); base code at the top, then `// FEATURES` with the crank and pattern
-  code, then assembly / print plate / top-level output.
+  crank + patterns + finger hole); base code at the top, then `// FEATURES` with the crank,
+  pattern and finger hole code, then assembly / print plate / top-level output.
 * `../Previous Versions/magnet_gear.scad` — archived base model (edit only for
   base-model changes; keep in sync if both should change).
 * `../Previous Versions/magnet_gear_features.scad` — archived crank-only snapshot.
-* [BASE_MODEL.md](BASE_MODEL.md), [PATTERNS.md](PATTERNS.md), [`../README.md`](../README.md),
+* [BASE_MODEL.md](BASE_MODEL.md), [PATTERNS.md](PATTERNS.md),
+  [FINGER_HOLE.md](FINGER_HOLE.md), [`../README.md`](../README.md),
   [`../tools/README.md`](../tools/README.md), and [`../reference/`](../reference).
 * `../reference/` — archived original inputs (read-only, do not edit): the Fusion exports
   `Mount - Base.step`, `Mount - Cap.step`, `Gear - 15 tooth (5mod, 20deg).step`, the combined
   files, `Crank Components.step`, `Old Gear Design with Crank*.step`,
-  `Magnet Gear - Back Screwed.f3z`, `Fusion360 Parameter List.csv`, and `magnet_gear.json`
-  (a Customizer preset saved from the base file). The validation scripts read them from
-  this folder.
+  `Magnet Gear - Back Screwed.f3z`, and `Fusion360 Parameter List.csv`. The base Customizer
+  preset (`magnet_gear.json`) is archived in `../Previous Versions/`. The validation scripts
+  read the STEP files from this folder.
 
 ### Construction details that must be preserved (they keep booleans manifold)
 
