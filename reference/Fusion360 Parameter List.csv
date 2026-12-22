@@ -1,0 +1,43 @@
+Name,Unit,Expression,Value,Comments,Favorite
+mount_diameter,mm,35 mm,35.00,,false
+mount_thickness,mm,4 mm,4.00,,false
+magnet_diameter,mm,10.1 mm,10.10,,false
+magnet_bottom_wall_thickness,mm,0.2 mm,0.20,,false
+bearing_od,mm,21.9 mm,21.90,,false
+bearing_id,mm,7.95 mm,7.95,,false
+bearing_thickness,mm,7 mm,7.00,,false
+num_magnets,,3,3,,false
+bearing_wall_thickness,mm,1.5 mm,1.50,,false
+center_post_standoff,mm,0.6 mm,0.60,Holds the bearing inner ring off of the mount backplate,false
+center_post_slot_width,mm,1.5 mm,1.50,,false
+center_post_top_height,mm,1.2 mm,1.20,Amount that the post goes beyond the top of the gear.,false
+gear_thickness,mm,10 mm,10.00,,false
+tol_gear_to_mount,mm,0.5 mm,0.50,,false
+tol_bearing_press_fit,mm,0.08 mm,0.08,Positive to increase space,false
+gear_mount_overlap,mm,1 mm,1.00,?,false
+tol_post_to_gear,mm,0.4 mm,0.40,Alows the gear to spin freely,false
+tol_post_clip_to_gear_top,mm,0.1 mm,0.10,Between top of gear and bottom of clip,false
+tol_mount_face_to_gear_face,mm,0.7 mm,0.70,Between the back of the gear inset and the front of the mount. Avoids rubbing.,false
+magnet_thickness,mm,2.0 mm,2.00,"2.9 for 10x3 magnets.
+2? for 10x2 magnets.",false
+gear_tip_chamfer,mm,1.5 mm,1.50,Bevel on tips,false
+crank_post_diameter,mm,7 mm,7.00,,false
+tol_crank_post_to_gear,mm,0.3 mm,0.30,,false
+crank_hole_back_cap_cavity_space,mm,4 mm,4.00,Extra diameter to allow the back cap to fit and rotate,false
+crank_grip_hole_depth,mm,6 mm,6.00,Recess in the grip,false
+tol_crank_grip_hole_to_peg,mm,0.1 mm,0.10,Tight press fit. Maybe glued?,false
+tol_crank_post_through_gear,mm,0.3 mm,0.30,How much wiggle in and out for the glued crank,false
+crank_post_center_slot,mm,2.5 mm,2.50,Teeth are each half of this.,false
+tol_enclosed_magnet_height,mm,0.7 mm,0.70,Extra height to avoid crashing the head into the magnet,false
+enclosed_mount_thickness,mm,5.5 mm,5.50,,false
+tol_cap_to_gear,mm,0.3 mm,0.30,"UNUSED. 
+Between the bottom of the cap and the top of the gear",false
+cap_slot_width,mm,2 mm,2.00,,false
+cap_slot_depth,mm,0.3 mm,0.30,,false
+tol_post_cap_to_post,mm,0.4 mm,0.40,,false
+post_cap_outer_diameter,mm,16 mm,16.00,,false
+center_post_screw_hole_diameter,mm,3.9 mm,3.90,?,false
+cap_screw_hole,mm,2.7 mm,2.70,?,false
+center_post_screw_hole_shoulder_diameter,mm,7.2 mm,7.20,5mm for the screw. 7mm for the washer.,false
+cap_height,mm,6 mm,6.00,,false
+mount_center_post_screw_chamfer_height,mm,0.6 mm,0.60,How much higher the inner edge of the screw hole is vs the outer edge of the screw head recess. Allows for cleaner printing.,false
