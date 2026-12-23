@@ -244,3 +244,22 @@ full detail, regardless of the preview quality:
   layers as assignable parts; some slicers and command-line tools do not automatically map
   3MF base display colors to project filaments, while the colors remain in the 3MF base
   materials.
+
+## Deployment
+
+The site is hosted on Cloudflare Pages at <https://gears.corb.co> from the
+[`corbanmailloux/magnetic-fridge-gears`](https://github.com/corbanmailloux/magnetic-fridge-gears)
+GitHub repository. Push to `main` to trigger a production build and deploy.
+
+Cloudflare Pages build settings:
+
+| Setting | Value |
+| --- | --- |
+| Git branch | `main` |
+| Root directory | `site` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Production domain | `gears.corb.co` |
+
+The deployment uses the GitHub integration, Pages direct upload is not required for normal
+updates, and the repository is public so GitHub-hosted CI/build minutes are free.
