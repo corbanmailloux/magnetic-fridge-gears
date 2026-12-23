@@ -10,7 +10,7 @@ installation.
 ## What the site does
 
 - **Assembly and print plate views.** The Assembly tab shows the assembled model with an
-  optional dummy-hardware toggle; the Print plate tab shows the print-ready layout in print
+  optional dummy-hardware toggle (bearing, magnets and screw); the Print plate tab shows the print-ready layout in print
   plate order with hover/click part highlighting and a part name label.
 - **Parameters and presets.** Main controls cover gear, face pattern, crank and finger hole
   settings with contextual visibility (for example, crank style appears only when the crank

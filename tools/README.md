@@ -71,8 +71,9 @@ Notes on the helpers:
 * `export_named_3mf.sh <part> <out.3mf> [extra -D args...]` — one-step named export:
   runs OpenSCAD with `--enable lazy-union` and rewrites the object names using the
   preview colors (`mount`, `cap`, `gear - N teeth`, `pattern 1`, `pattern 2`,
-  `crank handle`, `crank insert`, plus `bearing (preview)` / `magnets (preview)` in the
-  assembly). Picks up `gear_teeth` and overridden preview-color `-D` arguments.
+  `crank handle`, `crank insert`, plus `bearing (preview)` / `magnets (preview)` /
+  `screw (preview)` in the assembly). Picks up `gear_teeth` and overridden preview-color
+  `-D` arguments.
 * `name_3mf_parts.py in.3mf [out.3mf] [--gear-teeth N] [--default-label Name]
   [--map '#rrggbb=Name']` — standalone standard-library 3MF object renamer for files
   exported directly from OpenSCAD's GUI (which hardcodes `OpenSCAD Model 1..N`).
