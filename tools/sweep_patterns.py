@@ -151,16 +151,16 @@ def test_lazy_union():
          {'#3D84C6FF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45024.400),
         # active generator defaults: crank_enabled=false, gear_pattern="none"
         ('pat_gear_spiral', PAT, {'gear_pattern': 'spiral'}, 'gear', 3,
-         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 37920.077),
+         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 37919.883),
         ('pat_gear_radio', PAT, {'gear_pattern': 'radioactive'}, 'gear', 2,
-         {'#3D7FB8FF', '#F2A65AFF'}, 37920.077),
-        ('pat_gear_none', PAT, {}, 'gear', 1, set(), 37920.077),
+         {'#3D7FB8FF', '#F2A65AFF'}, 37919.883),
+        ('pat_gear_none', PAT, {}, 'gear', 1, set(), 37919.883),
         ('pat_pp_spiral', PAT, {'gear_pattern': 'spiral'}, 'print_plate', 5,
-         {'#EA9E33FF', '#C64C42FF', '#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 43771.719),
+         {'#EA9E33FF', '#C64C42FF', '#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 43773.363),
         ('pat_pp_spiral_crank', PAT, {'gear_pattern': 'spiral', 'crank_enabled': True}, 'print_plate', 7,
-         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45024.400),
+         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45026.433),
         ('pat_asm_spiral', PAT, {'gear_pattern': 'spiral', 'show_hardware': False}, 'assembly', 5,
-         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF', '#EA9E33FF', '#C64C42FF'}, 43771.719),
+         {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF', '#EA9E33FF', '#C64C42FF'}, 43773.363),
     ]
     for tag, scad, defs, part, n_obj, exp_cols, exp_vol in cases:
         n += 1
@@ -223,13 +223,15 @@ def conservation(defs, pat, parts=('gear_body', 'gear_pattern_1'), tag='cons'):
 
 def test_equivalence():
     global n
+    eq = {'curve_segments': 96}  # archived snapshots' tessellation
     print('== equivalence: crank_enabled=true -> crank-only snapshot; defaults -> base snapshot')
-    # With the crank explicitly enabled and no pattern, the active generator must
-    # match the crank-only snapshot byte-for-byte for every part.
-    for part in ['gear', 'mount', 'cap', 'crank_handle', 'crank_insert', 'print_plate', 'assembly']:
+    # With the crank explicitly enabled and no pattern, the active generator matches
+    # the crank-only snapshot byte-for-byte at the same tessellation for every part
+    # except print_plate, which now always flips the gear face down for printing.
+    for part in ['gear', 'mount', 'cap', 'crank_handle', 'crank_insert', 'assembly']:
         a = os.path.join(OUT, 'feat_' + part + '.stl')
         b = os.path.join(OUT, 'pat_crank_none_' + part + '.stl')
-        render_feat(part, {}, a); render_pat(part, {'crank_enabled': True}, b)
+        render_feat(part, eq, a); render_pat(part, {**eq, 'crank_enabled': True}, b)
         n += 1
         same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
         if not same:
@@ -237,17 +239,22 @@ def test_equivalence():
         else:
             print('   identical (crank_enabled=true):', part)
     # With the new defaults (crank_enabled=false, gear_pattern="none"), the active
-    # generator must match the archived base model byte-for-byte.
-    for part in ['gear', 'mount', 'cap', 'print_plate', 'assembly']:
+    # generator matches the archived base model byte-for-byte at the same
+    # tessellation for the individual parts; print_plate intentionally places the
+    # gear face down for printing.
+    for part in ['gear', 'mount', 'cap', 'assembly']:
         a = os.path.join(OUT, 'base_' + part + '.stl')
-        b = os.path.join(OUT, 'pat_none_' + part + '.stl')
-        render(BASE, a, {'part': f'"{part}"'}); render_pat(part, {}, b)
+        b = os.path.join(OUT, 'eq_pat_none_' + part + '.stl')
+        render(BASE, a, {'part': f'"{part}"', 'curve_segments': 96}); render_pat(part, eq, b)
         n += 1
         same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
         if not same:
             print('BAD default/base equivalence', part); globals()['bad'] += 1
         else:
             print('   identical (defaults = base):', part)
+    # Render the active defaults at the current settings for the comparisons below.
+    render_pat('gear', {}, os.path.join(OUT, 'pat_none_gear.stl'))
+    render_pat('print_plate', {}, os.path.join(OUT, 'pat_none_print_plate.stl'))
     for part in ['gear', 'print_plate']:
         b = os.path.join(OUT, 'pat_none_' + part + '.stl')
         c = os.path.join(OUT, 'pat_d0_' + part + '.stl')

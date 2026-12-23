@@ -50,8 +50,9 @@ defaults every command renders in well under a second.
 | `sweep_base_features.py` | 217 renders: base parameter variations (gear teeth 10–60, pressure angles, modules, drive-teeth counts/gaps/rotations/taper, cap clearance/chamfer, magnets 1–6, …) rendered on `Previous Versions/magnet_gear_features.scad` with `crank_enabled = false`, plus 5 invalid cases. | `sweep_base_features done: total 217 bad 0 expected_assert_fails 5` |
 | `sweep_crank.py` | ~250 renders of the crank feature with the original handle style: crank/gear/insert/plate parameter variations, 30 randomized full-parameter combinations, invalid combos. | `sweep_crank2 done: total 250 bad 0 expected_assert_fails 5` (script keeps the historical label "sweep_crank2"). |
 | `sweep_styles.py` | 96 renders: defaults of every `crank_style` for all parts, targeted + randomized stubby/hex parameter combos, 15 invalid combos. | `sweep_styles done: total 96 bad 0 expected_assert_fails 15` |
-| `sweep_patterns.py` | 436 renders/checks: byte-equivalence with the crank-only snapshot (`crank_enabled = true`) and base snapshot (defaults), all 7 patterns at defaults (gear and print-plate body/pattern parts, volume conservation, 3MF colors, face-down print plate), lazy-union multi-object 3MF export across all three models, depth/rotation/width/margin/crank/gear-size/curve_segments sweeps, 10 randomized combos, 18 invalid cases. | `sweep_patterns done: total 436 bad 0 expected_assert_fails 18` |
-| `sweep_finger_hole.py` | 134 renders/checks: base/crank snapshot byte-equivalence with the feature off (tessellation pinned to 96 segments), default hole watertightness + removed-volume comparison against the integrated chamfered-hole volume (back-pocket overlap included), diameter/count/radius/angle/chamfer/thickness/tooth-count/curve_segments sweeps (counts 2–7, additive volumes), crank + finger-hole combos, all 7 patterns with finger keepout volume/vertex checks (plus 2–3 holes for spiral/rosette/cog) and print-plate parts, 10 randomized combos, 15 invalid cases. | `sweep_finger_hole done: total 134 bad 0 expected_assert_fails 15` |
+| `sweep_patterns.py` | 434 renders/checks: byte-equivalence with the crank-only snapshot (`crank_enabled = true`) and base snapshot (defaults) for the individual parts (at matching 96-segment tessellation), all 7 patterns at defaults (gear and print-plate body/pattern parts, volume conservation, 3MF colors, face-down print plate), lazy-union multi-object 3MF export across all three models, depth/rotation/width/margin/crank/gear-size/curve_segments sweeps, 10 randomized combos, 18 invalid cases. | `sweep_patterns done: total 434 bad 0 expected_assert_fails 18` |
+| `sweep_finger_hole.py` | 135 renders/checks: base/crank snapshot byte-equivalence with the feature off (tessellation pinned to 96 segments), default hole watertightness + removed-volume comparison against the integrated chamfered-hole volume (back-pocket overlap included), edge-distance/count/angle/chamfer/thickness/tooth-count/curve_segments sweeps (counts 2–7, additive volumes, edge distance tracking larger gears), crank + finger-hole combos, all 7 patterns with finger keepout volume/vertex checks (plus 2–3 holes for spiral/rosette/cog) and print-plate parts, 10 randomized combos, 15 invalid cases. | `sweep_finger_hole done: total 135 bad 0 expected_assert_fails 15` |
+| `check_orientation.py` | 25 checks: `print_plate` vs `print_plate_body` volume/bounds, standalone vs plate mount volume and three subtractive magnet cavities, gear face-down orientation in default/pattern/crank/finger-hole plates via ray tests, pattern layers on the bed, cap flipped top-down, crank handle standing and insert lying on its flat. | `check_orientation done: total 25 bad 0` |
 
 Notes on the helpers:
 
@@ -67,6 +68,14 @@ Notes on the helpers:
   aligned STL parts into one multi-object 3MF (one named `<object>` per STL, identity
   transforms) so slicers import them as separate assignable parts instead of one merged
   OpenSCAD 3MF object.
+* `export_named_3mf.sh <part> <out.3mf> [extra -D args...]` — one-step named export:
+  runs OpenSCAD with `--enable lazy-union` and rewrites the object names using the
+  preview colors (`mount`, `cap`, `gear - N teeth`, `pattern 1`, `pattern 2`,
+  `crank handle`, `crank insert`, plus `bearing (preview)` / `magnets (preview)` in the
+  assembly). Picks up `gear_teeth` and overridden preview-color `-D` arguments.
+* `name_3mf_parts.py in.3mf [out.3mf] [--gear-teeth N] [--default-label Name]
+  [--map '#rrggbb=Name']` — standalone standard-library 3MF object renamer for files
+  exported directly from OpenSCAD's GUI (which hardcodes `OpenSCAD Model 1..N`).
 * `checkmesh.py` — render via OpenSCAD CLI and inspect an STL. Manifold occasionally emits
   harmless zero-area triangles on some parameter combinations; a mesh counts as good if it
   is watertight + manifold raw, or after dropping those zero-area faces. Boundary edges are

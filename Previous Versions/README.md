@@ -7,9 +7,10 @@ Older generator snapshots kept so it is easy to go back to a simpler file:
 * [`magnet_gear.json`](magnet_gear.json) — Customizer preset saved from the base file.
 * [`magnet_gear_features.json`](magnet_gear_features.json) — archived Customizer preset for the crank-only snapshot.
 
-Note: the archived crank snapshot and its preset keep the historical
-`crank_hole_radius` parameter name; the active generator renamed it to
-`crank_hole_placement_radius`.
+Note: the archived snapshots and presets keep the historical parameter names and
+axis-based placement: `crank_hole_radius` for the crank and `magnet_center_radius` for the
+magnets. The active generator uses `crank_hole_edge_distance` and `magnet_edge_distance`
+and derives the placement radii from the tooth roots and mount edge, respectively.
 
 The current active file is [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad)
 (107 parameters: 50 exposed in the Customizer, 57 in a hidden section), a superset of both. It defaults to the simple base model

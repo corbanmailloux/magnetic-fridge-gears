@@ -1,9 +1,10 @@
 """Validate the finger hole feature in magnet_gear_generator.scad.
 
 Checks:
-  * with finger_hole_enabled=false (default) the base outputs are byte-identical
-    to Previous Versions/magnet_gear.scad, and with crank_enabled=true the gear
-    and print plate are byte-identical to Previous Versions/magnet_gear_features.scad;
+  * with finger_hole_enabled=false (default) the base outputs gear/mount/cap are
+    byte-identical to Previous Versions/magnet_gear.scad, and with crank_enabled=true
+    the gear is byte-identical to Previous Versions/magnet_gear_features.scad (the print
+    plate now lays the gear face down for printing in both versions);
   * finger hole defaults: watertight/manifold, unchanged bounds, removed volume
     matches the integrated chamfered-hole volume (including the overlap with the
     gear back pocket);
@@ -108,7 +109,7 @@ def check_equivalence():
     # feature defaults (crank/pattern/finger hole off) independently of curve_segments.
     eq = {'curve_segments': 96}
     print('== equivalence with archived snapshots (finger_hole_enabled=false)')
-    for part in ['gear', 'mount', 'cap', 'print_plate']:
+    for part in ['gear', 'mount', 'cap']:
         n += 1
         a = render_hash(PAT, part, eq, 'gen_base')
         b = render_hash(BASE, part, {}, 'snap_base')
@@ -117,7 +118,7 @@ def check_equivalence():
             bad += 1
         else:
             print('identical base', part)
-    for part in ['gear', 'print_plate']:
+    for part in ['gear']:
         n += 1
         a = render_hash(PAT, part, {**eq, 'crank_enabled': True}, 'gen_crank')
         b = render_hash(FEAT, part, {}, 'snap_crank')
@@ -218,7 +219,9 @@ def _pattern_case(pat, count, extra=None):
         bad += 1
     # Every inlay vertex must stay outside every finger hole's keepout circle.
     angle = defs.get('finger_hole_angle', 90)
-    R = defs.get('finger_hole_placement_radius', 21)
+    gear_rf = (defs.get('gear_module', 5) * defs.get('gear_teeth', 15) / 2
+               - defs.get('gear_dedendum', 1.25) * defs.get('gear_module', 5))
+    R = gear_rf - defs.get('finger_hole_edge_distance', 10.25)
     margin = defs.get('gear_pattern_margin', 0.8)
     keepout = (defs.get('finger_hole_diameter', 15) / 2
                + defs.get('finger_hole_chamfer', 1.5) + margin)
@@ -266,7 +269,7 @@ if __name__ == '__main__':
 
     print('== parameter variations')
     for p, v in [('finger_hole_diameter', 12), ('finger_hole_diameter', 16),
-                 ('finger_hole_placement_radius', 20.5), ('finger_hole_placement_radius', 22),
+                 ('finger_hole_edge_distance', 9.25), ('finger_hole_edge_distance', 10.75),
                  ('finger_hole_angle', 0), ('finger_hole_angle', 45),
                  ('finger_hole_angle', 132), ('finger_hole_angle', -48),
                  ('finger_hole_chamfer', 0)]:
@@ -275,21 +278,25 @@ if __name__ == '__main__':
     volume_check('diam16', {'finger_hole_diameter': 16}, dict(R=21, r=8, c=1.5, t=10))
     volume_check('diam12', {'finger_hole_diameter': 12}, dict(R=21, r=6, c=1.5, t=10))
     volume_check('chamfer0', {'finger_hole_chamfer': 0}, dict(R=21, r=7.5, c=0, t=10))
-    volume_check('chamfer24', {'finger_hole_chamfer': 2.4, 'finger_hole_diameter': 12, 'finger_hole_placement_radius': 22},
+    volume_check('chamfer24', {'finger_hole_chamfer': 2.4, 'finger_hole_diameter': 12,
+                               'finger_hole_edge_distance': 9.25},
                  dict(R=22, r=6, c=2.4, t=10))
     volume_check('thick12', {'gear_thickness': 12, 'finger_hole_chamfer': 2.0, 'finger_hole_diameter': 14},
                  dict(R=21, r=7, c=2.0, t=12))
-    volume_check('t20', {'gear_teeth': 20, 'finger_hole_placement_radius': 32, 'finger_hole_diameter': 16,
+    volume_check('t20', {'gear_teeth': 20, 'finger_hole_edge_distance': 11.75, 'finger_hole_diameter': 16,
                          'finger_hole_chamfer': 2.0},
                  dict(R=32, r=8, c=2.0, t=10))
-    volume_check('t12', {'gear_teeth': 12, 'finger_hole_placement_radius': 17, 'finger_hole_diameter': 8,
+    volume_check('t20_default_edge', {'gear_teeth': 20},
+                 dict(R=33.5, r=7.5, c=1.5, t=10))
+    volume_check('t12', {'gear_teeth': 12, 'finger_hole_edge_distance': 6.75, 'finger_hole_diameter': 8,
                          'finger_hole_chamfer': 1.0},
                  dict(R=17, r=4, c=1.0, t=10))
     for te in [12, 20]:
         test('print_plate', {'gear_teeth': te, 'finger_hole_enabled': True,
-                             'finger_hole_placement_radius': 17 if te == 12 else 32,
+                             'finger_hole_edge_distance': 6.75 if te == 12 else 11.75,
                              'finger_hole_diameter': 8 if te == 12 else 16,
                              'finger_hole_chamfer': 1.0 if te == 12 else 2.0}, f'plate t{te}')
+    test('gear', {'crank_enabled': True, 'gear_teeth': 20}, 'crank edge follows 20t')
     for cs in [48, 64, 128]:
         test('gear', {'finger_hole_enabled': True, 'curve_segments': cs}, f'cs {cs}')
 
@@ -303,7 +310,7 @@ if __name__ == '__main__':
          'count 2 angle 0')
     volume_check('count2', {'finger_hole_count': 2}, dict(R=21, r=7.5, c=1.5, t=10, count=2))
     volume_check('count3', {'finger_hole_count': 3}, dict(R=21, r=7.5, c=1.5, t=10, count=3))
-    volume_check('count3_t20', {'gear_teeth': 20, 'finger_hole_placement_radius': 32,
+    volume_check('count3_t20', {'gear_teeth': 20, 'finger_hole_edge_distance': 11.75,
                                'finger_hole_diameter': 16, 'finger_hole_chamfer': 2.0,
                                'finger_hole_count': 3},
                  dict(R=32, r=8, c=2.0, t=10, count=3))
@@ -333,14 +340,15 @@ if __name__ == '__main__':
             d = round(random.uniform(7.0, 15.5), 2)
             c = round(random.uniform(0.0, 2.2), 2)
             env = d / 2 + c
-            lo = 11.03 + 0.1 + env + 0.02
-            hi = 31.25 - 0.1 - env - 0.02
-            if lo < hi and 2 * c < 9.5:
-                R = round(random.uniform(lo, hi), 2)
+            # edge distance E: roots need E > env + 0.1; bearing needs gear_rf - E - env > 11.03 + 0.1
+            elo = env + 0.1 + 0.02
+            ehi = 31.25 - (11.03 + 0.1 + env) - 0.02
+            if elo < ehi and 2 * c < 9.5:
+                E = round(random.uniform(elo, ehi), 2)
                 ang = round(random.uniform(-180, 180), 1)
                 break
         defs = {'finger_hole_enabled': True, 'finger_hole_diameter': d,
-                'finger_hole_placement_radius': R, 'finger_hole_angle': ang,
+                'finger_hole_edge_distance': E, 'finger_hole_angle': ang,
                 'finger_hole_chamfer': c}
         test('gear', defs, f'rand{i}')
 
@@ -348,12 +356,13 @@ if __name__ == '__main__':
     fails = [
         ('gear', {'finger_hole_enabled': True, 'finger_hole_diameter': 1}, 'diam too small'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_diameter': 2}, 'diam == 2'),
-        ('gear', {'finger_hole_enabled': True, 'finger_hole_placement_radius': 0}, 'placement radius 0'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_edge_distance': 0}, 'edge distance 0'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_chamfer': -0.1}, 'negative chamfer'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_chamfer': 5.0}, 'chamfer too large'),
-        ('gear', {'finger_hole_enabled': True, 'finger_hole_diameter': 18}, 'cuts bearing pocket'),
-        ('gear', {'finger_hole_enabled': True, 'finger_hole_placement_radius': 23}, 'cuts tooth roots'),
-        ('gear', {'finger_hole_enabled': True, 'finger_hole_placement_radius': 20}, 'near bearing pocket'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_diameter': 18,
+                  'finger_hole_edge_distance': 12}, 'cuts bearing pocket'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_edge_distance': 8.25}, 'cuts tooth roots'),
+        ('gear', {'finger_hole_enabled': True, 'finger_hole_edge_distance': 11.25}, 'near bearing pocket'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_count': 0}, 'count zero'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_count': -1}, 'count negative'),
         ('gear', {'finger_hole_enabled': True, 'finger_hole_count': 2.5}, 'count fractional'),

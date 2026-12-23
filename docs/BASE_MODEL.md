@@ -23,9 +23,9 @@ The base `part` values (all also available in the active model):
 | --- | --- |
 | `"assembly"` (default) | Assembled view like `Magnet Gear - Combined.step` (gear + mount + cap + optional dummy bearing/magnets). For viewing only. |
 | `"mount"` | Mount base, bottom on z = 0, post pointing up (print orientation). |
-| `"cap"` | Cap in its natural orientation (bore side on z = 0, matching `Mount - Cap.step` shifted to the origin). |
-| `"gear"` | Spur gear, back face on z = 0 (print orientation). |
-| `"print_plate"` | All three parts laid out on z = 0, ready to slice: mount upright, cap flipped top-down, gear back-down. Footprint 144 × 85 mm. |
+| `"cap"` | Cap in its natural model orientation (bore side on z = 0, matching `Mount - Cap.step` shifted to the origin); `print_plate` flips it top-down for printing. |
+| `"gear"` | Spur gear, back face on z = 0 (gear coordinate frame; `print_plate` flips it front-face down for printing). |
+| `"print_plate"` | All parts laid out on z = 0, ready to slice: mount upright, cap flipped top-down, gear **front face down** (back cutaways open upward; with a pattern the pattern sits at z = 0). Footprint 144 × 85 mm. |
 
 All dimensions are in millimeters and degrees.
 
@@ -118,7 +118,7 @@ file hard-coded it).
 | `magnet_thickness` | 2.0 | `magnet_thickness` | Magnet thickness (use 2.9 for 10×3 magnets). |
 | `magnet_extra_height` | 0.7 | `tol_enclosed_magnet_height` | Pocket height above the magnet before the roof starts (room to bridge over the magnet). |
 | `magnet_bottom_wall_thickness` | 0.2 | `magnet_bottom_wall_thickness` | Material between the magnet pocket bottom and the bottom of the mount. |
-| `magnet_center_radius` | 10.7375 | sketch dim | Radius at which the magnet centers sit. |
+| `magnet_edge_distance` | 6.7625 | sketch dim (via `magnet_center_radius`) | Edge distance: distance from the outer edge of the mount inward to the magnet centers; `magnet_center_radius = mount_r − magnet_edge_distance` (= 10.7375 at defaults), so changing `mount_diameter` keeps the magnets at the same edge distance. |
 | `magnet_start_angle` | 90 | sketch | Angle of the first magnet center (the other magnets follow at `360/num_magnets`). |
 | `magnet_slot_width` | 3.1939 | sketch dim (`= magnet_diameter/√10`) | Width of the raised strip and of the square vent window over each magnet. |
 | `magnet_vent_step` | 0.4 | sketch dims (three 0.4 dims) | Height of each of the two vent steps above the pocket roof. Set to 0 for plain pockets. |
@@ -229,7 +229,8 @@ Typical adjustments if an assertion fires:
 * Thicker magnets (10×3): set `magnet_thickness = 2.9` (pocket roof and vent steps still fit
   the 5.5 mm base).
 * More magnets: with 10.1 mm magnets on a 35 mm base, 6 is the maximum; 7+ needs a larger
-  `mount_diameter` and matching `magnet_center_radius`.
+  `mount_diameter` (the magnets follow the new edge automatically; adjust
+  `magnet_edge_distance` if they need to move inward/outward).
 * Changing `center_post_teeth` or `center_post_teeth_gap_angle`: mount and cap share these
   parameters, so they always stay compatible.
 
@@ -237,10 +238,12 @@ Typical adjustments if an assertion fires:
 
 ## Printing notes
 
-* **Print plate**: `part="print_plate"` already has the parts in their intended orientations.
-  None of them needs supports: the gear bridges across its pockets (largest span ≈ 7 mm, the
-  back pocket ceiling), the mount bridges over the magnets, and the cap is flipped flat-top
-  down so every cavity opens upward.
+* **Print plate**: `part="print_plate"` already has the parts in their print-ready
+  orientations. None of them needs supports: the mount is upright (magnet pockets open
+  upward while printing, then close under the roof), the cap is flipped flat-top down so
+  every cavity opens upward, and the gear is flipped **front face down** so its back
+  pockets, bearing pocket and center hole all step open upward (with a pattern, the
+  pattern slab sits on the bed at z = 0).
 * **Mount (magnets embedded)**: with the default 2 mm magnets the pocket roof starts at
   2.9 mm (0.2 bottom wall + 2.0 magnet + 0.7 extra height) — pause the print once the layer
   height reaches 2.2–2.8 mm, drop the magnets in, and resume. In general pause at
@@ -309,7 +312,8 @@ Other checks that were performed:
 * **Fusion values that were hard-coded** in sketches/extrudes became parameters with the
   measured defaults: `center_post_screw_head_depth` (3.5), `center_post_screw_head_taper_height`
   (0.6), `center_post_teeth*` (4 teeth, 40° gaps, 1.5 high, 7° taper, 45° rotation),
-  `magnet_center_radius` (10.7375), `magnet_start_angle` (90°), `magnet_slot_width`
+  `magnet_center_radius` (10.7375, now derived as `mount_r − magnet_edge_distance`),
+  `magnet_start_angle` (90°), `magnet_slot_width`
   (3.1939 = 10.1/√10), `magnet_vent_step` (0.4), `mount_top_chamfer` (1.077),
   `mount_bottom_chamfer` (0.6), `cap_bottom_to_gear_face` (0.45), `cap_outer_chamfer`
   (0.814), `cap_screw_hole_roof` (1.5), `cap_post_clearance` (0.1), `cap_bore_chamfer`

@@ -62,8 +62,8 @@ magnet_thickness = 2.0;
 magnet_extra_height = 0.7;
 // Material between magnet pocket bottom and bottom of the mount
 magnet_bottom_wall_thickness = 0.2;
-// Radius at which the magnet centers sit
-magnet_center_radius = 10.7375;
+// Edge distance: distance from the outer edge of the mount inward to each magnet center
+magnet_edge_distance = 6.7625;
 
 /* [Mount - Center Post] */
 // Clearance hole through the whole post (must be <= bearing_id - 0.6)
@@ -124,8 +124,8 @@ pattern_color_2_preview_color = "#f4f1de";
 crank_enabled = false;
 // Handle design (all styles share the same bore, snap pockets and insert):
 crank_style = "original"; // [original, stubby, hex]
-// Placement radius: distance from the gear axis to the crank axis
-crank_hole_placement_radius = 24.625;
+// Edge distance: distance from the tooth roots (base of the teeth) inward to the crank axis
+crank_hole_edge_distance = 6.625;
 // Angle of the crank axis (deg from +X)
 crank_hole_angle = 132;
 // Original: handle height above the gear front face
@@ -150,8 +150,8 @@ finger_hole_enabled = false;
 finger_hole_diameter = 15;
 // Number of finger holes evenly spaced around the gear
 finger_hole_count = 1;
-// Placement radius: distance from the gear axis to the finger hole axis
-finger_hole_placement_radius = 21;
+// Edge distance: distance from the tooth roots (base of the teeth) inward to each finger hole axis
+finger_hole_edge_distance = 10.25;
 // Angle of the finger hole axis (deg from +X)
 finger_hole_angle = 90;
 // 45 deg chamfer on the front and back edges of the finger hole
@@ -311,6 +311,7 @@ tooth_outer_top_r = post_r - center_post_teeth_height * tooth_taper_slope;
 tooth_inner_top_r = tooth_inner_r + center_post_teeth_height * tooth_taper_slope;
 
 // --- magnets ----------------------------------------------------------------
+magnet_center_radius = mount_r - magnet_edge_distance; // distance from mount axis to magnet centers
 magnet_r = magnet_diameter / 2;
 magnet_pocket_bottom_z = mount_bottom_z + magnet_bottom_wall_thickness;
 magnet_roof_z = magnet_pocket_bottom_z + magnet_thickness + magnet_extra_height;
@@ -350,6 +351,7 @@ cap_recess_chamfer = max(0, min(cap_tooth_chamfer, cap_post_clearance - 0.01));
 
 // --- crank feature ------------------------------------------------------------
 crank_active = crank_enabled || part == "crank_handle" || part == "crank_insert";
+crank_hole_placement_radius = gear_rf - crank_hole_edge_distance; // distance from gear axis to crank axis
 crank_cx = crank_hole_placement_radius * cos(crank_hole_angle); // crank axis in gear coordinates
 crank_cy = crank_hole_placement_radius * sin(crank_hole_angle);
 crank_counterbore_r = crank_counterbore_diameter / 2;
@@ -385,6 +387,7 @@ crank_handle_half_y = crank_handle_half_x; // all handle styles fit in a circle 
 // --- finger hole feature ------------------------------------------------------
 finger_hole_n = max(1, floor(finger_hole_count)); // safe loop count when the parameter is invalid
 finger_hole_r = finger_hole_diameter / 2;
+finger_hole_placement_radius = gear_rf - finger_hole_edge_distance; // distance from gear axis to each hole axis
 finger_hole_cx = finger_hole_placement_radius * cos(finger_hole_angle); // first finger hole axis in gear coordinates
 finger_hole_cy = finger_hole_placement_radius * sin(finger_hole_angle);
 finger_hole_centers = [for (i = [0:finger_hole_n - 1])
@@ -450,14 +453,14 @@ assert(mount_bottom_z + magnet_bottom_wall_thickness < 0, "magnet_bottom_wall_th
 assert(magnet_thickness + magnet_extra_height > 0, "magnet pocket has no height");
 assert(magnet_window_roof_z < -0.2, "magnet pockets/vent steps break through the mount top face");
 assert(magnet_center_radius - magnet_r >= shoulder_r - eps,
-    "magnet pockets overlap the bearing shoulder (reduce magnet_center_radius or magnet_diameter)");
-assert(magnet_center_radius + magnet_r <= mount_r - 0.2 + eps,
-    "magnet pockets break through the mount outer wall");
+    "magnet pockets overlap the bearing shoulder (reduce magnet_edge_distance or magnet_diameter)");
+assert(magnet_edge_distance >= magnet_r + 0.2 - eps,
+    "magnet pockets break through the mount outer wall (increase magnet_edge_distance or reduce magnet_diameter)");
 assert(magnet_slot_width > 0 && magnet_slot_width < 2 * magnet_r, "magnet_slot_width must be between 0 and magnet_diameter");
 assert(magnet_vent_step >= 0, "magnet_vent_step must be >= 0");
 assert(num_magnets >= 1, "num_magnets must be >= 1");
 assert(num_magnets <= 1 || 2 * magnet_center_radius * sin(180 / num_magnets) >= magnet_diameter - eps,
-    "adjacent magnet pockets overlap (increase magnet_center_radius or reduce num_magnets / magnet_diameter)");
+    "adjacent magnet pockets overlap (reduce magnet_edge_distance / num_magnets / magnet_diameter, or enlarge the mount)");
 assert(center_post_teeth >= 1, "center_post_teeth must be >= 1");
 assert(tooth_width_angle > 0 && center_post_teeth_gap_angle > 0, "invalid drive tooth angles");
 assert(tooth_outer_top_r > tooth_inner_top_r,
@@ -491,9 +494,10 @@ assert(gear_center_hole_r < cap_r - cap_outer_chamfer,
     "gear_center_hole_to_center_post_edge too large: the gear center hole must stay inside the cap footprint");
 
 // --- crank feature (only checked when the crank is used) ----------------------
-assert(!crank_active || (crank_hole_placement_radius - crank_counterbore_r > gear_back_pocket_r + 0.1 &&
-    crank_hole_placement_radius + crank_counterbore_r < gear_rf - 0.1),
-    "crank counterbore must sit between the gear back pocket and the tooth roots (check crank_hole_placement_radius / diameters)");
+assert(!crank_active || (crank_hole_edge_distance > crank_counterbore_r + 0.1 &&
+    gear_rf - crank_hole_edge_distance - crank_counterbore_r > gear_back_pocket_r + 0.1),
+    str("crank counterbore must sit between the gear back pocket and the tooth roots (check crank_hole_edge_distance ",
+        crank_hole_edge_distance, ", diameters and gear size)"));
 assert(!crank_active || (crank_counterbore_diameter > crank_insert_head_diameter + 0.2),
     "crank_counterbore_diameter must exceed crank_insert_head_diameter by at least 0.2 mm");
 assert(!crank_active || (crank_hole_diameter > crank_insert_shaft_diameter + 0.1),
@@ -587,21 +591,20 @@ assert(!finger_hole_enabled || (finger_hole_count >= 1 && floor(finger_hole_coun
     str("finger_hole_count must be a whole number >= 1 (got ", finger_hole_count, ")"));
 assert(!finger_hole_enabled || (finger_hole_diameter > 2),
     str("finger_hole_diameter must be > 2 mm (got ", finger_hole_diameter, ")"));
-assert(!finger_hole_enabled || (finger_hole_placement_radius > 0),
-    "finger_hole_placement_radius must be > 0");
 assert(!finger_hole_enabled || (finger_hole_chamfer >= 0),
     "finger_hole_chamfer must be >= 0");
 assert(!finger_hole_enabled || (2 * finger_hole_chamfer < gear_thickness - 0.5),
     str("finger_hole_chamfer (", finger_hole_chamfer, ") too large: need 2 * chamfer < gear_thickness - 0.5 (",
         gear_thickness - 0.5, ")"));
+assert(!finger_hole_enabled || (finger_hole_edge_distance > finger_hole_outer_r + 0.1),
+    str("finger hole would cut into the tooth roots: finger_hole_edge_distance (", finger_hole_edge_distance,
+        ") must exceed hole + chamfer radius (", finger_hole_outer_r, ") + 0.1 (",
+        finger_hole_outer_r + 0.1, ")"));
 assert(!finger_hole_enabled || (finger_hole_placement_radius - finger_hole_outer_r > gear_bearing_pocket_r + 0.1),
-    str("finger hole would cut into the bearing pocket: finger_hole_placement_radius (", finger_hole_placement_radius,
-        ") - hole + chamfer radius (", finger_hole_outer_r, ") must exceed gear_bearing_pocket_r + 0.1 (",
-        gear_bearing_pocket_r + 0.1, ")"));
-assert(!finger_hole_enabled || (finger_hole_placement_radius + finger_hole_outer_r < gear_rf - 0.1),
-    str("finger hole would cut into the tooth roots: finger_hole_placement_radius (", finger_hole_placement_radius,
-        ") + hole + chamfer radius (", finger_hole_outer_r, ") must stay below gear_rf - 0.1 (",
-        gear_rf - 0.1, ")"));
+    str("finger hole would cut into the bearing pocket: gear_rf (", gear_rf, ") - edge distance (",
+        finger_hole_edge_distance, ") leaves placement radius ", finger_hole_placement_radius,
+        ", which must exceed hole + chamfer radius (", finger_hole_outer_r,
+        ") + gear_bearing_pocket_r + 0.1 (", gear_bearing_pocket_r + finger_hole_outer_r + 0.1, ")"));
 assert(!finger_hole_enabled || finger_hole_n <= 1 ||
     (finger_hole_spacing > 2 * finger_hole_outer_r + 0.1),
     str("finger holes would overlap: count ", finger_hole_count, " gives adjacent axis spacing ",
@@ -1637,47 +1640,50 @@ module assembly() {
     }
 }
 
-// Print-plate layout without the pattern inlays. With a pattern active the gear
-// body itself is face-down with its recess open at z = 0; the pattern layers
-// are exported separately (print_plate_pattern_1/2) and fill that recess.
-module print_plate_body() {
-    s = print_plate_spacing;
-    if (!crank_enabled) {
-        // Base layout: all parts in a row on z = 0
-        //   mount: bottom on the bed, post up, magnet pockets open at z = 0.2..2.9
-        //   cap  : flipped top-down, so the bore, recesses and screw hole all open upward
-        //   gear : back face on the bed, cutaways open upward (pattern: face down)
+// Positioned print-plate parts, shared by print_plate_body() and the colored
+// top-level print_plate output. Every part is oriented for printing:
+//   mount : upright, bottom on the bed, magnet pockets subtracted and opening upward
+//   cap   : flipped top-down so the bore, drive recesses and screw hole open upward
+//   gear  : front face on the bed (flipped) so every back cutaway opens upward;
+//           with a pattern, the pattern slab sits on the bed (z = 0..depth)
+//   crank handle : standing on its bottom face
+//   crank insert : lying on its D-flat
+module _print_plate_mount() {
+    if (crank_enabled)
+        translate([plate_mount_x, plate_y2, mount_thickness]) mount_base();
+    else
         translate([0, 0, mount_thickness]) mount_base();
-        translate([mount_r + s + cap_r, 0, cap_height])
-            rotate([180, 0, 0]) cap();
-        translate([mount_r + 2 * s + 2 * cap_r + gear_ra, 0, 0])
-            if (pattern_active) _gear_body_print_face_down();
-            else gear_core();
-    } else {
-        // Compact two-row layout with the crank parts:
-        //   row 1: gear (with crank hole)
-        //   row 2: mount, cap (flipped), crank handle (standing, selected style),
-        //          crank insert (lying on its flat)
-        hx = crank_handle_half_x;
-        hy = crank_handle_half_y;
-        ir = crank_insert_head_r;
-        il = crank_insert_length;
-        row2_half = max(mount_r, cap_r, hy, il / 2);
-        y2 = -(gear_ra + s + row2_half);
-        w_m = 2 * mount_r;
-        w_c = 2 * cap_r;
-        w_h = 2 * hx;
-        total = w_m + w_c + w_h + 2 * ir + 3 * s;
-        x0 = -total / 2;
-        // row 1 (patterned gear body is placed front-face down, recess at z = 0)
-        if (pattern_active) _gear_body_print_face_down();
-        else gear_core();
-        // row 2
-        translate([x0 + mount_r, y2, mount_thickness]) mount_base();
-        translate([x0 + w_m + s + cap_r, y2, cap_height])
-            rotate([180, 0, 0]) cap();
-        translate([x0 + w_m + s + w_c + s + hx, y2, 0]) crank_handle();
-        translate([x0 + w_m + s + w_c + s + w_h + s + ir, y2, 0]) crank_insert_print();
+}
+
+module _print_plate_cap() {
+    if (crank_enabled)
+        translate([plate_row2_cap_x, plate_y2, cap_height]) rotate([180, 0, 0]) cap();
+    else
+        translate([plate_cap_x, 0, cap_height]) rotate([180, 0, 0]) cap();
+}
+
+module _print_plate_gear_body() {
+    translate([plate_gear_pos_x, 0, 0]) _gear_body_print_face_down();
+}
+
+module _print_plate_crank_handle() {
+    translate([plate_handle_x, plate_y2, 0]) crank_handle();
+}
+
+module _print_plate_crank_insert() {
+    translate([plate_insert_x, plate_y2, 0]) crank_insert_print();
+}
+
+// Print-plate layout without the pattern inlays. The gear body is always face
+// down (cutaways open upward, pattern recess at z = 0 if active); pattern layers
+// are exported separately as print_plate_pattern_1/2 and fill that recess.
+module print_plate_body() {
+    _print_plate_mount();
+    _print_plate_cap();
+    _print_plate_gear_body();
+    if (crank_enabled) {
+        _print_plate_crank_handle();
+        _print_plate_crank_insert();
     }
 }
 
@@ -1730,41 +1736,25 @@ if (part == "assembly" && crank_enabled)
 if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _bearing_dummy();
 if (part == "assembly" && show_hardware) color([0.20, 0.20, 0.22]) _magnets_dummy();
 
-// Print plate without crank: one row (mount, flipped cap, gear)
-if (part == "print_plate" && !crank_enabled)
-    color([0.92, 0.62, 0.20]) translate([0, 0, mount_thickness]) mount_base();
-if (part == "print_plate" && !crank_enabled)
-    color([0.78, 0.30, 0.26]) translate([plate_cap_x, 0, cap_height])
-        rotate([180, 0, 0]) cap();
-if (part == "print_plate" && !crank_enabled && !pattern_active)
-    color([0.24, 0.52, 0.78]) translate([plate_gear_x, 0, 0]) gear_core();
-if (part == "print_plate" && !crank_enabled && pattern_active)
-    color(pattern_body_preview_color)
-        translate([plate_gear_x, 0, gear_thickness]) rotate([180, 0, 0]) gear_body();
-if (part == "print_plate" && !crank_enabled && pattern_active)
+// Print plate: all parts in their print-ready orientations (mount upright,
+// cap flipped top-down, gear front face down, crank handle standing, crank
+// insert lying on its D-flat).
+if (part == "print_plate")
+    color([0.92, 0.62, 0.20]) _print_plate_mount();
+if (part == "print_plate")
+    color([0.78, 0.30, 0.26]) _print_plate_cap();
+if (part == "print_plate" && !pattern_active)
+    color([0.24, 0.52, 0.78]) _print_plate_gear_body();
+if (part == "print_plate" && pattern_active)
+    color(pattern_body_preview_color) _print_plate_gear_body();
+if (part == "print_plate" && pattern_active)
     color(pattern_color_1_preview_color) _print_plate_pattern_layer(1);
-if (part == "print_plate" && !crank_enabled && pattern_active && _pattern_slot_count() >= 2)
-    color(pattern_color_2_preview_color) _print_plate_pattern_layer(2);
-
-// Print plate with crank: row 1 gear, row 2 mount, flipped cap, handle, insert
-if (part == "print_plate" && crank_enabled && !pattern_active)
-    color([0.24, 0.52, 0.78]) gear_core();
-if (part == "print_plate" && crank_enabled && pattern_active)
-    color(pattern_body_preview_color)
-        translate([plate_gear_pos_x, 0, gear_thickness]) rotate([180, 0, 0]) gear_body();
-if (part == "print_plate" && crank_enabled && pattern_active)
-    color(pattern_color_1_preview_color) _print_plate_pattern_layer(1);
-if (part == "print_plate" && crank_enabled && pattern_active && _pattern_slot_count() >= 2)
+if (part == "print_plate" && pattern_active && _pattern_slot_count() >= 2)
     color(pattern_color_2_preview_color) _print_plate_pattern_layer(2);
 if (part == "print_plate" && crank_enabled)
-    color([0.92, 0.62, 0.20]) translate([plate_mount_x, plate_y2, mount_thickness]) mount_base();
+    color([0.40, 0.62, 0.36]) _print_plate_crank_handle();
 if (part == "print_plate" && crank_enabled)
-    color([0.78, 0.30, 0.26]) translate([plate_row2_cap_x, plate_y2, cap_height])
-        rotate([180, 0, 0]) cap();
-if (part == "print_plate" && crank_enabled)
-    color([0.40, 0.62, 0.36]) translate([plate_handle_x, plate_y2, 0]) crank_handle();
-if (part == "print_plate" && crank_enabled)
-    color([0.62, 0.44, 0.74]) translate([plate_insert_x, plate_y2, 0]) crank_insert_print();
+    color([0.62, 0.44, 0.74]) _print_plate_crank_insert();
 
 if (part == "print_plate_body") print_plate_body();
 if (part == "print_plate_pattern_1")

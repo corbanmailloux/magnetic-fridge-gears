@@ -28,15 +28,16 @@ A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 previ
 | `"gear_body"` | Gear body with the pattern recess carved out of the front face (body color only, no inlays). Same coordinate frame as the pattern layers. |
 | `"gear_pattern_1"` | Pattern color layer 1 only (all patterns). Same coordinate frame. |
 | `"gear_pattern_2"` | Pattern color layer 2 only (two-color patterns only: `spiral`, `pinwheel`, `sunburst`, `rosette`). Same coordinate frame. |
-| `"print_plate"` | With a pattern active, the gear is placed **front face down** on z = 0 (pattern at the bed, z = 0 … `gear_pattern_depth`, back cutaways open upward) and all other parts keep their existing layout. Without a pattern, the original plate is unchanged. |
-| `"print_plate_body"` | Print-plate layout without the pattern inlays (with a pattern active the face-down gear body has its recess open at z = 0; other parts as on `print_plate`). Without a pattern, byte-identical to `print_plate`. |
+| `"print_plate"` | The gear is always placed **front face down** on z = 0 (back cutaways open upward). With a pattern active the pattern sits at the bed (z = 0 … `gear_pattern_depth`); without a pattern there are no pattern layers. All other parts keep their existing print-ready layout. |
+| `"print_plate_body"` | Print-plate layout without the pattern inlays (the face-down gear body has its recess open at z = 0 when a pattern is active; other parts as on `print_plate`). Without a pattern, byte-identical to `print_plate`. |
 | `"print_plate_pattern_1"` | Pattern color layer 1 at the print-plate gear position, face down (z = 0 … `gear_pattern_depth`). |
 | `"print_plate_pattern_2"` | Pattern color layer 2 at the print-plate gear position (two-color patterns only). |
 
-`gear_pattern = "none"` or `gear_pattern_depth = 0` disables the feature completely:
-every original part (`gear`, `mount`, `cap`, `crank_handle`, `crank_insert`,
-`print_plate`, `assembly`) is byte-identical to the crank-only snapshot in
-`Previous Versions/magnet_gear_features.scad`.
+`gear_pattern = "none"` or `gear_pattern_depth = 0` disables the pattern feature
+completely: no pattern layers are emitted. `gear`, `mount`, `cap`, `crank_handle`,
+`crank_insert` and `assembly` are byte-identical to the crank-only snapshot in
+`Previous Versions/magnet_gear_features.scad` (at matching tessellation); `print_plate`
+intentionally differs because its gear is always flipped front-face down for printing.
 
 ### Pattern options
 
@@ -170,14 +171,34 @@ With lazy-union enabled, every component emitted as a top-level statement become
 | single-part outputs (`mount`, `cap`, `crank_handle`, …) | one object |
 
 In the slicer, import the 3MF and choose **"load as a single object with multiple
-parts"** / keep the parts as an assembly. OpenSCAD does not name objects from SCAD
-(they appear as `OpenSCAD Model 1..N` / `Part 1..N`), so use the preview colors to
-identify them: gear body blue, mount orange, cap red, crank handle green, crank insert
-purple, pattern layers orange/off-white. Then assign any filament to any part — for
-example give the cap its own color — and keep the parts in one object so their
-positions stay aligned. For a single patterned gear (`part="gear"`), rotate the whole
-multi-part object 180° about X to print face-down; `part="print_plate"` is already
-face-down with the pattern at z = 0 … `gear_pattern_depth`.
+parts"** / keep the parts as an assembly. OpenSCAD always writes object names as
+`OpenSCAD Model 1..N` / `Part 1..N` (there is no SCAD directive for 3MF object names), so
+use the preview colors to identify them: gear body blue, mount orange, cap red, crank
+handle green, crank insert purple, pattern layers orange/off-white. Then assign any
+filament to any part — for example give the cap its own color — and keep the parts in
+one object so their positions stay aligned. For a single patterned gear
+(`part="gear"`), rotate the whole multi-part object 180° about X to print face-down;
+`part="print_plate"` is already face-down with the pattern at z = 0 …
+`gear_pattern_depth`.
+
+To get real component names in the slicer:
+
+```bash
+# one-step: runs OpenSCAD with lazy-union, then names the objects
+tools/export_named_3mf.sh print_plate plate.3mf -D 'gear_pattern="rosette"' -D 'crank_enabled=true'
+tools/export_named_3mf.sh gear gear.3mf -D 'gear_pattern="spiral"'
+tools/export_named_3mf.sh assembly assembly.3mf
+
+# or rename a 3MF you already exported through the GUI (File -> Export as 3MF)
+tools/name_3mf_parts.py raw.3mf named.3mf --gear-teeth 15
+```
+
+`name_3mf_parts.py` rewrites the 3MF `<object name="...">` attributes using the preview
+colors: `mount`, `cap`, `gear - 15 teeth`, `pattern 1`, `pattern 2`, `crank handle`,
+`crank insert`, and in the assembly `bearing (preview)` / `magnets (preview)`. If you
+changed `pattern_body_preview_color` / `pattern_color_*_preview_color`, pass the new
+colors with `--map '#rrggbb=Name'` (the wrapper picks up those `-D` overrides
+automatically), or pass `--default-label` for an uncolored single-part export.
 
 **Caveats of the GUI route:** `lazy-union` is experimental (it changes implicit union
 semantics; OpenSCAD's docs/OEP9 note it may change or be replaced by a `part()` feature
@@ -287,14 +308,15 @@ Yes. In the model:
 
 `tools/sweep_patterns.py` (also called from `tools/run_checks.sh`) verifies:
 
-* **Equivalence:** with `crank_enabled = true` and `gear_pattern = "none"`, `gear`,
-  `mount`, `cap`, `crank_handle`, `crank_insert`, `print_plate` and `assembly` STLs are
-  **byte-identical** to the crank-only snapshot in
+* **Equivalence:** with `crank_enabled = true`, `gear_pattern = "none"` and matching
+  tessellation (96 segments), `gear`, `mount`, `cap`, `crank_handle`, `crank_insert` and
+  `assembly` STLs are **byte-identical** to the crank-only snapshot in
   `Previous Versions/magnet_gear_features.scad`. With the generator defaults
-  (`crank_enabled = false`, `gear_pattern = "none"`), `gear`, `mount`, `cap`,
-  `print_plate` and `assembly` are **byte-identical** to the base snapshot in
-  `Previous Versions/magnet_gear.scad`. `print_plate_body` (no pattern) equals
-  `print_plate`; `gear_pattern_depth = 0` also reproduces them byte-for-byte.
+  (`crank_enabled = false`, `gear_pattern = "none"`), `gear`, `mount`, `cap` and
+  `assembly` are **byte-identical** to the base snapshot in
+  `Previous Versions/magnet_gear.scad` (`print_plate` intentionally places the gear
+  face down). `print_plate_body` (no pattern) equals `print_plate`; `gear_pattern_depth =
+  0` also reproduces the active generator's no-pattern outputs byte-for-byte.
 * **GUI lazy-union 3MF:** 11 exports with `--enable lazy-union` across the base snapshot,
   crank-only snapshot and active model produce the expected separate object counts
   (3 for base print plate/assembly, 5 for crank print plate, 7 for patterned two-color
@@ -311,6 +333,10 @@ Yes. In the model:
   exports are edge-manifold with the expected materials.
 * **Face-down check:** in the `print_plate` 3MF, pattern-colored faces lie only on
   z = 0 (the bed).
+* **Print-ready orientations:** `tools/check_orientation.py` verifies the gear is face
+  down in every `print_plate` configuration, the mount's three magnet pockets stay
+  subtracted with the same volume as the standalone mount, the cap is flipped, and the
+  crank parts lie flat/stand on the bed.
 * **Sweeps:** depths 0.6 / 1.0 / 2.0 mm for every pattern; rotations; line widths
   1.0 / 2.4 / 3.0 mm; margins 0.4 / 1.2 mm; crank enabled and disabled; deep crank
   counterbore reaching the pattern slab; 20-tooth gear (crank on), 12-tooth gear (crank
@@ -320,7 +346,7 @@ Yes. In the model:
 Latest run:
 
 ```
-sweep_patterns done: total 436 bad 0 expected_assert_fails 18
+sweep_patterns done: total 434 bad 0 expected_assert_fails 18
 ```
 
 The export helper scripts were also checked: `gear_parts.3mf` and
@@ -330,7 +356,7 @@ color gear/plate volume with and without crank and for one- and two-color patter
 
 The existing feature sweeps also run clean with the default `gear_pattern = "none"`:
 `sweep_base_features` 217/0/5, `sweep_crank` 250/0/5, `sweep_styles` 96/0/15,
-`sweep_finger_hole` 134/0/15. The finger-hole sweep additionally exercises all 7 patterns
+`sweep_finger_hole` 135/0/15. The finger-hole sweep additionally exercises all 7 patterns
 with `finger_hole_enabled = true` (and 2–3 evenly spaced finger holes with spiral, rosette
 and cog): body + inlay volumes are conserved (for example, the spiral body 35 176.134 mm³
 plus layers 475.664 + 473.838 mm³ = 36 125.636 mm³) and every pattern layer vertex stays
@@ -418,12 +444,14 @@ multi-part 3MF + STLs), `export_print_plate.sh` (print plate multi-part 3MF + ST
   merges the same objects into a single watertight solid. For real multi-part slicing use
   `gear_body` / `gear_pattern_1` / `gear_pattern_2` (or `tools/export_pattern.sh`,
   which also builds a multi-object 3MF via `tools/stl_parts_to_3mf.py`).
-* `print_plate_body` places the gear body face-down with
-  `translate([0,0,gear_thickness]) rotate([180,0,0]) gear_body()`; the companion
-  `print_plate_pattern_1/2` layers use the same transform at the gear's row position
-  (origin with crank parts, shifted row position when `crank_enabled = false`) so the
-  pattern sits at z = 0 … `gear_pattern_depth`. `part="print_plate"` is the colored union
-  of those; without a pattern the original layout is kept byte-for-byte.
+* `print_plate_body` always places the gear body face-down with
+  `translate([0,0,gear_thickness]) rotate([180,0,0]) gear_body()` (via
+  `_print_plate_gear_body()`); the companion `print_plate_pattern_1/2` layers use the same
+  transform at the gear's row position (origin with crank parts, shifted row position when
+  `crank_enabled = false`) so the pattern sits at z = 0 … `gear_pattern_depth`.
+  `part="print_plate"` is the colored union of those; the mount, cap and gear placements
+  come from the shared `_print_plate_*()` helpers so print_plate_body and print_plate stay
+  identical in orientation and geometry.
 * Pattern parameters follow the project convention: literal top-level assignments in a
   `/* [Features - Pattern] */` group with the description on the comment line directly
   above each assignment (dropdown options stay in a trailing `// [...]` comment);

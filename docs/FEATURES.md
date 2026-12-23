@@ -45,7 +45,7 @@ the reference below) and two new choices for `part`:
 | `"crank_handle"` | Handle of the selected `crank_style` with D-shaped blind bore and two undercut snap pockets; modeled standing on its bottom face (z = 0) = print orientation. |
 | `"crank_insert"` | Snap-in rivet; exported **lying on its D-flat** (z = 0), footprint centerd on the origin, axis along Y = print orientation. |
 | `"assembly"` | With `crank_enabled = true` the gear has the crank hole and the crank handle (selected style) + insert are shown snapped in place (handle in green, insert in purple), positioned like `Old Gear Design with Crank - Combined.step`. |
-| `"print_plate"` | With the crank enabled: compact two-row layout (footprint 85 × 124 mm for the original handle, 89 × 124 for the stubby and 91 × 124 for the hex): row 1 = gear; row 2 = mount (upright), cap (flipped top-down), crank handle (standing, selected style), crank insert (lying on its flat). With `crank_enabled = false` the original one-row layout is kept. |
+| `"print_plate"` | With the crank enabled: compact two-row layout (footprint 85 × 124 mm for the original handle, 89 × 124 for the stubby and 91 × 124 for the hex): row 1 = gear (front face down); row 2 = mount (upright), cap (flipped top-down), crank handle (standing, selected style), crank insert (lying on its flat). With `crank_enabled = false` the original one-row layout is kept, with the gear flipped front face down. |
 
 `crank_enabled = false` (the default) turns the feature off completely: the gear,
 assembly and print plate are then identical to the base model. `mount` and `cap` never
@@ -100,7 +100,9 @@ Crank-local frames used in the code (axis on +Z, D-flat facing −Y):
 
 **Gear crank hole** (gear-local z): counterbore radius 5.65 from z = 0 to 5.0 (from the back
 face, i.e. the magnet side), then through hole radius 3.65 to the front face (10.0). Crank axis
-at radius 24.625 mm, angle 132° from +X (`(-16.4773, 18.2999)`).
+at radius 24.625 mm, angle 132° from +X (`(-16.4773, 18.2999)`), derived as gear root radius
+31.25 mm minus `crank_hole_edge_distance` 6.625 mm so the crank stays near the gear edge when
+the gear size changes.
 
 **Crank handle** (handle-local z; `original` style): surface of revolution, 25 mm tall, radius profile sampled
 from the Fusion part (base r 6.29, belly 6.32 at 2 mm, waist 3.00 at 13.5 mm, top bulge 5.27 at
@@ -225,7 +227,7 @@ The 54 base parameters (`Part`, `Mount - Base`, `Mount - Center Post`, `Bearing`
 in the style section above (common crank parameters first, then the `original` handle
 parameters; `stubby` / `hex` parameters are in the tables of the style section). Of the
 39, 11 are exposed in the Customizer (`crank_enabled`, `crank_style`,
-`crank_hole_placement_radius`, `crank_hole_angle`, `crank_handle_height`,
+`crank_hole_edge_distance`, `crank_hole_angle`, `crank_handle_height`,
 `crank_stubby_height`, `crank_stubby_neck_diameter`, `crank_stubby_cap_diameter`,
 `crank_stubby_top_diameter`, `crank_hex_across_flats`, `crank_hex_height`); the other 28
 are in the `/* [Hidden] */` section for deeper fit/snap/mechanism tuning.
@@ -234,7 +236,7 @@ are in the `/* [Hidden] */` section for deeper fit/snap/mechanism tuning.
 | --- | --- | --- |
 | `crank_enabled` | `false` | Add the crank hole to the gear and show the crank in assembly / print plate (set `true` to enable the crank feature). |
 | `crank_style` | `"original"` | Handle design: `original`, `stubby` or `hex` (see above). |
-| `crank_hole_placement_radius` | 24.625 | Placement radius: distance from the gear axis to the crank axis. |
+| `crank_hole_edge_distance` | 6.625 | Edge distance: distance from the tooth roots (base of the teeth) inward to the crank axis. The placement radius is derived as `gear_rf − crank_hole_edge_distance` (= 24.625 at defaults). |
 | `crank_hole_angle` | 132 | Angle of the crank axis (deg from +X). |
 | `crank_hole_diameter` | 7.3 | Through hole in the gear for the insert shaft. |
 | `crank_counterbore_diameter` | 11.3 | Counterbore in the gear back face for the insert head. |
@@ -265,6 +267,7 @@ are in the `/* [Hidden] */` section for deeper fit/snap/mechanism tuning.
 ### Derived values
 
 ```
+crank_hole_placement_radius = gear_rf - crank_hole_edge_distance                  (24.625)
 crank_cx, crank_cy          = crank_hole_placement_radius * (cos, sin)(crank_hole_angle)
 crank_bore_r                = crank_insert_shaft_diameter/2 + crank_shaft_clearance          (3.5)
 crank_insert_flat           = crank_flat_offset - crank_shaft_clearance                      (2.5926)
@@ -344,7 +347,7 @@ Small deliberate deviations for robust booleans (all invisible in print):
 * **Print plate**: with `crank_enabled = true`, `part = "print_plate"` lays out all five
   parts ready to slice. The plate footprint adapts to the selected handle style:
   original 85 × 124 mm (max height 25 mm), stubby 89 × 124 (17.2), hex 91 × 124 (17.2):
-  * gear back face down (crank hole and cutaways open upward)
+  * gear front face down (back cutaways and crank hole open upward)
   * mount upright (pause for magnets as described in [BASE_MODEL.md](BASE_MODEL.md))
   * cap flipped flat-top down
   * crank handle (selected style) standing on its bottom face (bore opening and pockets
@@ -414,8 +417,9 @@ Sweeps: 30 randomized valid parameter combinations of all crank parts (heights 1
 grip scales 0.95–1.25, gear thickness 10–13, head/shaft/clearance/flat/slot/snap variations,
 `curve_segments` 48–96) plus ~110 targeted variations all render watertight and manifold
 (250 runs, 0 failures); invalid combinations stop with an explanatory assertion. With
-`crank_enabled = false`, the exported `gear`, `mount`, `cap` and `print_plate` STLs are
-byte-identical to those of `Previous Versions/magnet_gear.scad`.
+`crank_enabled = false`, the exported `gear`, `mount` and `cap` STLs are
+byte-identical to those of `Previous Versions/magnet_gear.scad` at matching tessellation;
+`print_plate` intentionally flips the gear front face down for printing.
 
 **Handle styles**: the alternatives are original parametric designs (there is no STEP
 counterpart to compare against). Their mating features are the same cutters used for the
@@ -562,9 +566,9 @@ details fixes such a case — if you refactor, keep them or re-run `tools/run_ch
 | Crank insert | 388.77 mm³ | 388.61 mm³ | −0.041% (`Crank Components.step` solid 1) |
 
 At `curve_segments = 360` all differences shrink to ≤ 0.02% (0.001–0.005% for the base
-parts). Other verified identities: `crank_enabled = false` gives STLs byte-identical to
-`Previous Versions/magnet_gear.scad`; `crank_style = "original"` handle/plate STLs are byte-identical to the
-first crank release.
+parts). Other verified identities (at matching tessellation): `crank_enabled = false` gives
+`gear`, `mount` and `cap` STLs byte-identical to `Previous Versions/magnet_gear.scad`;
+`crank_style = "original"` handle/insert STLs are byte-identical to the first crank release.
 
 ### How to re-validate after edits
 

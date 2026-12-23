@@ -18,7 +18,7 @@ an optional chamfered finger hole.
   (`spiral`, `radioactive`, `eccentric`, `pinwheel`, `sunburst`, `rosette`, `cog`),
   designed for face-down printing with only the first 0–2 mm in pattern colors.
 - **Finger hole** — optional chamfered fingertip through-hole(s) in the gear face
-  (`finger_hole_enabled`, count, diameter, placement radius, angle and chamfer), evenly
+  (`finger_hole_enabled`, count, diameter, edge distance, angle and chamfer), evenly
   spaced when count > 1, with automatic pattern clearance and crank-overlap checks.
 - **Multi-part export** — separate parts for slicers via experimental OpenSCAD
   `lazy-union` or via the included multi-object 3MF export scripts.
@@ -63,11 +63,11 @@ false`); enable the crank with `crank_enabled = true`, choose a face pattern wit
 | --- | --- |
 | `"assembly"` (default) | Preview assembly: gear, mount, cap, optional crank and dummy hardware. Not a single printable body. |
 | `"mount"` | Mount base, bottom on z = 0, post up (print orientation). |
-| `"cap"` | Cap in its natural orientation (bore side on z = 0). |
-| `"gear"` | Spur gear, back face on z = 0. With patterns, body + pattern layers aligned. |
+| `"cap"` | Cap in its natural model orientation (bore side on z = 0); `print_plate` flips it top-down for printing. |
+| `"gear"` | Spur gear, back face on z = 0 (gear coordinate frame). With patterns, body + pattern layers aligned. |
 | `"crank_handle"`, `"crank_insert"` | Crank handle (selected style) and snap-in insert in print orientation. |
 | `"gear_body"`, `"gear_pattern_1"`, `"gear_pattern_2"` | Separate gear body / pattern color layers (see [`docs/PATTERNS.md`](docs/PATTERNS.md)). |
-| `"print_plate"` | Print-ready layout of all parts; patterned gear is placed **front face down** with the pattern at z = 0. |
+| `"print_plate"` | Print-ready layout of all parts: mount upright, cap flipped top-down, gear **front face down** (all cutaways open upward); with a pattern the pattern sits at z = 0. |
 | `"print_plate_body"`, `"print_plate_pattern_1"`, `"print_plate_pattern_2"` | Print plate split into body and pattern layers for multi-part export. |
 
 Command line examples:
@@ -90,19 +90,24 @@ finger hole. Archived simpler versions are available in
 
 ## Printing and multi-color workflows
 
-- **Single color:** `part="print_plate"` lays out mount, flipped cap and gear ready to
-  slice. None of the parts needs supports. `crank_enabled = true` adds the crank handle
-  and insert on a second row. `finger_hole_enabled = true` adds only the chamfered hole
-  to the gear (the layout is unchanged; both 45° chamfers print without supports).
-- **Face-down patterns:** with a pattern active, `print_plate` prints the gear front face
-  down; pattern colors occupy only `gear_pattern_depth` (default 0.8 mm, range 0–2 mm),
-  and the rest of the gear body is one color.
+- **Single color:** `part="print_plate"` lays out the mount upright, the cap flipped
+  top-down and the gear front face down, ready to slice. None of the parts needs
+  supports. `crank_enabled = true` adds the crank handle and insert on a second row.
+  `finger_hole_enabled = true` adds only the chamfered hole to the gear (the layout is
+  unchanged; both 45° chamfers print without supports).
+- **Face-down patterns:** `print_plate` always prints the gear front face down; with a
+  pattern active, pattern colors occupy only `gear_pattern_depth` (default 0.8 mm, range
+  0–2 mm), and the rest of the gear body is one color.
 - **Separate parts in the slicer** (for pattern colors, a differently colored cap, etc.):
   - **GUI route:** enable **Preferences → Features → `lazy-union`**, render with F6 and
     export **File → Export → 3MF**. Each top-level component becomes a separate object
     in the 3MF; import as one multi-part object and assign a filament per part.
   - **Stable script route:** `tools/export_pattern.sh` or `tools/export_print_plate.sh`
     writes a multi-object 3MF with named parts plus aligned STLs.
+  - **Descriptive object names:** OpenSCAD's GUI export always names objects
+    `OpenSCAD Model 1..N`. Use `tools/export_named_3mf.sh <part> <out.3mf> [extra -D args...]`
+    (e.g. `mount`, `cap`, `gear - 15 teeth`, `pattern 1`, `crank handle`), or rename a
+    GUI-exported file with `tools/name_3mf_parts.py raw.3mf named.3mf --gear-teeth 15`.
   - See [`docs/PATTERNS.md`](docs/PATTERNS.md#exporting-for-a-multi-color-printer) for
     detailed steps and slicer caveats.
 
