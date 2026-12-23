@@ -44,13 +44,40 @@ installation.
 ## Requirements
 
 - **Node.js 20.19+ or 22.12+** (Vite 8's Node requirement; tested with Node 25) and npm.
-  Run `npm install` once in `site/`; no global packages are required.
+  Run `npm install` once in `site/`; no global packages are required. Optional: GNU make
+  3.81+ for the `site/Makefile` shortcuts (`make -C site help`).
 - A modern browser with WebAssembly, Web Workers and WebGL (for the three.js viewports).
 - The **local OpenSCAD CLI** only for regenerating preset thumbnails (tested with
   2026.12.02). The site itself and its build use the vendored WASM binary.
 - **Docker** (running), Git, GNU make 4+ and Node.js only for rebuilding the vendored WASM.
 
 ## Local development and static build
+
+[`site/Makefile`](Makefile) wraps the workflow below so every step is one command. From
+the repository root:
+
+```bash
+make -C site help        # list targets with descriptions (also the default target)
+make -C site install     # install dependencies (npm ci)
+make -C site dev         # local dev server (default http://127.0.0.1:5173/)
+make -C site test        # unit tests (Vitest, Node environment)
+make -C site check       # Svelte + TypeScript checks (svelte-check)
+make -C site build       # production build in dist/
+make -C site preview     # build, then serve dist/ locally (default http://127.0.0.1:4173/)
+make -C site verify      # test + check + build
+make -C site thumbnails  # regenerate preset thumbnails with local OpenSCAD
+make -C site wasm        # rebuild the vendored OpenSCAD WASM (Docker, GNU make 4+)
+make -C site update      # npm ci + thumbnails + verify (no Docker)
+```
+
+All targets are phony, and `make help` marks them as such. `cd site` also works and
+drops the `-C site`. `NPM=/path/to/npm` overrides the npm executable;
+`OPENSCAD=/path/to/OpenSCAD` overrides the OpenSCAD CLI used by `thumbnails`;
+`WASM_BUILD_ROOT=/path/to/tree` overrides the `wasm` build tree. `make update` does a
+clean dependency install, regenerates thumbnails and runs `verify` (tests, checks and a
+fresh production build) without Docker or a WASM rebuild.
+
+The underlying npm scripts remain valid directly:
 
 ```bash
 cd site
@@ -104,8 +131,8 @@ shasum -a 256 public/wasm/openscad.wasm public/wasm/openscad.wasm.js   # sha256s
 The generated WASM files are never edited by hand. Rebuild and re-checksum them with:
 
 ```bash
-cd site
-npm run rebuild:wasm
+make -C site wasm
+# or: cd site && npm run rebuild:wasm
 ```
 
 `scripts/rebuild-wasm.sh` requires a running Docker daemon, Git, GNU make 4+ (`gmake` on
@@ -144,8 +171,8 @@ it has no runtime dependency on OpenSCAD. Regenerate them with the local
 OpenSCAD CLI:
 
 ```bash
-cd site
-npm run thumbnails
+make -C site thumbnails
+# or: cd site && npm run thumbnails
 # or: OPENSCAD=/path/to/OpenSCAD ./scripts/render-preset-thumbnails.sh
 ```
 

@@ -102,6 +102,20 @@ layout, and downloads a full-detail print plate 3MF. No backend or local OpenSCA
 installation is required to use or build the site.
 
 ```bash
+make -C site help        # list targets with descriptions (default target)
+make -C site install     # install dependencies (npm ci)
+make -C site dev         # local dev server (default http://127.0.0.1:5173/)
+make -C site test        # unit tests
+make -C site check       # Svelte + TypeScript checks
+make -C site build       # static production build in dist/
+make -C site preview     # build, then serve dist/ locally
+make -C site verify      # test + check + build
+make -C site update      # clean install + thumbnails + verify
+```
+
+Or use the npm scripts directly:
+
+```bash
 cd site
 npm install
 npm run dev       # local dev server (default http://127.0.0.1:5173/)
@@ -112,7 +126,9 @@ npm run preview   # serve the built dist/ locally
 ```
 
 Node.js 20.19+ or 22.12+ with npm is required to develop or build the site (tested with
-Node 25). The static output in `site/dist/` can be served from any static host.
+Node 25). The static output in `site/dist/` can be served from any static host. All
+`site/Makefile` targets are phony; see [`site/README.md`](site/README.md) for overrides
+(`NPM`, `OPENSCAD`, `WASM_BUILD_ROOT`) and the full target list.
 
 - **WASM:** the pinned binary lives in `site/public/wasm/`, with versions, commits, sizes
   and SHA-256 checksums in
@@ -121,18 +137,19 @@ Node 25). The static output in `site/dist/` can be served from any static host.
   `46f0f3f52019bcc3c3950c9d2d570dd33f4f24d4f12bb290e853402f0a73435d`; `openscad.wasm.js`
   is 102,907 B with SHA-256
   `16c2e0cc4e1e1a23820e3488514f7c6bc2e0d33f2b23858b013fbad4d77c50b9`. Rebuild and
-  re-checksum with `cd site && npm run rebuild:wasm` (requires running Docker, Git, GNU
-  make 4+ and Node.js; applies the low-memory patch in `site/scripts/patches/`). See
-  [`docs/WASM_SPIKE.md`](docs/WASM_SPIKE.md) for build and render measurements.
+  re-checksum with `make -C site wasm` (or `cd site && npm run rebuild:wasm`; requires
+  running Docker, Git, GNU make 4+ and Node.js; applies the low-memory patch in
+  `site/scripts/patches/`). See [`docs/WASM_SPIKE.md`](docs/WASM_SPIKE.md) for build and
+  render measurements.
 - **Presets and thumbnails:** the eight curated presets are stored in
   [`site/presets.json`](site/presets.json) in OpenSCAD `parameterSets` format (also usable
   directly with `openscad -p site/presets.json -P "Pattern spiral"
   magnet_gear_generator.scad`). Regenerate gallery thumbnails with
-  `cd site && npm run thumbnails` (uses the local OpenSCAD CLI; set
-  `OPENSCAD=/path/to/OpenSCAD` to override it). To add a preset, add a complete parameter
-  set to `presets.json`, optionally assign its gallery group in
-  `site/src/lib/presets/presets.ts`, run `npm run thumbnails`, and run `npm test`; see
-  [`site/README.md`](site/README.md#presets).
+  `make -C site thumbnails` (or `cd site && npm run thumbnails`; uses the local OpenSCAD
+  CLI, override with `OPENSCAD=/path/to/OpenSCAD`). To add a preset, add a complete
+  parameter set to `presets.json`, optionally assign its gallery group in
+  `site/src/lib/presets/presets.ts`, run `make -C site thumbnails`, and run
+  `make -C site test`; see [`site/README.md`](site/README.md#presets).
 - **Download 3MF:** **Download 3MF** always exports the full-detail print plate with named
   objects in print plate order (`mount`, `cap`, `gear - N teeth`, optional `pattern 1` /
   `pattern 2`, optional `crank handle` / `crank insert`), each carrying its own standard
