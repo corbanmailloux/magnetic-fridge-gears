@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — WASM build and browser render spike
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The site builds as static files and loads the vendored WASM from local assets.
 - [x] On first load the default assembly appears in the viewport with part preview colors; orbit and zoom work; reset view restores the initial framing.

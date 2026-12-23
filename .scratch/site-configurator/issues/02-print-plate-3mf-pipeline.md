@@ -4,13 +4,13 @@
 
 **Blocked by:** 01 — WASM build and browser render spike
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Raw 3MF objects are renamed to human-readable names matching the existing export scripts, and build items are ordered in print plate order.
-- [ ] Each object has one base material using the active preview color, including custom user colors that match another part's color (no misidentification).
-- [ ] Works for the base configuration, each crank state, and 0/1/2 pattern layers; output contains only the objects expected for that configuration.
-- [ ] XML transformation logic has automated tests covering naming, ordering, materials, and color-collision cases.
-- [ ] A downloaded demo print plate 3MF imports into Bambu Studio/Orca as one multi-part object with the expected named parts, order, and colors.
+- [x] Raw 3MF objects are renamed to human-readable names matching the existing export scripts, and build items are ordered in print plate order.
+- [x] Each object has one base material using the active preview color, including custom user colors that match another part's color (no misidentification).
+- [x] Works for the base configuration, each crank state, and 0/1/2 pattern layers; output contains only the objects expected for that configuration.
+- [x] XML transformation logic has automated tests covering naming, ordering, materials, and color-collision cases.
+- [x] A downloaded demo print plate 3MF imports into Bambu Studio/Orca as one multi-part object with the expected named parts, order, and colors.
 
 ## Comments
 
