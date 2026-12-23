@@ -20,6 +20,10 @@
   import { searchWithTab, tabFromSearch, type ViewportTab } from './lib/url-state';
   import { renderAssemblyModel } from './lib/viewport/assembly';
   import { renderPrintPlateModel } from './lib/viewport/print-plate';
+  import {
+    download3mfBytes,
+    renderPrintPlateForDownload,
+  } from './lib/print-plate-download';
   import type { ThreeMfModel } from './lib/viewport/three-mf';
 
   const initialSearch = typeof window === 'undefined' ? '' : window.location.search;
@@ -41,6 +45,7 @@
   let printPlateStatus = $state('Rendering print plate…');
 
   let downloadNote = $state('');
+  let downloading = $state(false);
   let disposed = false;
 
   const client = new OpenScadClient();
@@ -239,25 +244,46 @@
   }
 
   async function handleDownload(): Promise<void> {
-    const target: RenderTarget = printPlateRenderTarget(parameterOverrides(parameterValues));
+    if (downloading || disposed) {
+      return;
+    }
+    const snapshot = { ...parameterValues };
+    const target: RenderTarget = printPlateRenderTarget(parameterOverrides(snapshot));
+    downloading = true;
     downloadNote = 'Preparing full-detail print plate…';
     try {
       await printPlateScheduler.ensureFullDetail(target);
       if (disposed) {
         return;
       }
-      // Issue 08 wires the actual 3MF export and download here. It must use
-      // full-detail data (`overridesForQuality(overrides, 'full')` keeps the
-      // configured curve_segments) and never the reduced preview geometry.
-      downloadNote =
-        'Full-detail print plate is ready. The 3MF download will be wired in issue 08.';
+      if (!sameParameterValues(parameterValues, snapshot)) {
+        downloadNote =
+          'Parameters changed while preparing the 3MF; click Download 3MF again.';
+        return;
+      }
+      downloadNote = 'Generating full-detail print plate 3MF…';
+      const exported = await renderPrintPlateForDownload(client, snapshot);
+      if (disposed) {
+        return;
+      }
+      if (!sameParameterValues(parameterValues, snapshot)) {
+        downloadNote =
+          'Parameters changed during the 3MF export; click Download 3MF again.';
+        return;
+      }
+      download3mfBytes(exported.result.bytes, exported.filename);
+      downloadNote = `Downloaded ${exported.filename}.`;
     } catch (error) {
       if (disposed) {
         return;
       }
-      downloadNote = `Could not prepare the full-detail print plate: ${
+      downloadNote = `Could not download the print plate 3MF: ${
         error instanceof Error ? error.message : String(error)
       }`;
+    } finally {
+      if (!disposed) {
+        downloading = false;
+      }
     }
   }
 
@@ -310,6 +336,7 @@
       {activeTab}
       {showHardware}
       {downloadNote}
+      {downloading}
       {parameterValues}
       onShowHardwareChange={handleHardwareChange}
       onParameterChange={handleParameterChange}

@@ -9,6 +9,7 @@
     activeTab: ViewportTab;
     showHardware: boolean;
     downloadNote: string;
+    downloading: boolean;
     parameterValues: ParameterValues;
     onShowHardwareChange: (value: boolean) => void;
     onParameterChange: (name: string, value: ParameterValue) => void;
@@ -19,6 +20,7 @@
     activeTab,
     showHardware,
     downloadNote,
+    downloading,
     parameterValues,
     onShowHardwareChange,
     onParameterChange,
@@ -38,7 +40,15 @@
       <span class="tag">Print plate</span>
     </div>
     <p class="panel-copy">Multi-part 3MF with each printable part in its print orientation.</p>
-    <button type="button" class="download-button" onclick={onDownload}>Download 3MF</button>
+    <button
+      type="button"
+      class="download-button"
+      onclick={onDownload}
+      disabled={downloading}
+      aria-busy={downloading}
+    >
+      {downloading ? 'Preparing 3MF…' : 'Download 3MF'}
+    </button>
     {#if downloadNote}
       <p class="download-note" role="status">{downloadNote}</p>
     {/if}
@@ -147,13 +157,19 @@
       box-shadow 0.16s ease;
   }
 
-  .download-button:hover {
+  .download-button:hover:not(:disabled) {
     background: var(--accent-strong);
     box-shadow: 0 8px 20px rgba(169, 79, 13, 0.28);
   }
 
-  .download-button:active {
+  .download-button:active:not(:disabled) {
     transform: translateY(1px);
+  }
+
+  .download-button:disabled {
+    cursor: progress;
+    opacity: 0.72;
+    box-shadow: none;
   }
 
   .download-note {
