@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Screw geometry is modeled in the generator with hidden parameters (head diameter and height, shaft diameter, length, pan-head profile) fitting the existing mount head pocket and cap pilot path; a design-rule assertion catches screw dimensions that cannot fit that pocket/hole path.
 - [x] `part="assembly"` includes the screw as a separate colored object when `show_hardware = true` and excludes it when false; lazy-union 3MF export shows it as its own object; existing printable outputs (`mount`, `cap`, `gear`, `print_plate`, and feature parts) are unchanged.
