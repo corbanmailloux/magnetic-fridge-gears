@@ -6,6 +6,7 @@
     findActivePreset,
     type Preset,
   } from '../lib/presets/presets';
+  import { presetsPaneState } from '../lib/presets/pane';
 
   interface Props {
     values: ParameterValues;
@@ -14,46 +15,88 @@
 
   let { values, onSelect }: Props = $props();
 
+  let collapsed = $state(false);
+
+  const galleryId = 'presets-gallery';
   const activePresetName = $derived(findActivePreset(PRESETS, values)?.name ?? null);
+  const paneState = $derived(presetsPaneState(collapsed));
+
+  function toggleCollapsed(): void {
+    collapsed = !collapsed;
+  }
 </script>
 
-<section class="panel presets-panel" aria-labelledby="presets-heading">
+<section
+  class="panel presets-panel{paneState.collapsed ? ' collapsed' : ''}"
+  aria-labelledby="presets-heading"
+>
   <div class="panel-heading">
     <h2 id="presets-heading">Presets</h2>
-    <span class="tag">Curated</span>
+    <div class="panel-actions">
+      <span class="tag">Curated</span>
+      <button
+        type="button"
+        class="panel-toggle"
+        aria-expanded={paneState.ariaExpanded}
+        aria-controls={galleryId}
+        aria-label={paneState.toggleLabel}
+        title={paneState.toggleLabel}
+        onclick={toggleCollapsed}
+      >
+        <svg
+          viewBox="0 0 16 16"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          {#if paneState.chevron === 'down'}
+            <path d="M3.5 6.25 8 10.75l4.5-4.5" />
+          {:else}
+            <path d="M3.5 9.75 8 5.25l4.5 4.5" />
+          {/if}
+        </svg>
+      </button>
+    </div>
   </div>
 
-  {#each PRESET_GROUPS as group (group.id)}
-    <div
-      class="preset-group"
-      role="group"
-      aria-labelledby={`preset-group-${group.id}`}
-    >
-      <h3 id={`preset-group-${group.id}`}>{group.title}</h3>
-      <div class="preset-grid">
-        {#each group.presets as preset (preset.name)}
-          <button
-            type="button"
-            class="preset-card{activePresetName === preset.name ? ' active' : ''}"
-            aria-pressed={activePresetName === preset.name}
-            aria-label={`Apply preset: ${preset.name}`}
-            onclick={() => onSelect(preset)}
-          >
-            <span class="preset-thumb">
-              <img
-                src={preset.thumbnailUrl}
-                alt=""
-                width="480"
-                height="360"
-                decoding="async"
-              />
-            </span>
-            <span class="preset-name">{preset.name}</span>
-          </button>
-        {/each}
+  <div class="preset-gallery" id={galleryId} hidden={paneState.galleryHidden}>
+    {#each PRESET_GROUPS as group (group.id)}
+      <div
+        class="preset-group"
+        role="group"
+        aria-labelledby={`preset-group-${group.id}`}
+      >
+        <h3 id={`preset-group-${group.id}`}>{group.title}</h3>
+        <div class="preset-grid">
+          {#each group.presets as preset (preset.name)}
+            <button
+              type="button"
+              class="preset-card{activePresetName === preset.name ? ' active' : ''}"
+              aria-pressed={activePresetName === preset.name}
+              aria-label={`Apply preset: ${preset.name}`}
+              onclick={() => onSelect(preset)}
+            >
+              <span class="preset-thumb">
+                <img
+                  src={preset.thumbnailUrl}
+                  alt=""
+                  width="480"
+                  height="360"
+                  decoding="async"
+                />
+              </span>
+              <span class="preset-name">{preset.name}</span>
+            </button>
+          {/each}
+        </div>
       </div>
-    </div>
-  {/each}
+    {/each}
+  </div>
 </section>
 
 <style>
@@ -73,6 +116,45 @@
     margin-bottom: 0.65rem;
   }
 
+  .panel.collapsed .panel-heading {
+    margin-bottom: 0;
+  }
+
+  .panel-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background 0.14s ease,
+      border-color 0.14s ease,
+      color 0.14s ease;
+  }
+
+  .panel-toggle:hover {
+    border-color: var(--border-strong);
+    background: var(--hover-bg);
+    color: var(--text);
+  }
+
+  .panel-toggle:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
   .panel-heading h2 {
     margin: 0;
     color: var(--muted);
@@ -90,6 +172,10 @@
     color: var(--accent-strong);
     font-size: 0.68rem;
     font-weight: 650;
+  }
+
+  .preset-gallery[hidden] {
+    display: none;
   }
 
   .preset-group + .preset-group {

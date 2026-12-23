@@ -27,7 +27,9 @@ installation.
   appears only when the crank is enabled). The magnet hole diameter offset is a slider from
   −2 to +2 mm. A collapsible Advanced panel exposes the remaining exposed generator
   parameters (mount, bearing, cap, pattern, crank and finger hole details, plus render
-  quality). Eight curated presets appear as thumbnail cards.
+  quality). Eight curated presets appear as thumbnail cards in a Presets pane that can be
+  collapsed to its header with the top-right chevron button (with accessible expanded
+  state and label) to give the other controls more vertical room.
 - **Generator metadata.** Parameter names, groups, descriptions, defaults and enum options
   are parsed from `../magnet_gear_generator.scad` at build time and injected as a Vite
   virtual module, so the site controls stay in sync with the generator's exposed Customizer

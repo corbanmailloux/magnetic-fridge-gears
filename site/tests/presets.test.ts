@@ -16,6 +16,7 @@ import {
   presetMatchesValues,
   presetSlug,
 } from '../src/lib/presets/presets';
+import { presetsPaneState } from '../src/lib/presets/pane';
 import presetFile from '../presets.json';
 
 const BASE_NAMES = [
@@ -241,6 +242,38 @@ describe('preset grouping and thumbnails', () => {
     expect(packageJson.scripts.thumbnails).toBe('./scripts/render-preset-thumbnails.sh');
     expect(readme).toContain('npm run thumbnails');
     expect(readme).toContain('presets.json');
+  });
+});
+
+describe('collapsible presets pane state', () => {
+  it('starts expanded with the gallery shown and an upward chevron', () => {
+    expect(presetsPaneState(false)).toEqual({
+      collapsed: false,
+      ariaExpanded: true,
+      toggleLabel: 'Collapse presets',
+      chevron: 'up',
+      galleryHidden: false,
+    });
+  });
+
+  it('toggles to a compact collapsed pane with accessible state changes', () => {
+    const expandedState = presetsPaneState(false);
+    const collapsed = !expandedState.collapsed;
+    expect(collapsed).toBe(true);
+    const state = presetsPaneState(collapsed);
+    expect(state).toEqual({
+      collapsed: true,
+      ariaExpanded: false,
+      toggleLabel: 'Expand presets',
+      chevron: 'down',
+      galleryHidden: true,
+    });
+    expect(state.toggleLabel).not.toBe(expandedState.toggleLabel);
+    expect(state.chevron).not.toBe(expandedState.chevron);
+
+    const restored = !state.collapsed;
+    expect(restored).toBe(false);
+    expect(presetsPaneState(restored)).toEqual(expandedState);
   });
 });
 
