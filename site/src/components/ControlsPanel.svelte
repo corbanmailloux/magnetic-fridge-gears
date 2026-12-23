@@ -10,6 +10,8 @@
     showHardware: boolean;
     downloadNote: string;
     downloading: boolean;
+    downloadBlocked: boolean;
+    designRuleError: string;
     parameterValues: ParameterValues;
     onShowHardwareChange: (value: boolean) => void;
     onParameterChange: (name: string, value: ParameterValue) => void;
@@ -21,6 +23,8 @@
     showHardware,
     downloadNote,
     downloading,
+    downloadBlocked,
+    designRuleError,
     parameterValues,
     onShowHardwareChange,
     onParameterChange,
@@ -34,6 +38,20 @@
 </script>
 
 <aside class="controls" aria-label="Controls">
+  {#if designRuleError}
+    <section
+      class="panel error-panel"
+      id="design-rule-error"
+      role="alert"
+      aria-labelledby="design-rule-error-title"
+    >
+      <div class="panel-heading">
+        <h2 id="design-rule-error-title">Design rule not met</h2>
+      </div>
+      <p class="error-message">{designRuleError}</p>
+    </section>
+  {/if}
+
   <section class="panel export-panel">
     <div class="panel-heading">
       <h2>Download</h2>
@@ -42,10 +60,11 @@
     <p class="panel-copy">Multi-part 3MF with each printable part in its print orientation.</p>
     <button
       type="button"
-      class="download-button"
+      class="download-button{downloading ? ' busy' : ''}"
       onclick={onDownload}
-      disabled={downloading}
+      disabled={downloading || downloadBlocked}
       aria-busy={downloading}
+      aria-describedby={designRuleError ? 'design-rule-error' : undefined}
     >
       {downloading ? 'Preparing 3MF…' : 'Download 3MF'}
     </button>
@@ -167,9 +186,35 @@
   }
 
   .download-button:disabled {
-    cursor: progress;
+    cursor: not-allowed;
     opacity: 0.72;
     box-shadow: none;
+  }
+
+  .download-button.busy:disabled {
+    cursor: progress;
+  }
+
+  .error-panel {
+    border-color: #f0c2bd;
+    background: #fff5f4;
+  }
+
+  .error-panel .panel-heading {
+    margin-bottom: 0.4rem;
+  }
+
+  .error-panel .panel-heading h2 {
+    color: #9f2f25;
+  }
+
+  .error-message {
+    margin: 0;
+    color: var(--danger);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 
   .download-note {

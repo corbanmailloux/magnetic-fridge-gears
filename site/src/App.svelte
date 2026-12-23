@@ -24,6 +24,15 @@
     download3mfBytes,
     renderPrintPlateForDownload,
   } from './lib/print-plate-download';
+  import {
+    designRuleErrorMessage,
+    initialRenderErrorState,
+    isDownloadBlocked,
+    recordRenderError,
+    recordRenderSuccess,
+    renderErrorMessage,
+    type RenderErrorState,
+  } from './lib/render/render-errors';
   import type { ThreeMfModel } from './lib/viewport/three-mf';
 
   const initialSearch = typeof window === 'undefined' ? '' : window.location.search;
@@ -33,15 +42,18 @@
   );
   let showHardware = $state(true);
   let parameterValues = $state<ParameterValues>(parseParameterValues(initialSearch));
+  let renderErrors = $state<RenderErrorState>(initialRenderErrorState);
+
+  const configurationKey = $derived(
+    printPlateRenderTarget(parameterOverrides(parameterValues)).key,
+  );
 
   let assemblyModel = $state.raw<ThreeMfModel | null>(null);
   let assemblyLoading = $state(true);
-  let assemblyError = $state('');
   let assemblyStatus = $state('Rendering assembly…');
 
   let printPlateModel = $state.raw<ThreeMfModel | null>(null);
   let printPlateLoading = $state(true);
-  let printPlateError = $state('');
   let printPlateStatus = $state('Rendering print plate…');
 
   let downloadNote = $state('');
@@ -59,7 +71,6 @@
       }
       assemblyLoading = loading;
       if (loading) {
-        assemblyError = '';
         if (
           assemblyStatus === 'Assembly ready' ||
           assemblyStatus === 'Render failed'
@@ -72,7 +83,6 @@
       if (disposed) {
         return;
       }
-      assemblyError = '';
       if (info.quality === 'reduced') {
         assemblyStatus = 'Rendering preview…';
       } else {
@@ -84,14 +94,14 @@
         return;
       }
       assemblyModel = model;
-      assemblyError = '';
+      renderErrors = recordRenderSuccess(renderErrors);
       assemblyStatus = info.quality === 'full' ? 'Assembly ready' : 'Refining full detail…';
     },
     onError: (error) => {
       if (disposed) {
         return;
       }
-      assemblyError = error instanceof Error ? error.message : String(error);
+      renderErrors = recordRenderError(renderErrors, configurationKey, error);
       assemblyStatus = 'Render failed';
     },
   });
@@ -104,7 +114,6 @@
       }
       printPlateLoading = loading;
       if (loading) {
-        printPlateError = '';
         if (
           printPlateStatus === 'Print plate ready' ||
           printPlateStatus === 'Render failed'
@@ -117,7 +126,6 @@
       if (disposed) {
         return;
       }
-      printPlateError = '';
       if (info.quality === 'reduced') {
         printPlateStatus = 'Rendering preview…';
       } else {
@@ -130,21 +138,22 @@
         return;
       }
       printPlateModel = model;
-      printPlateError = '';
+      renderErrors = recordRenderSuccess(renderErrors);
       printPlateStatus = info.quality === 'full' ? 'Print plate ready' : 'Refining full detail…';
     },
     onError: (error) => {
       if (disposed) {
         return;
       }
-      printPlateError = error instanceof Error ? error.message : String(error);
+      renderErrors = recordRenderError(renderErrors, configurationKey, error);
       printPlateStatus = 'Render failed';
     },
   });
 
   const activeModel = $derived(activeTab === 'assembly' ? assemblyModel : printPlateModel);
   const loading = $derived(activeTab === 'assembly' ? assemblyLoading : printPlateLoading);
-  const errorMessage = $derived(activeTab === 'assembly' ? assemblyError : printPlateError);
+  const errorMessage = $derived(renderErrorMessage(renderErrors, configurationKey));
+  const downloadBlocked = $derived(isDownloadBlocked(renderErrors));
   const statusMessage = $derived(activeTab === 'assembly' ? assemblyStatus : printPlateStatus);
 
   function ensureTabLoaded(tab: ViewportTab): void {
@@ -244,13 +253,14 @@
   }
 
   async function handleDownload(): Promise<void> {
-    if (downloading || disposed) {
+    if (downloading || disposed || downloadBlocked) {
       return;
     }
     const snapshot = { ...parameterValues };
     const target: RenderTarget = printPlateRenderTarget(parameterOverrides(snapshot));
     downloading = true;
     downloadNote = 'Preparing full-detail print plate…';
+    let markInvalidOnError = true;
     try {
       await printPlateScheduler.ensureFullDetail(target);
       if (disposed) {
@@ -271,15 +281,19 @@
           'Parameters changed during the 3MF export; click Download 3MF again.';
         return;
       }
+      markInvalidOnError = false;
       download3mfBytes(exported.result.bytes, exported.filename);
       downloadNote = `Downloaded ${exported.filename}.`;
     } catch (error) {
       if (disposed) {
         return;
       }
-      downloadNote = `Could not download the print plate 3MF: ${
-        error instanceof Error ? error.message : String(error)
-      }`;
+      downloadNote = `Could not download the print plate 3MF: ${designRuleErrorMessage(
+        error,
+      )}`;
+      if (markInvalidOnError && sameParameterValues(parameterValues, snapshot)) {
+        renderErrors = recordRenderError(renderErrors, configurationKey, error);
+      }
     } finally {
       if (!disposed) {
         downloading = false;
@@ -337,6 +351,8 @@
       {showHardware}
       {downloadNote}
       {downloading}
+      downloadBlocked={downloadBlocked}
+      designRuleError={errorMessage}
       {parameterValues}
       onShowHardwareChange={handleHardwareChange}
       onParameterChange={handleParameterChange}
