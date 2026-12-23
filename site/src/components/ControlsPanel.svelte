@@ -46,7 +46,7 @@
       <h2>Parameters</h2>
     </div>
     <p class="panel-copy muted">
-      Gear, face pattern, finger hole, and crank controls will appear here.
+      Gear, mount, cap, face pattern, finger hole, and crank controls will appear here.
     </p>
   </section>
 </aside>

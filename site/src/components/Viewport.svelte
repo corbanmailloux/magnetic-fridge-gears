@@ -36,7 +36,7 @@
   }
 </script>
 
-<section class="viewport" aria-label="Assembly viewport">
+<section class="viewport" aria-label="Assembly viewport" aria-busy={loading}>
   <div class="canvas-host" bind:this={host}></div>
 
   <div class="viewport-badge">Assembly</div>
@@ -159,12 +159,15 @@
     left: 50%;
     z-index: 3;
     transform: translateX(-50%);
+    max-width: min(32rem, calc(100% - 2rem));
     padding: 0.4rem 0.75rem;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.94);
     color: var(--muted);
     font-size: 0.78rem;
+    text-align: center;
+    overflow-wrap: anywhere;
     box-shadow: var(--shadow-sm);
   }
 
@@ -199,6 +202,7 @@
     color: var(--muted);
     font-size: 0.85rem;
     text-align: center;
+    overflow-wrap: anywhere;
     box-shadow: var(--shadow-md);
   }
 
