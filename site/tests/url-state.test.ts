@@ -26,12 +26,20 @@ describe('viewport tab URL state', () => {
     expect(tabFromSearch('?gear_teeth=18&tab=cross-section')).toBe('cross-section');
   });
 
+  it('reads the exploded tab from the query string', () => {
+    expect(tabFromSearch('?tab=exploded')).toBe('exploded');
+    expect(tabFromSearch('?gear_teeth=18&tab=exploded')).toBe('exploded');
+  });
+
   it('writes the selected tab and omits the default tab from the query string', () => {
     expect(searchWithTab('', 'assembly')).toBe('');
     expect(searchWithTab('?tab=print-plate', 'assembly')).toBe('');
     expect(searchWithTab('', 'print-plate')).toBe('?tab=print-plate');
     expect(searchWithTab('?tab=cross-section', 'print-plate')).toBe('?tab=print-plate');
     expect(searchWithTab('', 'cross-section')).toBe('?tab=cross-section');
+    expect(searchWithTab('', 'exploded')).toBe('?tab=exploded');
+    expect(searchWithTab('?tab=assembly', 'exploded')).toBe('?tab=exploded');
+    expect(searchWithTab('?tab=exploded', 'assembly')).toBe('');
     expect(searchWithTab('?tab=assembly', 'cross-section')).toBe('?tab=cross-section');
     expect(searchWithTab('?tab=assembly', 'print-plate')).toBe('?tab=print-plate');
   });
@@ -57,9 +65,15 @@ describe('viewport tab URL state', () => {
     expect(toCrossSection.get('gear_teeth')).toBe('18');
     expect(toCrossSection.get('gear_pattern')).toBe('spiral');
     expect(toCrossSection.get('tab')).toBe('cross-section');
+    const toExploded = new URLSearchParams(
+      searchWithTab('?gear_teeth=18&tab=assembly&gear_pattern=spiral', 'exploded'),
+    );
+    expect(toExploded.get('gear_teeth')).toBe('18');
+    expect(toExploded.get('gear_pattern')).toBe('spiral');
+    expect(toExploded.get('tab')).toBe('exploded');
   });
 
-  it('lists the cross-section tab between assembly and print plate', () => {
-    expect(VIEWPORT_TABS).toEqual(['assembly', 'cross-section', 'print-plate']);
+  it('lists the exploded tab between cross-section and print plate', () => {
+    expect(VIEWPORT_TABS).toEqual(['assembly', 'cross-section', 'exploded', 'print-plate']);
   });
 });

@@ -59,6 +59,7 @@ describe('parseGeneratorParameters', () => {
       enumOptions: [
         'assembly',
         'assembly_section',
+        'assembly_exploded',
         'mount',
         'cap',
         'gear',

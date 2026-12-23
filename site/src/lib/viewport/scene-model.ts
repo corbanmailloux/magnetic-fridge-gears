@@ -27,8 +27,21 @@ export const DEFAULT_VIEW_DIRECTION = new Vector3(0.85, 0.9, 1.05).normalize();
  */
 export const CROSS_SECTION_VIEW_DIRECTION = new Vector3(1, 0.28, 0.36).normalize();
 
+/**
+ * Nearly side-on view direction for the exploded tab so the vertical gaps
+ * between stacked components stay visible instead of overlapping in
+ * projection.
+ */
+export const EXPLODED_VIEW_DIRECTION = new Vector3(0.9, 0.2, 1.1).normalize();
+
 export function viewDirectionForTab(tab: ViewportTab): Vector3 {
-  return tab === 'cross-section' ? CROSS_SECTION_VIEW_DIRECTION : DEFAULT_VIEW_DIRECTION;
+  if (tab === 'cross-section') {
+    return CROSS_SECTION_VIEW_DIRECTION;
+  }
+  if (tab === 'exploded') {
+    return EXPLODED_VIEW_DIRECTION;
+  }
+  return DEFAULT_VIEW_DIRECTION;
 }
 
 /** Emissive glow applied to the hovered or selected part. */

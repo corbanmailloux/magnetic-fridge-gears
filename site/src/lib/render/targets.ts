@@ -37,6 +37,13 @@ export function sectionRenderTarget(
   return previewRenderTarget(showHardware, overrides);
 }
 
+export function explodedRenderTarget(
+  showHardware: boolean,
+  overrides: ParameterOverrides,
+): RenderTarget {
+  return previewRenderTarget(showHardware, overrides);
+}
+
 export function printPlateRenderTarget(overrides: ParameterOverrides): RenderTarget {
   return createRenderTarget(overrides);
 }

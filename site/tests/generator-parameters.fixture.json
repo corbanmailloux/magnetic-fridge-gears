@@ -8,6 +8,7 @@
     "enumOptions": [
       "assembly",
       "assembly_section",
+      "assembly_exploded",
       "mount",
       "cap",
       "gear",
@@ -25,7 +26,7 @@
   {
     "name": "show_hardware",
     "group": "Part",
-    "description": "Show dummy bearing + magnets + screw in the assembly and section views",
+    "description": "Show dummy bearing + magnets + screw in the assembly, exploded and section views",
     "defaultValue": true,
     "type": "boolean"
   },

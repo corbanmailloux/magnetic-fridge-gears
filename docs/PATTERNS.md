@@ -33,6 +33,7 @@ A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 previ
 | `"print_plate_pattern_1"` | Pattern color layer 1 at the print-plate gear position, face down (z = 0 … `gear_pattern_depth`). |
 | `"print_plate_pattern_2"` | Pattern color layer 2 at the print-plate gear position (two-color patterns only). |
 | `"assembly_section"` | Preview-only vertical mid-plane cross-section of the assembly (cut at x = 0, keeping x ≤ 0) showing the gear body, pattern layers, mount, cap, crank parts and dummy hardware as separate colored objects with solid capped cut faces. |
+| `"assembly_exploded"` | Preview-only exploded assembly stack (screw, magnets, mount, bearing, crank insert, gear body + pattern layers, cap, crank handle) separated vertically along the assembly axis with visible gaps; pattern layers stay with the gear. |
 
 `gear_pattern = "none"` or `gear_pattern_depth = 0` disables the pattern feature
 completely: no pattern layers are emitted. `gear`, `mount`, `cap`, `crank_handle`,
@@ -169,6 +170,7 @@ With lazy-union enabled, every component emitted as a top-level statement become
 | `print_plate`, crank on | gear (body + pattern layers), mount, flipped cap, crank handle, crank insert — 7 objects for a two-color pattern (5 with crank off), 6 for a one-color pattern |
 | `assembly` | gear (body + pattern layers), mount, cap, crank handle, crank insert, and when `show_hardware` is on: bearing, magnets, screw (dummy hardware) |
 | `assembly_section` | the same objects as `assembly`, each cut at the vertical mid-plane x = 0 as its own colored object |
+| `assembly_exploded` | the same objects as `assembly`, stacked bottom-to-top along the vertical assembly axis with visible gaps (screw, magnets, mount, bearing, crank insert, gear body + pattern layers, cap, crank handle) |
 | `gear` with a pattern | `gear_body`, `gear_pattern_1` (+ `gear_pattern_2`) as separate objects |
 | single-part outputs (`mount`, `cap`, `crank_handle`, …) | one object |
 
@@ -409,7 +411,7 @@ is flat 2D and clipped before extrusion.
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 114 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colors) + 39 crank + 6 finger hole + 7 screw dummy-hardware parameters (50 exposed in the Customizer, 64 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 115 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colors) + 39 crank + 6 finger hole + 7 screw dummy-hardware + 1 exploded-view gap parameters (50 exposed in the Customizer, 65 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
 | Pattern feature | 7 patterns + `none`; 1 or 2 color layers; depth 0–2 mm; verified compatible with crank and finger hole on/off and other gear sizes. |
 | Pattern preview | [`images/magnet_gear_patterns.png`](images/magnet_gear_patterns.png) (top views of all options at defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [FEATURES.md](FEATURES.md) (crank), [FINGER_HOLE.md](FINGER_HOLE.md) (finger hole), [`../tools/README.md`](../tools/README.md) (validation kit). |

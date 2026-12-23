@@ -2,22 +2,25 @@
 
 A static browser workbench for the `magnet_gear_generator.scad` generator, built with
 Svelte 5, Vite, TypeScript, three.js and a vendored OpenSCAD WebAssembly build. It renders
-the assembly, a vertical cross-section of the assembly and the print plate in the browser,
-exposes the generator's parameters and
+the assembly, a vertical cross-section of the assembly, an exploded assembly stack and
+the print plate in the browser, exposes the generator's parameters and
 curated presets, and exports a full-detail print plate 3MF. Rendering runs entirely on the
 client in a Web Worker; there is no backend and no runtime dependency on a local OpenSCAD
 installation.
 
 ## What the site does
 
-- **Assembly, cross-section and print plate views.** The Assembly tab shows the assembled
-  model with an optional dummy-hardware toggle (bearing, magnets and screw). The
+- **Assembly, cross-section, exploded and print plate views.** The Assembly tab shows the
+  assembled model with an optional dummy-hardware toggle (bearing, magnets and screw). The
   Cross-section tab renders `part="assembly_section"`: a vertical mid-plane cut through the
   assembly axis with solid capped cut faces that exposes the embedded magnets, bearing,
   screw, center post, gear cutaways, cap interface and optional features. It shares the
-  hardware toggle and frames the cut face on reset. The Print plate tab shows the
-  print-ready layout in print plate order with hover/click part highlighting and a part
-  name label.
+  hardware toggle and frames the cut face on reset. The Exploded tab renders
+  `part="assembly_exploded"`: components stacked bottom-to-top along the assembly axis in
+  assembly order (screw, magnets, mount, bearing, crank insert, gear, cap, crank handle)
+  with visible vertical gaps, separate preview colors, the same hardware toggle and reset
+  view framing the full stack. The Print plate tab shows the print-ready layout in print
+  plate order with hover/click part highlighting and a part name label.
 - **Parameters and presets.** Main controls cover gear, face pattern, crank and finger hole
   settings with contextual visibility (for example, crank style appears only when the crank
   is enabled). A collapsible Advanced panel exposes the remaining exposed generator
@@ -31,7 +34,8 @@ installation.
   (`curve_segments` capped at 32) updates immediately, then a full-detail render at the
   configured `curve_segments` (default 128) replaces it. Non-default parameter values and
   the selected tab are stored in the query string (for example
-  `?gear_teeth=18&gear_pattern=rosette&tab=print-plate` or `?tab=cross-section`); defaults
+  `?gear_teeth=18&gear_pattern=rosette&tab=print-plate`, `?tab=cross-section` or
+  `?tab=exploded`); defaults
   and the assembly tab are omitted. Malformed query values fall back to the generator
   default.
 - **Design-rule errors.** A parameter combination that trips a generator assertion shows
@@ -107,7 +111,7 @@ browser.
 `npm test` runs the Vitest suite covering generator parameter parsing, parameter and URL
 state, presets and thumbnail presence, preview scheduling and quality, print plate 3MF
 transformation and download filenames, design-rule error handling, viewports (including
-the cross-section tab, framing and renderer), theme and responsive helpers.
+the cross-section and exploded tabs, framing and renderers), theme and responsive helpers.
 
 ## Vendored OpenSCAD WASM
 

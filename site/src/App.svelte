@@ -14,12 +14,14 @@
   import { PreviewRenderScheduler } from './lib/render/preview-scheduler';
   import {
     assemblyRenderTarget,
+    explodedRenderTarget,
     printPlateRenderTarget,
     sectionRenderTarget,
     type RenderTarget,
   } from './lib/render/targets';
   import { searchWithTab, tabFromSearch, type ViewportTab } from './lib/url-state';
   import { renderAssemblyModel } from './lib/viewport/assembly';
+  import { renderExplodedModel } from './lib/viewport/exploded';
   import { renderPrintPlateModel } from './lib/viewport/print-plate';
   import { renderSectionModel } from './lib/viewport/section';
   import {
@@ -70,6 +72,10 @@
   let sectionModel = $state.raw<ThreeMfModel | null>(null);
   let sectionLoading = $state(true);
   let sectionStatus = $state('Rendering cross-section…');
+
+  let explodedModel = $state.raw<ThreeMfModel | null>(null);
+  let explodedLoading = $state(true);
+  let explodedStatus = $state('Rendering exploded view…');
 
   let printPlateModel = $state.raw<ThreeMfModel | null>(null);
   let printPlateLoading = $state(true);
@@ -176,6 +182,24 @@
     { initial: 'Rendering cross-section…', ready: 'Cross-section ready' },
   );
 
+  const explodedScheduler = createPreviewScheduler(
+    (overrides) => renderExplodedModel(client, overrides.show_hardware === true, overrides),
+    {
+      getModel: () => explodedModel,
+      setModel: (model) => {
+        explodedModel = model;
+      },
+      setLoading: (loading) => {
+        explodedLoading = loading;
+      },
+      getStatus: () => explodedStatus,
+      setStatus: (status) => {
+        explodedStatus = status;
+      },
+    },
+    { initial: 'Rendering exploded view…', ready: 'Exploded view ready' },
+  );
+
   const printPlateScheduler = createPreviewScheduler(
     (overrides) => renderPrintPlateModel(client, overrides),
     {
@@ -197,6 +221,7 @@
   const previewSchedulers: Record<ViewportTab, PreviewRenderScheduler<ThreeMfModel>> = {
     assembly: assemblyScheduler,
     'cross-section': sectionScheduler,
+    exploded: explodedScheduler,
     'print-plate': printPlateScheduler,
   };
 
@@ -205,14 +230,18 @@
       ? assemblyModel
       : activeTab === 'cross-section'
         ? sectionModel
-        : printPlateModel,
+        : activeTab === 'exploded'
+          ? explodedModel
+          : printPlateModel,
   );
   const loading = $derived(
     activeTab === 'assembly'
       ? assemblyLoading
       : activeTab === 'cross-section'
         ? sectionLoading
-        : printPlateLoading,
+        : activeTab === 'exploded'
+          ? explodedLoading
+          : printPlateLoading,
   );
   const errorMessage = $derived(renderErrorMessage(renderErrors, configurationKey));
   const downloadBlocked = $derived(isDownloadBlocked(renderErrors));
@@ -226,7 +255,9 @@
         ? assemblyStatus
         : activeTab === 'cross-section'
           ? sectionStatus
-          : printPlateStatus,
+          : activeTab === 'exploded'
+            ? explodedStatus
+            : printPlateStatus,
   );
 
   function requestTabRender(
@@ -238,6 +269,8 @@
       assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides), options);
     } else if (tab === 'cross-section') {
       sectionScheduler.request(sectionRenderTarget(showHardware, overrides), options);
+    } else if (tab === 'exploded') {
+      explodedScheduler.request(explodedRenderTarget(showHardware, overrides), options);
     } else {
       printPlateScheduler.request(printPlateRenderTarget(overrides), options);
     }
@@ -338,7 +371,8 @@
   }
 
   function handleHardwareChange(next: boolean): void {
-    const viewShowsHardware = activeTab === 'assembly' || activeTab === 'cross-section';
+    const viewShowsHardware =
+      activeTab === 'assembly' || activeTab === 'cross-section' || activeTab === 'exploded';
     if (!viewShowsHardware || next === showHardware) {
       return;
     }

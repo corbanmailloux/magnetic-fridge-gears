@@ -31,6 +31,7 @@ A new group **`Features - Finger Hole`** (6 parameters) with no new `part` value
 | `"print_plate"` / `"print_plate_body"` | Same gear (and pattern layers) in the existing print-plate layout and footprint; the gear is face down for printing (cutaways open upward). |
 | `"assembly"` | The gear has the finger hole; mount, cap, crank and hardware are unchanged. |
 | `"assembly_section"` | The gear cross-section shows the chamfered finger hole(s); other parts as in `assembly_section`. |
+| `"assembly_exploded"` | The gear in the exploded stack shows the chamfered finger hole(s) and any pattern clearance; other parts unchanged. |
 | `"mount"`, `"cap"`, `"crank_handle"`, `"crank_insert"` | Not affected. |
 
 ### Parameters (`Features - Finger Hole`)
@@ -237,7 +238,7 @@ The other validation scripts are unaffected when the feature is off (the default
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 114 parameters = 54 base + 8 pattern + 39 crank + 6 finger hole + 7 screw dummy-hardware parameters (50 exposed in the Customizer, 64 in `/* [Hidden] */`). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 115 parameters = 54 base + 8 pattern + 39 crank + 6 finger hole + 7 screw dummy-hardware + 1 exploded-view gap parameters (50 exposed in the Customizer, 65 in `/* [Hidden] */`). |
 | Finger hole feature | 6 parameters (`Features - Finger Hole`); one or more evenly spaced chamfered through-holes with pattern keepout, hole-spacing and crank-overlap checks plus full design-rule assertions. |
 | Finger hole preview | [`images/magnet_gear_finger_hole.png`](images/magnet_gear_finger_hole.png) (rosette pattern with the finger hole and keepout, defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md), [FEATURES.md](FEATURES.md) (crank), [PATTERNS.md](PATTERNS.md), [`../tools/README.md`](../tools/README.md). |
