@@ -15,6 +15,7 @@ export default defineConfig({
       // The generator lives at the repository root, outside site/.
       allow: [here('..')],
     },
+    allowedHosts: ['.corb.co'],
   },
   worker: {
     format: 'es',
