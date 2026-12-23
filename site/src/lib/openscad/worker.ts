@@ -116,6 +116,23 @@ async function render(request: RenderRequest): Promise<RenderResult> {
   };
 }
 
+function postError(
+  id: number,
+  type: 'init' | 'render',
+  error: unknown,
+): void {
+  const response: WorkerResponse = {
+    id,
+    type,
+    ok: false,
+    error: {
+      message: error instanceof Error ? error.message : String(error),
+      logs: [...logs],
+    },
+  };
+  scope.postMessage(response);
+}
+
 scope.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   if (message.type === 'init') {
@@ -124,16 +141,7 @@ scope.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => 
       const response: WorkerResponse = { id: message.id, type: 'init', ok: true, result };
       scope.postMessage(response);
     } catch (error) {
-      const response: WorkerResponse = {
-        id: message.id,
-        type: 'init',
-        ok: false,
-        error: {
-          message: error instanceof Error ? error.message : String(error),
-          logs: [...logs],
-        },
-      };
-      scope.postMessage(response);
+      postError(message.id, 'init', error);
     }
     return;
   }
@@ -143,15 +151,6 @@ scope.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => 
     const response: WorkerResponse = { id: message.id, type: 'render', ok: true, result };
     scope.postMessage(response, [result.bytes.buffer as ArrayBuffer]);
   } catch (error) {
-    const response: WorkerResponse = {
-      id: message.id,
-      type: 'render',
-      ok: false,
-      error: {
-        message: error instanceof Error ? error.message : String(error),
-        logs: [...logs],
-      },
-    };
-    scope.postMessage(response);
+    postError(message.id, 'render', error);
   }
 });

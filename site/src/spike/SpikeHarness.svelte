@@ -2,7 +2,7 @@
   import { onDestroy } from 'svelte';
   import { OpenScadClient } from '../lib/openscad/client';
   import { inspectRaw3mf, type Raw3mfInfo } from '../lib/openscad/inspect3mf';
-  import type { InitResult, RenderRequest } from '../lib/openscad/types';
+  import type { InitResult, RenderRequest, RenderResult } from '../lib/openscad/types';
 
   interface WasmManifest {
     openscadVersion: string;
@@ -87,6 +87,18 @@
     }
   }
 
+  function toOutcome(item: SpikeCase, result: RenderResult): Outcome {
+    return {
+      key: item.key,
+      label: item.label,
+      format: result.format,
+      bytes: result.bytes.byteLength,
+      elapsedMs: result.elapsedMs,
+      logs: result.logs,
+      ...(item.request.format === '3mf' ? { threeMf: inspectRaw3mf(result.bytes) } : {}),
+    };
+  }
+
   async function loadWasm() {
     running = true;
     errorMessage = '';
@@ -111,15 +123,7 @@
     button.disabled = true;
     try {
       const result = await client.renderPart(item.request);
-      const outcome: Outcome = {
-        key: item.key,
-        label: item.label,
-        format: result.format,
-        bytes: result.bytes.byteLength,
-        elapsedMs: result.elapsedMs,
-        logs: result.logs,
-        ...(item.request.format === '3mf' ? { threeMf: inspectRaw3mf(result.bytes) } : {}),
-      };
+      const outcome = toOutcome(item, result);
       lastResults = { ...lastResults, [key]: result.bytes };
       outcomes = [...outcomes.filter((existing) => existing.key !== key), outcome];
     } catch (error) {
@@ -164,16 +168,7 @@
         status = `Rendering ${item.label}…`;
         const result = await client.renderPart(item.request);
         lastResults = { ...lastResults, [item.key]: result.bytes };
-        const outcome: Outcome = {
-          key: item.key,
-          label: item.label,
-          format: result.format,
-          bytes: result.bytes.byteLength,
-          elapsedMs: result.elapsedMs,
-          logs: result.logs,
-          ...(item.request.format === '3mf' ? { threeMf: inspectRaw3mf(result.bytes) } : {}),
-        };
-        collected.push(outcome);
+        collected.push(toOutcome(item, result));
         outcomes = [...collected];
       }
       status = 'Spike complete';

@@ -52,7 +52,7 @@ context) and uses Manifold 3.5.4 / lib3mf 2.5.0.
 Total vendored binary size: ~10.96 MB (10.45 MiB).
 
 Initial load time (worker fetch/instantiate plus `--info` query): 195–198 ms in
-two headless Chromium runs against the production build (`vite preview`), and
+three headless Chromium runs against the production build (`vite preview`), and
 49 ms in one dev-server run.
 
 ## Render times
@@ -66,10 +66,10 @@ exits after one `callMain`; times include that instance setup.
 | Case | Output | Bytes | Render time |
 | --- | --- | ---: | ---: |
 | Default assembly, full detail | STL | 4,140,223 B (4,043.2 KiB) | 265–267 ms |
-| Default assembly, reduced detail | STL | 1,520,497 B (1,484.9 KiB) | 106–107 ms |
-| Default print plate, full detail | STL | 3,644,974 B (3,559.5 KiB) | 169–172 ms |
+| Default assembly, reduced detail | STL | 1,520,497 B (1,484.9 KiB) | 104–107 ms |
+| Default print plate, full detail | STL | 3,644,974 B (3,559.5 KiB) | 167–172 ms |
 | Default print plate, reduced detail | STL | 1,380,827 B (1,348.5 KiB) | 88–89 ms |
-| Default print plate, lazy-union raw 3MF, full detail | 3MF | 171,008–171,014 B (167.0 KiB) | 165–169 ms |
+| Default print plate, lazy-union raw 3MF, full detail | 3MF | 171,008–171,021 B (167.0 KiB) | 163–169 ms |
 
 Main-thread max frame gap during the full spike (a `requestAnimationFrame`
 monitor running while the worker rendered all five cases): 17 ms, i.e. the main

@@ -44,6 +44,14 @@ fi
 
 mkdir -p "$BUILD_ROOT"
 
+# Dependencies are cloned once per pin set; a pin change clears the stale tree.
+PINS_FILE="$BUILD_ROOT/pins"
+PINS="$OPENSCAD_WASM_COMMIT $OPENSCAD_COMMIT $OPENSCAD_VERSION"
+if [ -f "$PINS_FILE" ] && [ "$(cat "$PINS_FILE")" != "$PINS" ]; then
+  rm -rf "$SRC_DIR/libs"
+fi
+printf '%s\n' "$PINS" > "$PINS_FILE"
+
 if [ ! -d "$SRC_DIR/.git" ]; then
   git clone "$OPENSCAD_WASM_REPO" "$SRC_DIR"
 fi
