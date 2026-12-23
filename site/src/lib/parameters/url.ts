@@ -5,6 +5,7 @@ import {
   type ParameterValues,
 } from './metadata';
 import { MAIN_PARAMETER_OVERLAY, VIEWPORT_OWNED_PARAMETERS } from './overlay';
+import type { GeneratorParameter } from './parser';
 
 const NUMBER_VALUE = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 const HEX_COLOR = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/;
@@ -25,10 +26,15 @@ function normalizeColor(raw: string): string | undefined {
   return `#${hex}`;
 }
 
-function parseQueryValue(
+/**
+ * Validate and coerce one raw string value for an exposed generator
+ * parameter against its parsed metadata. Returns undefined when the value is
+ * malformed for its parameter type (enum option, boolean, number or color).
+ */
+export function parseParameterValue(
   name: string,
   raw: string,
-  parameter: (typeof GENERATOR_PARAMETER_LIST)[number],
+  parameter: GeneratorParameter,
 ): ParameterValue | undefined {
   if (parameter.enumOptions) {
     const value = raw.trim();
@@ -77,7 +83,7 @@ export function parseParameterValues(search: string): ParameterValues {
     if (raw === null) {
       continue;
     }
-    const parsed = parseQueryValue(parameter.name, raw, parameter);
+    const parsed = parseParameterValue(parameter.name, raw, parameter);
     if (parsed !== undefined) {
       values[parameter.name] = parsed;
     }

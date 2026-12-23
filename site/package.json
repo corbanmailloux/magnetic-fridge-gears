@@ -10,7 +10,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "rebuild:wasm": "./scripts/rebuild-wasm.sh"
+    "rebuild:wasm": "./scripts/rebuild-wasm.sh",
+    "thumbnails": "./scripts/render-preset-thumbnails.sh"
   },
   "dependencies": {
     "fflate": "^0.8.4",

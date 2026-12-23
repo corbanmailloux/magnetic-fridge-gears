@@ -34,6 +34,7 @@
     type RenderErrorState,
   } from './lib/render/render-errors';
   import type { ThreeMfModel } from './lib/viewport/three-mf';
+  import type { Preset } from './lib/presets/presets';
 
   const initialSearch = typeof window === 'undefined' ? '' : window.location.search;
 
@@ -227,6 +228,22 @@
     scheduleParameterRender();
   }
 
+  function handlePresetSelect(preset: Preset): void {
+    const nextValues = { ...preset.values };
+    parameterValues = nextValues;
+    replaceUrlForParameters(nextValues);
+    assemblyScheduler.cancelPending();
+    printPlateScheduler.cancelPending();
+    const overrides = parameterOverrides(nextValues);
+    if (activeTab === 'assembly') {
+      assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides), {
+        immediate: true,
+      });
+    } else {
+      printPlateScheduler.request(printPlateRenderTarget(overrides), { immediate: true });
+    }
+  }
+
   function handlePopState(): void {
     const tab = tabFromSearch(window.location.search);
     const nextValues = parseParameterValues(window.location.search);
@@ -356,6 +373,7 @@
       {parameterValues}
       onShowHardwareChange={handleHardwareChange}
       onParameterChange={handleParameterChange}
+      onPresetSelect={handlePresetSelect}
       onDownload={handleDownload}
     />
   </main>

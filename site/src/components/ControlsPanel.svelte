@@ -4,6 +4,8 @@
   import type { ParameterValues } from '../lib/parameters/metadata';
   import AdvancedParameters from './AdvancedParameters.svelte';
   import MainParameters from './MainParameters.svelte';
+  import PresetsPanel from './PresetsPanel.svelte';
+  import type { Preset } from '../lib/presets/presets';
 
   interface Props {
     activeTab: ViewportTab;
@@ -15,6 +17,7 @@
     parameterValues: ParameterValues;
     onShowHardwareChange: (value: boolean) => void;
     onParameterChange: (name: string, value: ParameterValue) => void;
+    onPresetSelect: (preset: Preset) => void;
     onDownload: () => void;
   }
 
@@ -28,6 +31,7 @@
     parameterValues,
     onShowHardwareChange,
     onParameterChange,
+    onPresetSelect,
     onDownload,
   }: Props = $props();
 
@@ -90,6 +94,8 @@
       <p class="panel-copy muted">Hardware visibility applies to the Assembly view.</p>
     {/if}
   </section>
+
+  <PresetsPanel values={parameterValues} onSelect={onPresetSelect} />
 
   <MainParameters values={parameterValues} onChange={onParameterChange} />
 
