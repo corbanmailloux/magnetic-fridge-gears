@@ -14,6 +14,7 @@ describe('main parameter controls', () => {
   it('covers the agreed main control set in generator metadata order', () => {
     expect(MAIN_CONTROL_GROUPS.map((group) => group.id)).toEqual([
       'gear',
+      'magnets',
       'pattern',
       'crank',
       'finger-hole',
@@ -21,6 +22,10 @@ describe('main parameter controls', () => {
     expect(MAIN_CONTROL_GROUPS.flatMap((group) => group.controls.map((c) => c.name))).toEqual([
       'gear_teeth',
       'gear_thickness',
+      'magnet_size',
+      'magnet_diameter',
+      'magnet_thickness',
+      'magnet_hole_diameter_offset',
       'gear_pattern',
       'gear_pattern_depth',
       'pattern_body_preview_color',
@@ -60,6 +65,26 @@ describe('main parameter controls', () => {
       unit: 'mm',
       control: 'slider',
     });
+    expect(byName.get('magnet_size')).toMatchObject({
+      label: 'Magnet size',
+      control: 'select',
+      options: ['10x2', '10x3', '8x2', '8x3', 'custom'],
+    });
+    expect(byName.get('magnet_hole_diameter_offset')).toMatchObject({
+      label: 'Magnet hole diameter offset',
+      control: 'slider',
+      unit: 'mm',
+      min: -2,
+      max: 2,
+    });
+    expect(byName.get('magnet_diameter')).toMatchObject({
+      control: 'slider',
+      unit: 'mm',
+    });
+    expect(byName.get('magnet_thickness')).toMatchObject({
+      control: 'slider',
+      unit: 'mm',
+    });
     expect(byName.get('gear_pattern')?.options).toEqual([
       'none',
       'spiral',
@@ -83,6 +108,10 @@ describe('main parameter controls', () => {
 
     expect(isMainControlVisible(byName.get('gear_pattern')!, defaults)).toBe(true);
     expect(isMainControlVisible(byName.get('gear_pattern_depth')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('magnet_size')!, defaults)).toBe(true);
+    expect(isMainControlVisible(byName.get('magnet_hole_diameter_offset')!, defaults)).toBe(true);
+    expect(isMainControlVisible(byName.get('magnet_diameter')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('magnet_thickness')!, defaults)).toBe(false);
     expect(isMainControlVisible(byName.get('pattern_color_1_preview_color')!, defaults)).toBe(
       false,
     );
@@ -92,11 +121,14 @@ describe('main parameter controls', () => {
 
     const enabled = {
       ...defaults,
+      magnet_size: 'custom',
       gear_pattern: 'spiral',
       crank_enabled: true,
       finger_hole_enabled: true,
     };
     for (const name of [
+      'magnet_diameter',
+      'magnet_thickness',
       'gear_pattern_depth',
       'pattern_body_preview_color',
       'pattern_color_1_preview_color',

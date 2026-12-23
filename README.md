@@ -12,6 +12,8 @@ an optional chamfered finger hole.
 
 - **Fully parametric base assembly** — involute spur gear, mount with embedded magnet
   pockets, center post with drive teeth and matching cap, all with configurable clearances.
+- **Magnet size presets** — `10x2`, `10x3`, `8x2`, `8x3` or custom magnet dimensions, plus
+  a `magnet_hole_diameter_offset` clearance for dialing in the printed pocket fit.
 - **Snap-in crank** — optional stepped hole in the gear, a snap-in insert and three
   interchangeable handle styles (`original`, `stubby`, `hex`).
 - **Multi-color face patterns** — optional thin inlaid patterns on the gear front face
@@ -32,7 +34,7 @@ an optional chamfered finger hole.
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (115 parameters: 50 exposed in the Customizer, 65 in a hidden section, including the 7 hidden dummy-screw dimensions and the exploded-view gap): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (117 parameters: 52 exposed in the Customizer, 65 in a hidden section, including the 7 hidden dummy-screw dimensions and the exploded-view gap): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`site/`](site/README.md) | Static browser configurator: Svelte + Vite + TypeScript + three.js workbench running the generator with vendored OpenSCAD WASM, with assembly/cross-section/print plate previews, parameter controls, presets and full-detail print plate 3MF download. |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
@@ -92,7 +94,11 @@ openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -o gear_finger.stl magne
 ```
 
 The defaults reproduce the original three-part model without crank hole, patterns or
-finger hole. Archived simpler versions are available in
+finger hole. Magnet size defaults to the `10x2` preset; select another preset with
+`magnet_size` (for example `-D 'magnet_size="10x3"'`) or choose `magnet_size="custom"`
+to use `magnet_diameter` and `magnet_thickness`, and tune the printed pocket diameter with
+`magnet_hole_diameter_offset` (default 0.1 mm gives the 10.1 mm pocket for a 10 mm
+magnet). Archived simpler versions are available in
 [`Previous Versions/`](Previous%20Versions/README.md).
 
 ## Browser configurator site

@@ -24,7 +24,7 @@ describe('parseGeneratorParameters', () => {
       'Features - Finger Hole',
     ]);
     expect(parsed.parameters).toEqual(fixture);
-    expect(parsed.parameters).toHaveLength(50);
+    expect(parsed.parameters).toHaveLength(52);
   });
 
   it('sees every assignment in the exposed section of the real generator', () => {
@@ -76,6 +76,14 @@ describe('parseGeneratorParameters', () => {
     });
     expect(byName.get('gear_teeth')?.defaultValue).toBe(15);
     expect(byName.get('gear_thickness')?.defaultValue).toBe(10);
+    expect(byName.get('magnet_size')).toMatchObject({
+      defaultValue: '10x2',
+      enumOptions: ['10x2', '10x3', '8x2', '8x3', 'custom'],
+    });
+    expect(byName.get('magnet_diameter')?.defaultValue).toBe(10);
+    expect(byName.get('magnet_thickness')?.defaultValue).toBe(2);
+    expect(byName.get('magnet_hole_diameter_offset')?.defaultValue).toBe(0.1);
+    expect(byName.get('magnet_bottom_wall_thickness')?.defaultValue).toBe(0.4);
     expect(byName.get('gear_pattern')).toMatchObject({
       defaultValue: 'none',
       enumOptions: [

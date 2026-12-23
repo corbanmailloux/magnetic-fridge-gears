@@ -17,15 +17,23 @@ describe('parameter URL state', () => {
     expect(values.gear_pattern).toBe('none');
     expect(values.crank_enabled).toBe(false);
     expect(values.finger_hole_enabled).toBe(false);
+    expect(values.magnet_size).toBe('10x2');
+    expect(values.magnet_hole_diameter_offset).toBe(0.1);
+    expect(values.magnet_diameter).toBe(10);
+    expect(values.magnet_thickness).toBe(2);
   });
 
   it('parses valid values and ignores malformed or unknown query values', () => {
     const values = parseParameterValues(
-      '?gear_teeth=18&gear_thickness=12.5&gear_pattern=spiral&crank_enabled=true&crank_style=stubby&finger_hole_enabled=false&pattern_body_preview_color=%23aBc123&tab=print-plate&unknown=1',
+      '?gear_teeth=18&gear_thickness=12.5&magnet_size=8x3&magnet_hole_diameter_offset=-0.25&magnet_diameter=12.5&magnet_thickness=4.2&gear_pattern=spiral&crank_enabled=true&crank_style=stubby&finger_hole_enabled=false&pattern_body_preview_color=%23aBc123&tab=print-plate&unknown=1',
     );
 
     expect(values.gear_teeth).toBe(18);
     expect(values.gear_thickness).toBe(12.5);
+    expect(values.magnet_size).toBe('8x3');
+    expect(values.magnet_hole_diameter_offset).toBe(-0.25);
+    expect(values.magnet_diameter).toBe(12.5);
+    expect(values.magnet_thickness).toBe(4.2);
     expect(values.gear_pattern).toBe('spiral');
     expect(values.crank_enabled).toBe(true);
     expect(values.crank_style).toBe('stubby');
@@ -33,10 +41,13 @@ describe('parameter URL state', () => {
     expect(values.finger_hole_enabled).toBe(false);
 
     const malformed = parseParameterValues(
-      '?gear_teeth=nope&gear_thickness=Infinity&gear_pattern=zigzag&crank_enabled=maybe&crank_style=round&pattern_body_preview_color=red&finger_hole_count=1.5.2',
+      '?gear_teeth=nope&gear_thickness=Infinity&magnet_size=12x2&magnet_hole_diameter_offset=wide&magnet_diameter=thick&gear_pattern=zigzag&crank_enabled=maybe&crank_style=round&pattern_body_preview_color=red&finger_hole_count=1.5.2',
     );
     expect(malformed.gear_teeth).toBe(15);
     expect(malformed.gear_thickness).toBe(10);
+    expect(malformed.magnet_size).toBe('10x2');
+    expect(malformed.magnet_hole_diameter_offset).toBe(0.1);
+    expect(malformed.magnet_diameter).toBe(10);
     expect(malformed.gear_pattern).toBe('none');
     expect(malformed.crank_enabled).toBe(false);
     expect(malformed.crank_style).toBe('original');
@@ -81,6 +92,10 @@ describe('parameter URL state', () => {
       ...defaultParameterValues(),
       gear_teeth: 21,
       gear_thickness: 14.5,
+      magnet_size: 'custom',
+      magnet_hole_diameter_offset: -0.3,
+      magnet_diameter: 12,
+      magnet_thickness: 3.5,
       gear_pattern: 'rosette',
       gear_pattern_depth: 1.2,
       pattern_body_preview_color: '#112233',

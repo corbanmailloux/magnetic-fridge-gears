@@ -21,9 +21,11 @@ installation.
   with visible vertical gaps, separate preview colors, the same hardware toggle and reset
   view framing the full stack. The Print plate tab shows the print-ready layout in print
   plate order with hover/click part highlighting and a part name label.
-- **Parameters and presets.** Main controls cover gear, face pattern, crank and finger hole
-  settings with contextual visibility (for example, crank style appears only when the crank
-  is enabled). A collapsible Advanced panel exposes the remaining exposed generator
+- **Parameters and presets.** Main controls cover gear, magnet size and pocket clearance,
+  face pattern, crank and finger hole settings with contextual visibility (for example,
+  magnet diameter and thickness appear only when magnet size is `custom`, and crank style
+  appears only when the crank is enabled). The magnet hole diameter offset is a slider from
+  −2 to +2 mm. A collapsible Advanced panel exposes the remaining exposed generator
   parameters (mount, bearing, cap, pattern, crank and finger hole details, plus render
   quality). Eight curated presets appear as thumbnail cards.
 - **Generator metadata.** Parameter names, groups, descriptions, defaults and enum options

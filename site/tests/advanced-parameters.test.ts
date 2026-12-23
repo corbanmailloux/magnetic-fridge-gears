@@ -58,6 +58,18 @@ describe('advanced parameter controls', () => {
     ]);
     expect(groupFor('curve_segments')).toBe('render');
     expect(groupFor('mount_diameter')).toBe('mount-base');
+    expect(
+      ADVANCED_CONTROL_GROUPS.find((group) => group.id === 'mount-base')?.controls.map(
+        (control) => control.name,
+      ),
+    ).toEqual([
+      'mount_diameter',
+      'mount_thickness',
+      'num_magnets',
+      'magnet_extra_height',
+      'magnet_bottom_wall_thickness',
+      'magnet_edge_distance',
+    ]);
     expect(groupFor('center_post_screw_hole_diameter')).toBe('mount-center-post');
     expect(groupFor('bearing_od')).toBe('bearing');
     expect(groupFor('gear_module')).toBe('gear');
@@ -73,7 +85,7 @@ describe('advanced parameter controls', () => {
       GENERATOR_PARAMETER_LIST.map((parameter) => [parameter.name, parameter] as const),
     );
 
-    expect(allAdvancedControls()).toHaveLength(36);
+    expect(allAdvancedControls()).toHaveLength(34);
     for (const control of allAdvancedControls()) {
       const parameter = parameters.get(control.name);
       expect(parameter).toBeDefined();

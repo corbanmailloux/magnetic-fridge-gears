@@ -74,7 +74,7 @@ own colored object, and `tools/name_3mf_parts.py` names them from their preview 
 | Object | Preview color | Geometry |
 | --- | --- | --- |
 | `bearing (preview)` | `#8C8C93` | 608-size bearing ring (OD `bearing_od`, ID `bearing_id`, height `bearing_thickness`) on the shoulder at z `gear_mount_overlap + center_post_standoff` |
-| `magnets (preview)` | `#333338` | `num_magnets` discs at the pocket positions, `magnet_thickness` tall (slightly undersized radially) |
+| `magnets (preview)` | `#333338` | `num_magnets` discs at the pocket positions, nominal magnet thickness tall (slightly undersized radially relative to the pocket) |
 | `screw (preview)` | `#D8D8E5` | M3 × 16 mm pan-head screw along the assembly axis |
 
 The screw is a revolved solid centered on the assembly axis. Its head bearing face seats
@@ -132,9 +132,11 @@ kept for an exact match; in the final "back screwed" design the cap does not ent
 
 The table lists all 54 base parameters. In the active generator, 25 of them are exposed in
 the Customizer and the other 29 are kept in its `/* [Hidden] */` section (easy to move back
-into a group when needed); the archived base snapshot shows all 54. “Fusion name” is the
-matching name in `Fusion360 Parameter List.csv` (or the sketch dimension where the Fusion
-file hard-coded it).
+into a group when needed); the archived base snapshot shows all 54. Two additional exposed
+controls, `magnet_size` and `magnet_hole_diameter_offset`, extend the base parameters for
+magnet presets and pocket clearance. “Fusion name” is the matching name in
+`Fusion360 Parameter List.csv` (or the sketch dimension where the Fusion file hard-coded
+it).
 
 ### Part / quality
 
@@ -154,19 +156,23 @@ file hard-coded it).
 | `mount_bottom_chamfer` | 0.6 | sketch chamfer | 45° chamfer on the outer bottom edge. |
 | `mount_top_chamfer` | 1.077 | sketch chamfer | 45° chamfer on the outer top edge (it clears the gear skirt as it rotates). |
 | `num_magnets` | 3 | `num_magnets` | Number of embedded magnets, evenly spaced. |
-| `magnet_diameter` | 10.1 | `magnet_diameter` | Magnet and pocket diameter. |
-| `magnet_thickness` | 2.0 | `magnet_thickness` | Magnet thickness (use 2.9 for 10×3 magnets). |
+| `magnet_size` | `"10x2"` | – | Magnet size preset: `10x2`, `10x3`, `8x2`, `8x3` or `custom`. Named presets derive the nominal magnet diameter and thickness; `custom` uses `magnet_diameter` and `magnet_thickness`. |
+| `magnet_diameter` | 10.0 | `magnet_diameter` | Nominal magnet diameter when `magnet_size = "custom"`. The printed pocket diameter is this plus `magnet_hole_diameter_offset` (10.1 mm at defaults). |
+| `magnet_thickness` | 2.0 | `magnet_thickness` | Nominal magnet thickness when `magnet_size = "custom"` (the `10x2` preset also uses 2.0 mm). |
+| `magnet_hole_diameter_offset` | 0.1 | – | Added to the nominal magnet diameter to size the printed pocket; the website exposes it as a slider from −2 to +2 mm. |
 | `magnet_extra_height` | 0.7 | `tol_enclosed_magnet_height` | Pocket height above the magnet before the roof starts (room to bridge over the magnet). |
 | `magnet_bottom_wall_thickness` | 0.4 | `magnet_bottom_wall_thickness` | Material between the magnet pocket bottom and the bottom of the mount. |
 | `magnet_edge_distance` | 6.7625 | sketch dim (via `magnet_center_radius`) | Edge distance: distance from the outer edge of the mount inward to the magnet centers; `magnet_center_radius = mount_r − magnet_edge_distance` (= 10.7375 at defaults), so changing `mount_diameter` keeps the magnets at the same edge distance. |
 | `magnet_start_angle` | 90 | sketch | Angle of the first magnet center (the other magnets follow at `360/num_magnets`). |
-| `magnet_slot_width` | 3.1939 | sketch dim (`= magnet_diameter/√10`) | Width of the raised strip and of the square vent window over each magnet. |
+| `magnet_slot_width` | 3.1939 | sketch dim (`= 10.1/√10`) | Width of the raised strip and of the square vent window over each magnet. |
 | `magnet_vent_step` | 0.4 | sketch dims (three 0.4 dims) | Height of each of the two vent steps above the pocket roof. Set to 0 for plain pockets. |
 
 Magnet pocket geometry (from the bottom up, mount-local z): bottom wall → cylindrical pocket
-`magnet_thickness + magnet_extra_height` tall → a radial strip (circle clipped to
+of diameter `nominal magnet diameter + magnet_hole_diameter_offset` and height
+`nominal magnet thickness + magnet_extra_height` → a radial strip (circle clipped to
 `magnet_slot_width`, `magnet_vent_step` tall) → a central square window of side
-`magnet_slot_width`, one more `magnet_vent_step` tall → solid roof.
+`magnet_slot_width`, one more `magnet_vent_step` tall → solid roof. The dummy magnets in
+preview use the nominal magnet thickness and stay 0.05 mm smaller radially than the pocket.
 
 ### Mount — Center Post
 
@@ -251,7 +257,9 @@ instead of producing invalid geometry. They check, among others:
 * `center_post_screw_hole_diameter ≤ bearing_id − 0.6` (post wall thickness).
 * Screw head pocket + funnel fit inside the mount; head diameter ≥ hole diameter.
 * Magnet pockets stay inside the outer wall, outside the bearing shoulder, do not overlap
-  each other, and their roofs/vent steps stay below the mount top face.
+  each other, and their roofs/vent steps stay below the mount top face. These checks use
+  the effective pocket diameter (nominal magnet diameter plus `magnet_hole_diameter_offset`);
+  the pocket diameter must be positive and `magnet_slot_width` must be smaller than it.
 * Drive teeth: positive width and gap; tapered teeth do not vanish at the top; the cap
   recess inner radius equals the screw-hole radius and stays inside the post radius.
 * Cap fits: positive overlap on the post, bore leaves an outer wall, pilot hole smaller than
@@ -273,11 +281,16 @@ Typical adjustments if an assertion fires:
 
 * Smaller gear teeth (e.g. 8–9 teeth at module 5): the back pocket is wider than the root
   circle — reduce `mount_diameter` / `gear_to_mount_clearance`, or use a smaller module.
-* Thicker magnets (10×3): set `magnet_thickness = 2.9` (pocket roof and vent steps still fit
-  the 5.5 mm base).
-* More magnets: with 10.1 mm magnets on a 35 mm base, 6 is the maximum; 7+ needs a larger
-  `mount_diameter` (the magnets follow the new edge automatically; adjust
-  `magnet_edge_distance` if they need to move inward/outward).
+* Thicker magnets: choose `magnet_size = "10x3"` (3.0 mm nominal thickness; pocket roof and
+  vent steps still fit the 5.5 mm base), or use `magnet_size = "custom"` with
+  `magnet_thickness = 2.9` if your 10×3 magnets measure thinner.
+* Printer fit: adjust `magnet_hole_diameter_offset` to change the printed pocket diameter
+  without changing the nominal magnet size (default 0.1 mm; the website slider covers
+  −2 to +2 mm). Invalid pockets, such as a non-positive pocket diameter or a pocket that
+  breaks the shoulder/outer wall, trip the design-rule assertions.
+* More magnets: with the default 10×2 magnets (10.1 mm pockets) on a 35 mm base, 6 is
+  the maximum; 7+ needs a larger `mount_diameter` (the magnets follow the new edge
+  automatically; adjust `magnet_edge_distance` if they need to move inward/outward).
 * Changing `center_post_teeth` or `center_post_teeth_gap_angle`: mount and cap share these
   parameters, so they always stay compatible.
 
@@ -293,8 +306,9 @@ Typical adjustments if an assertion fires:
   pattern slab sits on the bed at z = 0).
 * **Mount (magnets embedded)**: with the default 2 mm magnets the pocket roof starts at
   3.1 mm (0.4 bottom wall + 2.0 magnet + 0.7 extra height) — pause the print once the layer
-  height reaches 2.4–3.0 mm, drop the magnets in, and resume. In general pause at
-  `magnet_bottom_wall_thickness + magnet_thickness` (≈ 3.3 mm for 2.9 mm magnets).
+  height reaches 2.4–3.0 mm, drop the magnets in, and resume. For another magnet size,
+  pause at `magnet_bottom_wall_thickness + nominal magnet thickness` (≈ 3.4 mm for the
+  `10x3` preset).
 * **Hardware** (from the Fusion assembly): a 608-size bearing (21.9 × 7.95 × 7.0 mm model),
   three 10 × 2 mm magnets, and an M3 pan-head screw (the reference part is
   `M3x0.5 × 16 mm`). The screw passes through the mount's Ø3.9 hole and cuts its thread
@@ -339,7 +353,9 @@ Other checks that were performed:
   modules 3–8, thicknesses, chamfer settings, 1–6 magnets, magnet diameters 8–10.1 mm,
   drive teeth 2–8 with many gap angles, tapers 0–14°, cap clearances and chamfer settings,
   and `curve_segments` 24–180. All produce watertight, non-manifold-free meshes (or trip a
-  deliberate assertion).
+  deliberate assertion). The active generator also renders watertight mounts for every
+  named magnet preset (`10x2`, `10x3`, `8x2`, `8x3`), custom magnet dimensions and
+  positive/negative `magnet_hole_diameter_offset` values, and rejects invalid pockets.
 * The assembly placement equals `Magnet Gear - Combined.step`: gear z 0…10, mount
   −4.5…12.7, cap 10.45…16.45.
 

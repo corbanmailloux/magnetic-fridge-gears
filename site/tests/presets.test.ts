@@ -53,7 +53,7 @@ describe('preset file', () => {
 
   it('gives every preset a complete, metadata-valid parameter set', () => {
     for (const preset of PRESETS) {
-      expect(Object.keys(preset.values)).toHaveLength(50);
+      expect(Object.keys(preset.values)).toHaveLength(52);
       expect(presetMatchesValues(preset, preset.values)).toBe(true);
     }
     expect(parsePresetFile(rawFile())).toHaveLength(8);
@@ -62,6 +62,10 @@ describe('preset file', () => {
   it('stores generator defaults in Base and only the named feature changes in each other preset', () => {
     const base = PRESETS.find((preset) => preset.name === 'Base')!;
     expect(base.values).toEqual(defaultParameterValues());
+    expect(base.values.magnet_size).toBe('10x2');
+    expect(base.values.magnet_hole_diameter_offset).toBe(0.1);
+    expect(base.values.magnet_diameter).toBe(10);
+    expect(base.values.magnet_thickness).toBe(2);
 
     const expectedChanges: Record<string, Record<string, string | boolean>> = {
       'Crank original': { crank_enabled: true, crank_style: 'original' },
@@ -99,6 +103,12 @@ describe('preset file', () => {
     const badNumber = rawFile();
     badNumber.parameterSets.Base.gear_teeth = 'many';
     expect(() => parsePresetFile(badNumber)).toThrow(/Invalid value for preset parameter "gear_teeth"/);
+
+    const badMagnetSize = rawFile();
+    badMagnetSize.parameterSets.Base.magnet_size = '12x2';
+    expect(() =>
+      parsePresetFile(badMagnetSize),
+    ).toThrow(/Invalid value for preset parameter "magnet_size"/);
 
     const badBoolean = rawFile();
     badBoolean.parameterSets.Base.crank_enabled = 'yes';
@@ -246,6 +256,14 @@ describe('active preset matching', () => {
     const defaults = defaultParameterValues();
     expect(findActivePreset(PRESETS, defaults)?.name).toBe('Base');
     expect(findActivePreset(PRESETS, valuesWith({ gear_teeth: 16 }))).toBeNull();
+    expect(findActivePreset(PRESETS, valuesWith({ magnet_size: '10x3' }))).toBeNull();
+    expect(findActivePreset(PRESETS, valuesWith({ magnet_hole_diameter_offset: 0.2 }))).toBeNull();
+    expect(
+      findActivePreset(
+        PRESETS,
+        valuesWith({ magnet_size: 'custom', magnet_diameter: 12, magnet_thickness: 3 }),
+      ),
+    ).toBeNull();
     expect(findActivePreset(PRESETS, valuesWith({ crank_style: 'hex' }))).toBeNull();
     expect(findActivePreset(PRESETS, valuesWith({ crank_enabled: true, crank_style: 'hex' }))?.name).toBe(
       'Crank hex',

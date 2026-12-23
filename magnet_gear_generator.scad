@@ -54,10 +54,14 @@ mount_diameter = 35;
 mount_thickness = 5.5;
 // Number of magnets embedded in the base
 num_magnets = 3;
-// Magnet diameter (pocket is printed to this size)
-magnet_diameter = 10.1;
-// Magnet thickness (2.9 for 10x3 magnets)
+// Magnet size preset: nominal diameter x thickness
+magnet_size = "10x2"; // [10x2, 10x3, 8x2, 8x3, custom]
+// Nominal magnet diameter when magnet_size is custom (mm)
+magnet_diameter = 10.0;
+// Nominal magnet thickness when magnet_size is custom (mm)
 magnet_thickness = 2.0;
+// Added to the nominal magnet diameter to size the printed pocket (mm)
+magnet_hole_diameter_offset = 0.1;
 // Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)
 magnet_extra_height = 0.7;
 // Material between magnet pocket bottom and bottom of the mount
@@ -173,7 +177,7 @@ mount_bottom_chamfer = 0.6;
 mount_top_chamfer = 1.077;
 // Angle of the first magnet center (deg from +X)
 magnet_start_angle = 90;
-// Width of the keyhole slot and vent window over each magnet (= magnet_diameter / sqrt(10))
+// Width of the keyhole slot and vent window over each magnet (= default pocket diameter / sqrt(10))
 magnet_slot_width = 3.1939;
 // Height of each of the two vent steps above the magnet pocket roof
 magnet_vent_step = 0.4;
@@ -332,9 +336,16 @@ tooth_inner_top_r = tooth_inner_r + center_post_teeth_height * tooth_taper_slope
 
 // --- magnets ----------------------------------------------------------------
 magnet_center_radius = mount_r - magnet_edge_distance; // distance from mount axis to magnet centers
-magnet_r = magnet_diameter / 2;
+magnet_nominal_diameter = magnet_size == "10x2" || magnet_size == "10x3" ? 10
+    : magnet_size == "8x2" || magnet_size == "8x3" ? 8
+    : magnet_diameter;
+magnet_nominal_thickness = magnet_size == "10x2" || magnet_size == "8x2" ? 2
+    : magnet_size == "10x3" || magnet_size == "8x3" ? 3
+    : magnet_thickness;
+magnet_pocket_diameter = magnet_nominal_diameter + magnet_hole_diameter_offset;
+magnet_r = magnet_pocket_diameter / 2;
 magnet_pocket_bottom_z = mount_bottom_z + magnet_bottom_wall_thickness;
-magnet_roof_z = magnet_pocket_bottom_z + magnet_thickness + magnet_extra_height;
+magnet_roof_z = magnet_pocket_bottom_z + magnet_nominal_thickness + magnet_extra_height;
 magnet_strip_roof_z = magnet_roof_z + magnet_vent_step;
 magnet_window_roof_z = magnet_roof_z + 2 * magnet_vent_step;
 magnet_keyhole_depth = magnet_roof_z - magnet_pocket_bottom_z;
@@ -460,7 +471,7 @@ exploded_magnets_min_z = show_hardware
     ? exploded_screw_top_z + exploded_gap : 0;
 exploded_magnets_shift = exploded_magnets_min_z
     - (mount_assembly_z + magnet_pocket_bottom_z);
-exploded_magnets_top_z = exploded_magnets_min_z + magnet_thickness;
+exploded_magnets_top_z = exploded_magnets_min_z + magnet_nominal_thickness;
 exploded_mount_min_z = show_hardware ? exploded_magnets_top_z + exploded_gap : 0;
 exploded_mount_shift = exploded_mount_min_z
     - (mount_assembly_z + mount_bottom_z);
@@ -534,22 +545,25 @@ assert(post_top_z > 0, "post top must be above the mount top face");
 assert(center_post_standoff > 0.05 && center_post_standoff < post_top_z,
     "center_post_standoff must be positive (bearing seat height) and below the post top");
 assert(mount_bottom_z + magnet_bottom_wall_thickness < 0, "magnet_bottom_wall_thickness exceeds mount thickness");
-assert(magnet_diameter > 0, "magnet_diameter must be > 0");
-assert(magnet_thickness >= 0, "magnet_thickness must be >= 0");
+assert(magnet_nominal_diameter > 0, "magnet_diameter must be > 0");
+assert(magnet_nominal_thickness >= 0, "magnet_thickness must be >= 0");
+assert(magnet_pocket_diameter > 0,
+    "magnet pocket diameter (magnet_diameter + magnet_hole_diameter_offset) must be > 0");
 assert(magnet_extra_height >= 0, "magnet_extra_height must be >= 0");
 assert(magnet_bottom_wall_thickness >= 0, "magnet_bottom_wall_thickness must be >= 0");
-assert(magnet_thickness + magnet_extra_height > 0, "magnet pocket has no height");
+assert(magnet_nominal_thickness + magnet_extra_height > 0, "magnet pocket has no height");
 assert(magnet_window_roof_z < -0.2, "magnet pockets/vent steps break through the mount top face");
 assert(magnet_center_radius - magnet_r >= shoulder_r - eps,
-    "magnet pockets overlap the bearing shoulder (reduce magnet_edge_distance or magnet_diameter)");
+    "magnet pockets overlap the bearing shoulder (reduce magnet_edge_distance or magnet diameter/offset)");
 assert(magnet_edge_distance >= magnet_r + 0.2 - eps,
-    "magnet pockets break through the mount outer wall (increase magnet_edge_distance or reduce magnet_diameter)");
-assert(magnet_slot_width > 0 && magnet_slot_width < 2 * magnet_r, "magnet_slot_width must be between 0 and magnet_diameter");
+    "magnet pockets break through the mount outer wall (increase magnet_edge_distance or reduce magnet diameter/offset)");
+assert(magnet_slot_width > 0 && magnet_slot_width < magnet_pocket_diameter,
+    "magnet_slot_width must be between 0 and the magnet pocket diameter");
 assert(magnet_vent_step >= 0, "magnet_vent_step must be >= 0");
 assert(num_magnets >= 1 && floor(num_magnets) == num_magnets,
     "num_magnets must be a whole number >= 1");
-assert(num_magnets <= 1 || 2 * magnet_center_radius * sin(180 / num_magnets) >= magnet_diameter - eps,
-    "adjacent magnet pockets overlap (reduce magnet_edge_distance / num_magnets / magnet_diameter, or enlarge the mount)");
+assert(num_magnets <= 1 || 2 * magnet_center_radius * sin(180 / num_magnets) >= magnet_pocket_diameter - eps,
+    "adjacent magnet pockets overlap (reduce magnet_edge_distance / num_magnets / magnet diameter/offset, or enlarge the mount)");
 assert(center_post_teeth >= 1 && floor(center_post_teeth) == center_post_teeth,
     "center_post_teeth must be a whole number >= 1");
 assert(center_post_teeth_height >= 0, "center_post_teeth_height must be >= 0");
@@ -1780,7 +1794,7 @@ module _magnets_dummy() {
     for (i = [0:num_magnets - 1])
         rotate([0, 0, magnet_start_angle + i * 360 / num_magnets])
             translate([magnet_center_radius, 0, z0])
-                cylinder(h = magnet_thickness, r = magnet_r - 0.05);
+                cylinder(h = magnet_nominal_thickness, r = magnet_r - 0.05);
 }
 
 // Pan-head screw meridian profile (r, z), local z = 0 at the head bearing

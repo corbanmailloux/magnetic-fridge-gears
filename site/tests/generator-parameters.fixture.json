@@ -59,17 +59,38 @@
     "type": "number"
   },
   {
+    "name": "magnet_size",
+    "group": "Mount - Base",
+    "description": "Magnet size preset: nominal diameter x thickness",
+    "defaultValue": "10x2",
+    "type": "string",
+    "enumOptions": [
+      "10x2",
+      "10x3",
+      "8x2",
+      "8x3",
+      "custom"
+    ]
+  },
+  {
     "name": "magnet_diameter",
     "group": "Mount - Base",
-    "description": "Magnet diameter (pocket is printed to this size)",
-    "defaultValue": 10.1,
+    "description": "Nominal magnet diameter when magnet_size is custom (mm)",
+    "defaultValue": 10,
     "type": "number"
   },
   {
     "name": "magnet_thickness",
     "group": "Mount - Base",
-    "description": "Magnet thickness (2.9 for 10x3 magnets)",
+    "description": "Nominal magnet thickness when magnet_size is custom (mm)",
     "defaultValue": 2,
+    "type": "number"
+  },
+  {
+    "name": "magnet_hole_diameter_offset",
+    "group": "Mount - Base",
+    "description": "Added to the nominal magnet diameter to size the printed pocket (mm)",
+    "defaultValue": 0.1,
     "type": "number"
   },
   {

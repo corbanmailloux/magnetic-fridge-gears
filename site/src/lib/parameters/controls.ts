@@ -113,6 +113,10 @@ export function isMainControlVisible(
 
 const OPTION_LABELS: Readonly<Record<string, string>> = {
   none: 'None',
+  '10x2': '10 × 2 mm',
+  '10x3': '10 × 3 mm',
+  '8x2': '8 × 2 mm',
+  '8x3': '8 × 3 mm',
   original: 'Original',
   stubby: 'Stubby',
   hex: 'Hex',

@@ -2,7 +2,7 @@ import type { ParameterValue } from '../openscad/types';
 
 export type MainControlKind = 'slider' | 'segmented' | 'select' | 'toggle' | 'color';
 
-export type MainParameterGroupId = 'gear' | 'pattern' | 'crank' | 'finger-hole';
+export type MainParameterGroupId = 'gear' | 'magnets' | 'pattern' | 'crank' | 'finger-hole';
 
 export interface ParameterVisibilityRule {
   parameter: string;
@@ -26,6 +26,7 @@ export const MAIN_GROUP_ORDER: ReadonlyArray<{
   title: string;
 }> = [
   { id: 'gear', title: 'Gear' },
+  { id: 'magnets', title: 'Magnets' },
   { id: 'pattern', title: 'Face pattern' },
   { id: 'crank', title: 'Crank' },
   { id: 'finger-hole', title: 'Finger hole' },
@@ -55,6 +56,40 @@ export const MAIN_PARAMETER_OVERLAY: Readonly<Record<string, ParameterOverlayEnt
     min: 1,
     max: 30,
     step: 0.5,
+  },
+  magnet_size: {
+    label: 'Magnet size',
+    group: 'magnets',
+    control: 'select',
+  },
+  magnet_diameter: {
+    label: 'Magnet diameter',
+    group: 'magnets',
+    control: 'slider',
+    unit: 'mm',
+    min: 2,
+    max: 20,
+    step: 0.1,
+    visibleWhen: { parameter: 'magnet_size', equals: 'custom' },
+  },
+  magnet_thickness: {
+    label: 'Magnet thickness',
+    group: 'magnets',
+    control: 'slider',
+    unit: 'mm',
+    min: 0.5,
+    max: 10,
+    step: 0.1,
+    visibleWhen: { parameter: 'magnet_size', equals: 'custom' },
+  },
+  magnet_hole_diameter_offset: {
+    label: 'Magnet hole diameter offset',
+    group: 'magnets',
+    control: 'slider',
+    unit: 'mm',
+    min: -2,
+    max: 2,
+    step: 0.05,
   },
   gear_pattern: {
     label: 'Face pattern',
@@ -131,6 +166,10 @@ export const MAIN_PARAMETER_OVERLAY: Readonly<Record<string, ParameterOverlayEnt
 export const MAIN_PARAMETER_NAMES: readonly string[] = [
   'gear_teeth',
   'gear_thickness',
+  'magnet_size',
+  'magnet_diameter',
+  'magnet_thickness',
+  'magnet_hole_diameter_offset',
   'gear_pattern',
   'gear_pattern_depth',
   'pattern_body_preview_color',
@@ -202,8 +241,6 @@ export const ADVANCED_PARAMETER_OVERLAY: Readonly<Record<string, AdvancedOverlay
   mount_diameter: { label: 'Mount diameter', unit: 'mm', step: 0.1 },
   mount_thickness: { label: 'Mount thickness', unit: 'mm', step: 0.1 },
   num_magnets: { label: 'Number of magnets', unit: 'magnets', min: 1, step: 1 },
-  magnet_diameter: { label: 'Magnet diameter', unit: 'mm', step: 0.1 },
-  magnet_thickness: { label: 'Magnet thickness', unit: 'mm', step: 0.1 },
   magnet_extra_height: { label: 'Magnet pocket extra height', unit: 'mm', step: 0.05 },
   magnet_bottom_wall_thickness: { label: 'Magnet bottom wall', unit: 'mm', step: 0.05 },
   magnet_edge_distance: { label: 'Magnet edge distance', unit: 'mm', step: 0.01 },
