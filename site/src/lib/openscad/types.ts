@@ -1,5 +1,6 @@
 export type PartName =
   | 'assembly'
+  | 'assembly_section'
   | 'mount'
   | 'cap'
   | 'gear'

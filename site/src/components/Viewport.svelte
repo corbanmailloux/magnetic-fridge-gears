@@ -26,7 +26,20 @@
 
   const tabLabels: Record<ViewportTab, string> = {
     assembly: 'Assembly',
+    'cross-section': 'Cross-section',
     'print-plate': 'Print plate',
+  };
+
+  const tabViewportLabels: Record<ViewportTab, string> = {
+    assembly: 'Assembly viewport',
+    'cross-section': 'Cross-section viewport',
+    'print-plate': 'Print plate viewport',
+  };
+
+  const tabErrorTitles: Record<ViewportTab, string> = {
+    assembly: 'Could not render the assembly',
+    'cross-section': 'Could not render the cross-section',
+    'print-plate': 'Could not render the print plate',
   };
 
   let host: HTMLDivElement;
@@ -104,7 +117,7 @@
 
 <section
   class="viewport"
-  aria-label={activeTab === 'assembly' ? 'Assembly viewport' : 'Print plate viewport'}
+  aria-label={tabViewportLabels[activeTab]}
   aria-busy={loading}
 >
   <div
@@ -157,6 +170,8 @@
   <div class="viewport-hint" aria-hidden="true">
     {#if activeTab === 'print-plate'}
       Hover or click a part · Drag to orbit · Scroll to zoom
+    {:else if activeTab === 'cross-section'}
+      Mid-plane cut · Drag to orbit · Scroll to zoom
     {:else}
       Drag to orbit · Scroll to zoom
     {/if}
@@ -181,9 +196,7 @@
   {#if !model && errorMessage}
     <div class="overlay">
       <div class="overlay-card error-card" role="alert">
-        <strong>
-          {activeTab === 'assembly' ? 'Could not render the assembly' : 'Could not render the print plate'}
-        </strong>
+        <strong>{tabErrorTitles[activeTab]}</strong>
         <span>{errorMessage}</span>
       </div>
     </div>

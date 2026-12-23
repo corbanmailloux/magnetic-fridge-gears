@@ -30,6 +30,7 @@ A new group **`Features - Finger Hole`** (6 parameters) with no new `part` value
 | `"gear"` / `"gear_body"` | The gear includes the chamfered through-hole(s); each pattern color layer is clipped clear of a clearance ring around every hole. |
 | `"print_plate"` / `"print_plate_body"` | Same gear (and pattern layers) in the existing print-plate layout and footprint; the gear is face down for printing (cutaways open upward). |
 | `"assembly"` | The gear has the finger hole; mount, cap, crank and hardware are unchanged. |
+| `"assembly_section"` | The gear cross-section shows the chamfered finger hole(s); other parts as in `assembly_section`. |
 | `"mount"`, `"cap"`, `"crank_handle"`, `"crank_insert"` | Not affected. |
 
 ### Parameters (`Features - Finger Hole`)

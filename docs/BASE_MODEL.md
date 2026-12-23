@@ -22,6 +22,7 @@ The base `part` values (all also available in the active model):
 | `part` | Output |
 | --- | --- |
 | `"assembly"` (default) | Assembled view like `Magnet Gear - Combined.step` (gear + mount + cap + optional dummy bearing/magnets/screw hardware). For viewing only. |
+| `"assembly_section"` | Preview-only vertical mid-plane cross-section of the assembly at x = 0 through the assembly axis, keeping the x ≤ 0 half with solid capped cut faces. Shows the embedded magnets, bearing, screw, center post, gear cutaways, cap interface and optional features as separate colored objects. |
 | `"mount"` | Mount base, bottom on z = 0, post pointing up (print orientation). |
 | `"cap"` | Cap in its natural model orientation (bore side on z = 0, matching `Mount - Cap.step` shifted to the origin); `print_plate` flips it top-down for printing. |
 | `"gear"` | Spur gear, back face on z = 0 (gear coordinate frame; `print_plate` flips it front-face down for printing). |
@@ -63,7 +64,8 @@ In assembly coordinates (gear back face at `z = 0`):
 
 ### Dummy hardware (preview only)
 
-`show_hardware` adds dummy hardware to the assembly preview; these objects are not
+`show_hardware` adds dummy hardware to the assembly and cross-section previews; these
+objects are not
 printable parts and never appear in the print outputs (`mount`, `cap`, `gear`, `print_plate`
 and their feature/pattern variants). Under OpenSCAD `lazy-union` 3MF export each is its
 own colored object, and `tools/name_3mf_parts.py` names them from their preview colors:
@@ -137,8 +139,8 @@ file hard-coded it).
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `part` | `"assembly"` | `assembly`, `mount`, `cap`, `gear` or `print_plate`. |
-| `show_hardware` | `true` | Assembly view only: shows dummy bearing, magnets and screw in place. |
+| `part` | `"assembly"` | `assembly`, `assembly_section`, `mount`, `cap`, `gear` or `print_plate`. |
+| `show_hardware` | `true` | Assembly and cross-section views only: shows dummy bearing, magnets and screw in place. |
 | `print_plate_spacing` | `4` | Gap between parts on the print plate. |
 | `curve_segments` | `96` | Facets per full circle. 96 gives ≈ 0.02 mm chord error on the largest diameter; use 128–256 for very smooth STLs. |
 

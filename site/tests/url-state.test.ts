@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_VIEWPORT_TAB,
+  VIEWPORT_TABS,
   parseViewportTab,
   searchWithTab,
   tabFromSearch,
@@ -20,10 +21,18 @@ describe('viewport tab URL state', () => {
     expect(tabFromSearch('?gear_teeth=18&tab=print-plate')).toBe('print-plate');
   });
 
+  it('reads the cross-section tab from the query string', () => {
+    expect(tabFromSearch('?tab=cross-section')).toBe('cross-section');
+    expect(tabFromSearch('?gear_teeth=18&tab=cross-section')).toBe('cross-section');
+  });
+
   it('writes the selected tab and omits the default tab from the query string', () => {
     expect(searchWithTab('', 'assembly')).toBe('');
     expect(searchWithTab('?tab=print-plate', 'assembly')).toBe('');
     expect(searchWithTab('', 'print-plate')).toBe('?tab=print-plate');
+    expect(searchWithTab('?tab=cross-section', 'print-plate')).toBe('?tab=print-plate');
+    expect(searchWithTab('', 'cross-section')).toBe('?tab=cross-section');
+    expect(searchWithTab('?tab=assembly', 'cross-section')).toBe('?tab=cross-section');
     expect(searchWithTab('?tab=assembly', 'print-plate')).toBe('?tab=print-plate');
   });
 
@@ -41,5 +50,16 @@ describe('viewport tab URL state', () => {
     expect(toAssembly.get('gear_teeth')).toBe('18');
     expect(toAssembly.get('gear_pattern')).toBe('spiral');
     expect(toAssembly.has('tab')).toBe(false);
+
+    const toCrossSection = new URLSearchParams(
+      searchWithTab('?gear_teeth=18&tab=print-plate&gear_pattern=spiral', 'cross-section'),
+    );
+    expect(toCrossSection.get('gear_teeth')).toBe('18');
+    expect(toCrossSection.get('gear_pattern')).toBe('spiral');
+    expect(toCrossSection.get('tab')).toBe('cross-section');
+  });
+
+  it('lists the cross-section tab between assembly and print plate', () => {
+    expect(VIEWPORT_TABS).toEqual(['assembly', 'cross-section', 'print-plate']);
   });
 });

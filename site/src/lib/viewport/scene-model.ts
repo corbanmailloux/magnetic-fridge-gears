@@ -14,10 +14,22 @@ import {
   type Object3D,
   type Raycaster,
 } from 'three';
+import type { ViewportTab } from '../url-state';
 import type { ThreeMfModel } from './three-mf';
 
 /** View direction from the assembly toward the camera in three.js Y-up space. */
 export const DEFAULT_VIEW_DIRECTION = new Vector3(0.85, 0.9, 1.05).normalize();
+
+/**
+ * View direction for the cross-section tab. The cut plane is x = 0 in both
+ * OpenSCAD and three.js space (the kept half is x <= 0), so the camera sits
+ * on the +X side to look at the capped cut face.
+ */
+export const CROSS_SECTION_VIEW_DIRECTION = new Vector3(1, 0.28, 0.36).normalize();
+
+export function viewDirectionForTab(tab: ViewportTab): Vector3 {
+  return tab === 'cross-section' ? CROSS_SECTION_VIEW_DIRECTION : DEFAULT_VIEW_DIRECTION;
+}
 
 /** Emissive glow applied to the hovered or selected part. */
 export const PART_HIGHLIGHT_EMISSIVE = 0xff8a3d;
@@ -165,6 +177,7 @@ export function frameBounds(
   aspect: number,
   fovDegrees = 38,
   padding = 1.12,
+  viewDirection: Vector3 = DEFAULT_VIEW_DIRECTION,
 ): ViewFraming {
   const sphere = bounds.getBoundingSphere(new Sphere());
   const target = sphere.center.clone();
@@ -177,7 +190,7 @@ export function frameBounds(
 
   const position = target
     .clone()
-    .add(DEFAULT_VIEW_DIRECTION.clone().multiplyScalar(distance));
+    .add(viewDirection.clone().normalize().multiplyScalar(distance));
 
   return { position, target };
 }

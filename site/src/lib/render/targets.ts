@@ -16,11 +16,25 @@ export function createRenderTarget(overrides: ParameterOverrides): RenderTarget 
   return { key: stableOverridesKey(snapshot), overrides: snapshot };
 }
 
-export function assemblyRenderTarget(
+function previewRenderTarget(
   showHardware: boolean,
   overrides: ParameterOverrides,
 ): RenderTarget {
   return createRenderTarget({ ...overrides, show_hardware: showHardware });
+}
+
+export function assemblyRenderTarget(
+  showHardware: boolean,
+  overrides: ParameterOverrides,
+): RenderTarget {
+  return previewRenderTarget(showHardware, overrides);
+}
+
+export function sectionRenderTarget(
+  showHardware: boolean,
+  overrides: ParameterOverrides,
+): RenderTarget {
+  return previewRenderTarget(showHardware, overrides);
 }
 
 export function printPlateRenderTarget(overrides: ParameterOverrides): RenderTarget {

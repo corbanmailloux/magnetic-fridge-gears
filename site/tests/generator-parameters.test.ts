@@ -54,6 +54,25 @@ describe('parseGeneratorParameters', () => {
     const parsed = parseGeneratorParameters(generatorSource);
     const byName = new Map(parsed.parameters.map((parameter) => [parameter.name, parameter]));
 
+    expect(byName.get('part')).toMatchObject({
+      defaultValue: 'assembly',
+      enumOptions: [
+        'assembly',
+        'assembly_section',
+        'mount',
+        'cap',
+        'gear',
+        'gear_body',
+        'gear_pattern_1',
+        'gear_pattern_2',
+        'crank_handle',
+        'crank_insert',
+        'print_plate',
+        'print_plate_body',
+        'print_plate_pattern_1',
+        'print_plate_pattern_2',
+      ],
+    });
     expect(byName.get('gear_teeth')?.defaultValue).toBe(15);
     expect(byName.get('gear_thickness')?.defaultValue).toBe(10);
     expect(byName.get('gear_pattern')).toMatchObject({

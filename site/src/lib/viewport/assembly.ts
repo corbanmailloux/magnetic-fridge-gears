@@ -1,28 +1,42 @@
 import type { ParameterOverrides } from '../openscad/types';
 import { parseThreeMf, type ThreeMfModel } from './three-mf';
 
-export interface AssemblyRenderer {
+export type PreviewModelPart = 'assembly' | 'assembly_section';
+
+export interface PreviewRenderer {
   renderPartToRaw3mf(
-    part: 'assembly',
+    part: PreviewModelPart,
     overrides?: ParameterOverrides,
     options?: { lazyUnion: boolean },
   ): Promise<{ bytes: Uint8Array }>;
 }
 
+export type AssemblyRenderer = PreviewRenderer;
+
 /**
- * Render the assembly with lazy-union so each printable part and the dummy
- * hardware keep their own preview color, then parse it for the viewport.
- * `show_hardware` is always set from the viewport toggle.
+ * Render an assembly-style preview part with lazy-union so each component and
+ * the dummy hardware keep their own preview color, then parse it for the
+ * viewport. `show_hardware` is always set from the viewport toggle.
  */
-export async function renderAssemblyModel(
-  renderer: AssemblyRenderer,
+export async function renderPreviewModel(
+  renderer: PreviewRenderer,
+  part: PreviewModelPart,
   showHardware: boolean,
   overrides: ParameterOverrides = {},
 ): Promise<ThreeMfModel> {
   const result = await renderer.renderPartToRaw3mf(
-    'assembly',
+    part,
     { ...overrides, show_hardware: showHardware },
     { lazyUnion: true },
   );
   return parseThreeMf(result.bytes);
+}
+
+/** Render the assembled preview (`part="assembly"`). */
+export function renderAssemblyModel(
+  renderer: AssemblyRenderer,
+  showHardware: boolean,
+  overrides: ParameterOverrides = {},
+): Promise<ThreeMfModel> {
+  return renderPreviewModel(renderer, 'assembly', showHardware, overrides);
 }

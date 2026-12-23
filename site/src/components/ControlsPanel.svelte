@@ -81,17 +81,17 @@
     <div class="panel-heading">
       <h2>Viewport</h2>
     </div>
-    {#if activeTab === 'assembly'}
+    {#if activeTab === 'assembly' || activeTab === 'cross-section'}
       <label class="toggle">
         <input type="checkbox" checked={showHardware} onchange={handleHardwareToggle} />
         <span class="track" aria-hidden="true"></span>
         <span class="toggle-copy">
           <span class="toggle-title">Show hardware</span>
-          <span class="toggle-hint">Dummy bearing, magnets, and screw in the assembly</span>
+          <span class="toggle-hint">Dummy bearing, magnets, and screw in the assembly and cross-section views</span>
         </span>
       </label>
     {:else}
-      <p class="panel-copy muted">Hardware visibility applies to the Assembly view.</p>
+      <p class="panel-copy muted">Hardware visibility applies to the Assembly and Cross-section views.</p>
     {/if}
   </section>
 
