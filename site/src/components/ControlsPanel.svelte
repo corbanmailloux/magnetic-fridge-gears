@@ -2,6 +2,7 @@
   import type { ViewportTab } from '../lib/url-state';
   import type { ParameterValue } from '../lib/openscad/types';
   import type { ParameterValues } from '../lib/parameters/metadata';
+  import AdvancedParameters from './AdvancedParameters.svelte';
   import MainParameters from './MainParameters.svelte';
 
   interface Props {
@@ -62,6 +63,8 @@
   </section>
 
   <MainParameters values={parameterValues} onChange={onParameterChange} />
+
+  <AdvancedParameters values={parameterValues} onChange={onParameterChange} />
 </aside>
 
 <style>
