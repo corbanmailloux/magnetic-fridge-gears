@@ -221,6 +221,10 @@ instead of producing invalid geometry. They check, among others:
   thickness covers the whole pocket stack (`gear_mount_overlap + center_post_standoff +
   bearing_thickness + center_post_standoff + 0.2`), and the center hole stays inside the
   cap footprint.
+* Input domains: physical dimensions are positive, counts/segments are whole numbers,
+  and chamfers/clearances are non-negative; the involute teeth have a positive root land
+  and tip width without the flanks crossing; the screw head pocket stays out of the
+  magnet pockets and the cap drive recesses stay below the cap top.
 
 Typical adjustments if an assertion fires:
 

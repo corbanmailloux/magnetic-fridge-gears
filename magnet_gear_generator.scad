@@ -438,18 +438,39 @@ plate_gear_pos_x = crank_enabled ? 0 : plate_gear_x;
 // ============================================================================
 //  Design-rule checks
 // ============================================================================
+assert(curve_segments >= 3 && floor(curve_segments) == curve_segments,
+    "curve_segments must be a whole number >= 3");
+assert(print_plate_spacing >= 0, "print_plate_spacing must be >= 0");
+
+assert(mount_diameter > 0, "mount_diameter must be > 0");
+assert(mount_thickness > 0, "mount_thickness must be > 0");
+assert(mount_top_chamfer >= 0 && mount_bottom_chamfer >= 0,
+    "mount top/bottom chamfers must be >= 0");
+assert(mount_top_chamfer < mount_r && mount_bottom_chamfer < mount_r,
+    "mount chamfers must be smaller than the mount radius");
+assert(mount_top_chamfer + mount_bottom_chamfer < mount_thickness, "mount chamfers exceed mount_thickness");
+
+assert(center_post_screw_hole_diameter > 0, "center_post_screw_hole_diameter must be > 0");
 assert(center_post_screw_hole_diameter <= bearing_id - 0.6 + eps,
     str("center_post_screw_hole_diameter (", center_post_screw_hole_diameter,
         ") must be at least 0.6 mm smaller than bearing_id (", bearing_id, ")"));
 assert(screw_head_r >= hole_r, "center_post_screw_head_diameter must be >= center_post_screw_hole_diameter");
+assert(center_post_screw_head_depth >= 0, "center_post_screw_head_depth must be >= 0");
+assert(center_post_screw_head_depth <= eps && center_post_screw_head_taper_height <= eps ||
+    screw_head_r < magnet_center_radius - magnet_r,
+    "screw head pocket overlaps the magnet pockets (reduce center_post_screw_head_diameter or move/enlarge the magnets)");
 assert(center_post_screw_head_depth + center_post_screw_head_taper_height < mount_thickness - 0.1,
     "screw head pocket + funnel must leave room below the post");
 assert(center_post_screw_head_taper_height >= 0, "center_post_screw_head_taper_height must be >= 0");
-assert(mount_top_chamfer + mount_bottom_chamfer < mount_thickness, "mount chamfers exceed mount_thickness");
+assert(center_post_top_height > 0, "center_post_top_height must be > 0");
 assert(post_top_z > 0, "post top must be above the mount top face");
 assert(center_post_standoff > 0.05 && center_post_standoff < post_top_z,
     "center_post_standoff must be positive (bearing seat height) and below the post top");
 assert(mount_bottom_z + magnet_bottom_wall_thickness < 0, "magnet_bottom_wall_thickness exceeds mount thickness");
+assert(magnet_diameter > 0, "magnet_diameter must be > 0");
+assert(magnet_thickness >= 0, "magnet_thickness must be >= 0");
+assert(magnet_extra_height >= 0, "magnet_extra_height must be >= 0");
+assert(magnet_bottom_wall_thickness >= 0, "magnet_bottom_wall_thickness must be >= 0");
 assert(magnet_thickness + magnet_extra_height > 0, "magnet pocket has no height");
 assert(magnet_window_roof_z < -0.2, "magnet pockets/vent steps break through the mount top face");
 assert(magnet_center_radius - magnet_r >= shoulder_r - eps,
@@ -458,33 +479,69 @@ assert(magnet_edge_distance >= magnet_r + 0.2 - eps,
     "magnet pockets break through the mount outer wall (increase magnet_edge_distance or reduce magnet_diameter)");
 assert(magnet_slot_width > 0 && magnet_slot_width < 2 * magnet_r, "magnet_slot_width must be between 0 and magnet_diameter");
 assert(magnet_vent_step >= 0, "magnet_vent_step must be >= 0");
-assert(num_magnets >= 1, "num_magnets must be >= 1");
+assert(num_magnets >= 1 && floor(num_magnets) == num_magnets,
+    "num_magnets must be a whole number >= 1");
 assert(num_magnets <= 1 || 2 * magnet_center_radius * sin(180 / num_magnets) >= magnet_diameter - eps,
     "adjacent magnet pockets overlap (reduce magnet_edge_distance / num_magnets / magnet_diameter, or enlarge the mount)");
-assert(center_post_teeth >= 1, "center_post_teeth must be >= 1");
+assert(center_post_teeth >= 1 && floor(center_post_teeth) == center_post_teeth,
+    "center_post_teeth must be a whole number >= 1");
+assert(center_post_teeth_height >= 0, "center_post_teeth_height must be >= 0");
+assert(center_post_teeth_taper >= 0 && center_post_teeth_taper < 90,
+    "center_post_teeth_taper must be between 0 and 90 deg");
 assert(tooth_width_angle > 0 && center_post_teeth_gap_angle > 0, "invalid drive tooth angles");
 assert(tooth_outer_top_r > tooth_inner_top_r,
     "center_post_teeth_taper/height too large: tapered teeth would vanish at the top");
 assert(tooth_inner_r < post_r, "screw hole must be smaller than the center post");
+assert(bearing_id > 0, "bearing_id must be > 0");
+assert(bearing_thickness > 0, "bearing_thickness must be > 0");
+assert(bearing_wall_thickness > 0, "bearing_wall_thickness must be > 0");
+assert(cap_height > 0, "cap_height must be > 0");
+assert(cap_outer_diameter > 0, "cap_outer_diameter must be > 0");
+assert(cap_bottom_to_gear_face >= 0, "cap_bottom_to_gear_face must be >= 0");
 assert(cap_height > cap_bore_depth + cap_screw_hole_roof, "cap_height too small for bore depth + screw hole roof");
 assert(cap_bore_depth > 0, "cap would not overlap the center post");
+assert(cap_bore_depth + center_post_teeth_height < cap_height,
+    "cap drive recesses would break through the cap top (reduce center_post_teeth_height or increase cap_height)");
 assert(cap_bore_r < cap_r - cap_outer_chamfer, "cap bore leaves no wall");
 assert(cap_recess_r_in < post_r, "cap recess inner radius must be smaller than the post radius");
+assert(cap_outer_chamfer >= 0, "cap_outer_chamfer must be >= 0");
 assert(cap_outer_chamfer * 2 < cap_height, "cap_outer_chamfer too large for cap_height");
+assert(cap_bore_chamfer >= 0, "cap_bore_chamfer must be >= 0");
 assert(cap_bore_chamfer < cap_bore_depth, "cap_bore_chamfer must be smaller than the bore depth");
+assert(cap_tooth_chamfer >= 0, "cap_tooth_chamfer must be >= 0");
+assert(cap_screw_hole_diameter > 0, "cap_screw_hole_diameter must be > 0");
+assert(cap_screw_hole_roof >= 0, "cap_screw_hole_roof must be >= 0");
 assert(cap_post_clearance >= 0.02, "cap_post_clearance must be at least 0.02 mm");
 assert(cap_screw_hole_diameter < center_post_screw_hole_diameter,
     "cap_screw_hole_diameter must be smaller than center_post_screw_hole_diameter so the screw bites into the cap");
 assert(cap_screw_hole_r < cap_recess_r_in, "cap screw pilot hole must stay inside the drive recess inner radius");
 assert(bearing_od > bearing_id, "bearing_od must exceed bearing_id");
-assert(gear_teeth >= 6, "gear_teeth too small");
+assert(gear_teeth >= 6 && floor(gear_teeth) == gear_teeth, "gear_teeth must be a whole number >= 6");
+assert(gear_module > 0, "gear_module must be > 0");
+assert(gear_pressure_angle > 0 && gear_pressure_angle < 90,
+    "gear_pressure_angle must be between 0 and 90 deg");
+assert(gear_addendum >= 0, "gear_addendum must be >= 0");
+assert(gear_dedendum >= 0, "gear_dedendum must be >= 0");
+assert(gear_flank_steps >= 1 && floor(gear_flank_steps) == gear_flank_steps,
+    "gear_flank_steps must be a whole number >= 1");
 assert(gear_thickness > 0 && gear_tip_chamfer >= 0 && gear_tip_chamfer * 2 + 0.1 < gear_thickness, "gear_tip_chamfer too large for gear_thickness");
 assert(gear_ra - gear_tip_chamfer > gear_rf, "gear_tip_chamfer cuts past the tooth root");
+assert(gear_to_mount_clearance >= 0, "gear_to_mount_clearance must be >= 0");
+assert(gear_back_to_mount_face >= 0, "gear_back_to_mount_face must be >= 0");
+assert(gear_back_pocket_depth >= 0, "gear_mount_overlap + gear_back_to_mount_face must be >= 0");
+assert(gear_center_hole_to_center_post_edge >= 0,
+    "gear_center_hole_to_center_post_edge must be >= 0");
 assert(gear_back_pocket_r < gear_rf, "gear back pocket reaches the tooth roots");
 assert(gear_bearing_pocket_r < gear_back_pocket_r, "bearing pocket must be smaller than the gear back pocket");
 assert(gear_bearing_pocket_top > gear_back_pocket_depth, "bearing pocket has no height");
 assert(gear_upper_recess_r > gear_center_hole_r, "gear upper recess must be wider than the center hole");
 assert(gear_upper_recess_r < gear_bearing_pocket_r, "gear upper recess must be narrower than the bearing pocket");
+assert(gear_ra > gear_r_start + eps,
+    "gear tip radius must exceed the involute start radius (check gear_pressure_angle/addendum/dedendum/module)");
+assert(gear_flank_start_angle > 0 && 2 * gear_flank_start_angle < gear_pitch_angle,
+    "tooth roots would overlap: check gear_pressure_angle or gear tooth proportions");
+assert(gear_flank_tip_angle > 0 && gear_flank_tip_angle < gear_flank_start_angle,
+    "tooth tips would vanish or cross: check gear_pressure_angle, gear_addendum or gear_dedendum");
 assert(gear_thickness > gear_center_hole_bottom_z + 0.2,
     str("gear_thickness (", gear_thickness, ") too small: the bearing pocket stack (overlap ",
         gear_mount_overlap, " + standoff ", center_post_standoff, " + bearing ", bearing_thickness,
