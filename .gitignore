@@ -5,3 +5,6 @@ tools/.venv/
 tools/_work/
 tools/cache/
 EXPORTS/
+site/node_modules/
+site/dist/
+site/.wasm-build/

@@ -1,0 +1,27 @@
+diff --git a/Dockerfile b/Dockerfile
+index dc9e8ea..08c6ff8 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -4,7 +4,7 @@ FROM ${DOCKER_TAG_BASE}
+ 
+ ARG EMSCRIPTEN_FLAGS=""
+ ARG CMAKE_BUILD_TYPE=Release
+-ARG CMAKE_BUILD_PARALLEL_LEVEL=4
++ARG CMAKE_BUILD_PARALLEL_LEVEL=1
+ 
+ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y full-upgrade
+ 
+@@ -19,9 +19,12 @@ RUN emcmake cmake -B ../build . \
+         -DBoost_USE_STATIC_LIBS=ON \
+         -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} \
+         -DCMAKE_BUILD_PARALLEL_LEVEL=${CMAKE_BUILD_PARALLEL_LEVEL} \
++        -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" \
++        -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" \
++        -DUSE_CCACHE=OFF \
+         -DEXPERIMENTAL=ON \
+         -DHEADLESS=ON \
+         -DNULLGL=ON \
+         -DSNAPSHOT=ON \
+         -G Ninja && \
+-    cmake --build ../build --parallel
++    cmake --build ../build --parallel ${CMAKE_BUILD_PARALLEL_LEVEL}

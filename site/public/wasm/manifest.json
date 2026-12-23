@@ -1,0 +1,16 @@
+{
+  "openscadVersion": "2026.12.02",
+  "openscadCommit": "b9b9870dbc0f8b7c4fe71e8ed2c4a4a763802c62",
+  "openscadWasmCommit": "dc2ff913b4193b1ebfef863da3f7e84f8fbc1e11",
+  "builtAt": "2026-12-23T05:23:03.309Z",
+  "files": {
+    "openscad.wasm.js": {
+      "bytes": 102907,
+      "sha256": "16c2e0cc4e1e1a23820e3488514f7c6bc2e0d33f2b23858b013fbad4d77c50b9"
+    },
+    "openscad.wasm": {
+      "bytes": 10860630,
+      "sha256": "46f0f3f52019bcc3c3950c9d2d570dd33f4f24d4f12bb290e853402f0a73435d"
+    }
+  }
+}
