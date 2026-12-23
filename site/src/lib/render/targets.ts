@@ -16,7 +16,7 @@ export function createRenderTarget(overrides: ParameterOverrides): RenderTarget 
   return { key: stableOverridesKey(snapshot), overrides: snapshot };
 }
 
-export function previewRenderTarget(
+function previewRenderTarget(
   showHardware: boolean,
   overrides: ParameterOverrides,
 ): RenderTarget {
