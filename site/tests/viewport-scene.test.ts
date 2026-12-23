@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Box3, Mesh, PerspectiveCamera, Vector3, type MeshStandardMaterial } from 'three';
 import {
+  DEFAULT_VIEW_DIRECTION,
   createModelGroup,
   disposeObject3D,
   frameBounds,
+  viewDirectionForTab,
 } from '../src/lib/viewport/scene-model';
 import type { ThreeMfModel } from '../src/lib/viewport/three-mf';
 
@@ -116,5 +118,15 @@ describe('frameBounds', () => {
     const wideDistance = wide.position.distanceTo(wide.target);
     const narrowDistance = narrow.position.distanceTo(narrow.target);
     expect(narrowDistance).toBeGreaterThan(wideDistance);
+  });
+
+  it('frames the cross-section cut face from the +X side on reset', () => {
+    const bounds = new Box3(new Vector3(-40, -5, -30), new Vector3(0, 15, 30));
+    const framing = frameBounds(bounds, 1.5, 38, 1.12, viewDirectionForTab('cross-section'));
+
+    expect(framing.position.x).toBeGreaterThan(framing.target.x);
+    expect(framing.position.x).toBeGreaterThan(0);
+    expect(viewDirectionForTab('cross-section').x).toBeGreaterThan(viewDirectionForTab('assembly').x);
+    expect(viewDirectionForTab('assembly')).toBe(DEFAULT_VIEW_DIRECTION);
   });
 });

@@ -41,8 +41,8 @@
 
 /* [Part] */
 // Which output to generate
-part = "assembly"; // [assembly, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1, print_plate_pattern_2]
-// Show dummy bearing + magnets + screw in the assembly view only
+part = "assembly"; // [assembly, assembly_section, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1, print_plate_pattern_2]
+// Show dummy bearing + magnets + screw in the assembly and section views
 show_hardware = true;
 // Facets per full circle (raise for smoother STLs)
 curve_segments = 128;
@@ -1798,6 +1798,20 @@ module assembly() {
     }
 }
 
+// Vertical mid-plane cross-section (preview only): keep the x <= 0 half so
+// the cut plane x = 0 passes through the assembly axis (and the first magnet
+// at the default magnet_start_angle = 90). Intersecting each solid with the
+// keep-half box leaves a solid capped cut face; callers emit one top-level
+// statement per component so lazy-union 3MF export keeps the preview colors.
+module _section_cut() {
+    s = 4 * (gear_ra + max(mount_r, cap_r) + abs(crank_cx) + abs(crank_cy)
+        + max(crank_handle_half_x, crank_insert_length)) + 100;
+    intersection() {
+        children();
+        translate([-s, -s, -s]) cube([s, 2 * s, 2 * s]);
+    }
+}
+
 // Positioned print-plate parts, shared by print_plate_body() and the colored
 // top-level print_plate output. Every part is oriented for printing:
 //   mount : upright, bottom on the bed, magnet pockets subtracted and opening upward
@@ -1895,6 +1909,35 @@ if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _bearing_dumm
 if (part == "assembly" && show_hardware) color([0.20, 0.20, 0.22]) _magnets_dummy();
 if (part == "assembly" && show_hardware) color([0.85, 0.85, 0.90]) _screw_dummy();
 
+// Cross-section view (preview only; vertical cut at x = 0 through the
+// assembly axis, keeping the x <= 0 half; separate parts under lazy-union)
+if (part == "assembly_section" && !pattern_active)
+    color([0.24, 0.52, 0.78]) _section_cut() gear_core();
+if (part == "assembly_section" && pattern_active)
+    color(pattern_body_preview_color) _section_cut() gear_body();
+if (part == "assembly_section" && pattern_active)
+    color(pattern_color_1_preview_color) _section_cut() _pattern_slot_inlay(1);
+if (part == "assembly_section" && pattern_active && _pattern_slot_count() >= 2)
+    color(pattern_color_2_preview_color) _section_cut() _pattern_slot_inlay(2);
+if (part == "assembly_section")
+    color([0.92, 0.62, 0.20])
+        _section_cut() translate([0, 0, mount_assembly_z]) mount_base();
+if (part == "assembly_section")
+    color([0.78, 0.30, 0.26])
+        _section_cut() translate([0, 0, cap_assembly_z]) cap();
+if (part == "assembly_section" && crank_enabled)
+    color([0.40, 0.62, 0.36])
+        _section_cut() translate([crank_cx, crank_cy, gear_thickness]) crank_handle();
+if (part == "assembly_section" && crank_enabled)
+    color([0.62, 0.44, 0.74])
+        _section_cut() translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
+if (part == "assembly_section" && show_hardware)
+    color([0.55, 0.55, 0.58]) _section_cut() _bearing_dummy();
+if (part == "assembly_section" && show_hardware)
+    color([0.20, 0.20, 0.22]) _section_cut() _magnets_dummy();
+if (part == "assembly_section" && show_hardware)
+    color([0.85, 0.85, 0.90]) _section_cut() _screw_dummy();
+
 // Print plate: all parts in their print-ready orientations (mount upright,
 // cap flipped top-down, gear front face down, crank handle standing, crank
 // insert lying on its D-flat).
@@ -1921,9 +1964,9 @@ if (part == "print_plate_pattern_1")
 if (part == "print_plate_pattern_2")
     color(pattern_color_2_preview_color) _print_plate_pattern_layer(2);
 
-if (part != "assembly" && part != "mount" && part != "cap" && part != "gear" &&
-    part != "gear_body" && part != "gear_pattern_1" && part != "gear_pattern_2" &&
+if (part != "assembly" && part != "assembly_section" && part != "mount" && part != "cap" &&
+    part != "gear" && part != "gear_body" && part != "gear_pattern_1" && part != "gear_pattern_2" &&
     part != "crank_handle" && part != "crank_insert" && part != "print_plate" &&
     part != "print_plate_body" && part != "print_plate_pattern_1" && part != "print_plate_pattern_2")
     assert(false, str("Unknown part '", part,
-        "' (use assembly, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1 or print_plate_pattern_2)"));
+        "' (use assembly, assembly_section, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1 or print_plate_pattern_2)"));

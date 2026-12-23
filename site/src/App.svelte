@@ -3,7 +3,7 @@
   import ControlsPanel from './components/ControlsPanel.svelte';
   import Viewport from './components/Viewport.svelte';
   import { OpenScadClient } from './lib/openscad/client';
-  import type { ParameterValue } from './lib/openscad/types';
+  import type { ParameterOverrides, ParameterValue } from './lib/openscad/types';
   import {
     parseParameterValues,
     parameterOverrides,
@@ -15,11 +15,13 @@
   import {
     assemblyRenderTarget,
     printPlateRenderTarget,
+    sectionRenderTarget,
     type RenderTarget,
   } from './lib/render/targets';
   import { searchWithTab, tabFromSearch, type ViewportTab } from './lib/url-state';
   import { renderAssemblyModel } from './lib/viewport/assembly';
   import { renderPrintPlateModel } from './lib/viewport/print-plate';
+  import { renderSectionModel } from './lib/viewport/section';
   import {
     download3mfBytes,
     renderPrintPlateForDownload,
@@ -64,6 +66,10 @@
   let assemblyModel = $state.raw<ThreeMfModel | null>(null);
   let assemblyLoading = $state(true);
   let assemblyStatus = $state('Rendering assembly…');
+
+  let sectionModel = $state.raw<ThreeMfModel | null>(null);
+  let sectionLoading = $state(true);
+  let sectionStatus = $state('Rendering cross-section…');
 
   let printPlateModel = $state.raw<ThreeMfModel | null>(null);
   let printPlateLoading = $state(true);
@@ -119,6 +125,51 @@
     },
   });
 
+  const sectionScheduler = new PreviewRenderScheduler<ThreeMfModel>({
+    render: (job) =>
+      renderSectionModel(client, job.overrides.show_hardware === true, job.overrides),
+    onLoadingChange: (loading) => {
+      if (disposed) {
+        return;
+      }
+      sectionLoading = loading;
+      if (loading) {
+        if (
+          sectionStatus === 'Cross-section ready' ||
+          sectionStatus === 'Render failed'
+        ) {
+          sectionStatus = 'Updating preview…';
+        }
+      }
+    },
+    onRenderStart: (info) => {
+      if (disposed) {
+        return;
+      }
+      if (info.quality === 'reduced') {
+        sectionStatus = 'Rendering preview…';
+      } else {
+        sectionStatus =
+          sectionModel === null ? 'Rendering cross-section…' : 'Rendering full detail…';
+      }
+    },
+    onModel: (model, info) => {
+      if (disposed) {
+        return;
+      }
+      sectionModel = model;
+      renderErrors = recordRenderSuccess(renderErrors);
+      sectionStatus = info.quality === 'full' ? 'Cross-section ready' : 'Refining full detail…';
+    },
+    onError: (error) => {
+      if (disposed) {
+        return;
+      }
+      renderErrors = recordRenderError(renderErrors, configurationKey, error);
+      sectionStatus = 'Render failed';
+    },
+  });
+
   const printPlateScheduler = new PreviewRenderScheduler<ThreeMfModel>({
     render: (job) => renderPrintPlateModel(client, job.overrides),
     onLoadingChange: (loading) => {
@@ -163,8 +214,20 @@
     },
   });
 
-  const activeModel = $derived(activeTab === 'assembly' ? assemblyModel : printPlateModel);
-  const loading = $derived(activeTab === 'assembly' ? assemblyLoading : printPlateLoading);
+  const activeModel = $derived(
+    activeTab === 'assembly'
+      ? assemblyModel
+      : activeTab === 'cross-section'
+        ? sectionModel
+        : printPlateModel,
+  );
+  const loading = $derived(
+    activeTab === 'assembly'
+      ? assemblyLoading
+      : activeTab === 'cross-section'
+        ? sectionLoading
+        : printPlateLoading,
+  );
   const errorMessage = $derived(renderErrorMessage(renderErrors, configurationKey));
   const downloadBlocked = $derived(isDownloadBlocked(renderErrors));
   const layoutMode = $derived(layoutModeForWidth(viewportWidth));
@@ -175,30 +238,38 @@
       ? 'Loading renderer…'
       : activeTab === 'assembly'
         ? assemblyStatus
-        : printPlateStatus,
+        : activeTab === 'cross-section'
+          ? sectionStatus
+          : printPlateStatus,
   );
 
-  function ensureTabLoaded(tab: ViewportTab): void {
-    const overrides = parameterOverrides(parameterValues);
+  function requestTabRender(
+    tab: ViewportTab,
+    overrides: ParameterOverrides,
+    options: { immediate: boolean } = { immediate: false },
+  ): void {
     if (tab === 'assembly') {
-      assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides), { immediate: true });
+      assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides), options);
+    } else if (tab === 'cross-section') {
+      sectionScheduler.request(sectionRenderTarget(showHardware, overrides), options);
     } else {
-      printPlateScheduler.request(printPlateRenderTarget(overrides), { immediate: true });
+      printPlateScheduler.request(printPlateRenderTarget(overrides), options);
     }
   }
 
+  function ensureTabLoaded(tab: ViewportTab): void {
+    requestTabRender(tab, parameterOverrides(parameterValues), { immediate: true });
+  }
+
   function scheduleParameterRender(): void {
-    const overrides = parameterOverrides(parameterValues);
-    if (activeTab === 'assembly') {
-      assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides));
-    } else {
-      printPlateScheduler.request(printPlateRenderTarget(overrides));
-    }
+    requestTabRender(activeTab, parameterOverrides(parameterValues));
   }
 
   function cancelInactiveTabRender(tab: ViewportTab): void {
     if (tab === 'assembly') {
       assemblyScheduler.cancelPending();
+    } else if (tab === 'cross-section') {
+      sectionScheduler.cancelPending();
     } else {
       printPlateScheduler.cancelPending();
     }
@@ -254,15 +325,9 @@
     parameterValues = nextValues;
     replaceUrlForParameters(nextValues);
     assemblyScheduler.cancelPending();
+    sectionScheduler.cancelPending();
     printPlateScheduler.cancelPending();
-    const overrides = parameterOverrides(nextValues);
-    if (activeTab === 'assembly') {
-      assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides), {
-        immediate: true,
-      });
-    } else {
-      printPlateScheduler.request(printPlateRenderTarget(overrides), { immediate: true });
-    }
+    requestTabRender(activeTab, parameterOverrides(nextValues), { immediate: true });
   }
 
   function toggleControls(): void {
@@ -293,14 +358,12 @@
   }
 
   function handleHardwareChange(next: boolean): void {
-    if (activeTab !== 'assembly' || next === showHardware) {
+    const viewShowsHardware = activeTab === 'assembly' || activeTab === 'cross-section';
+    if (!viewShowsHardware || next === showHardware) {
       return;
     }
     showHardware = next;
-    assemblyScheduler.request(
-      assemblyRenderTarget(next, parameterOverrides(parameterValues)),
-      { immediate: true },
-    );
+    requestTabRender(activeTab, parameterOverrides(parameterValues), { immediate: true });
   }
 
   async function handleDownload(): Promise<void> {
@@ -371,6 +434,7 @@
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('resize', handleWindowResize);
       assemblyScheduler.dispose();
+      sectionScheduler.dispose();
       printPlateScheduler.dispose();
       client.dispose();
     };

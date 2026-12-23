@@ -32,6 +32,7 @@ A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 previ
 | `"print_plate_body"` | Print-plate layout without the pattern inlays (the face-down gear body has its recess open at z = 0 when a pattern is active; other parts as on `print_plate`). Without a pattern, byte-identical to `print_plate`. |
 | `"print_plate_pattern_1"` | Pattern color layer 1 at the print-plate gear position, face down (z = 0 … `gear_pattern_depth`). |
 | `"print_plate_pattern_2"` | Pattern color layer 2 at the print-plate gear position (two-color patterns only). |
+| `"assembly_section"` | Preview-only vertical mid-plane cross-section of the assembly (cut at x = 0, keeping x ≤ 0) showing the gear body, pattern layers, mount, cap, crank parts and dummy hardware as separate colored objects with solid capped cut faces. |
 
 `gear_pattern = "none"` or `gear_pattern_depth = 0` disables the pattern feature
 completely: no pattern layers are emitted. `gear`, `mount`, `cap`, `crank_handle`,
@@ -167,6 +168,7 @@ With lazy-union enabled, every component emitted as a top-level statement become
 | `print_plate`, crank off | mount, flipped cap, gear (pattern layers split) |
 | `print_plate`, crank on | gear (body + pattern layers), mount, flipped cap, crank handle, crank insert — 7 objects for a two-color pattern (5 with crank off), 6 for a one-color pattern |
 | `assembly` | gear (body + pattern layers), mount, cap, crank handle, crank insert, and when `show_hardware` is on: bearing, magnets, screw (dummy hardware) |
+| `assembly_section` | the same objects as `assembly`, each cut at the vertical mid-plane x = 0 as its own colored object |
 | `gear` with a pattern | `gear_body`, `gear_pattern_1` (+ `gear_pattern_2`) as separate objects |
 | single-part outputs (`mount`, `cap`, `crank_handle`, …) | one object |
 

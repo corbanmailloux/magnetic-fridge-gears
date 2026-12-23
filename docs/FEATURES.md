@@ -45,6 +45,7 @@ the reference below) and two new choices for `part`:
 | `"crank_handle"` | Handle of the selected `crank_style` with D-shaped blind bore and two undercut snap pockets; modeled standing on its bottom face (z = 0) = print orientation. |
 | `"crank_insert"` | Snap-in rivet; exported **lying on its D-flat** (z = 0), footprint centerd on the origin, axis along Y = print orientation. |
 | `"assembly"` | With `crank_enabled = true` the gear has the crank hole and the crank handle (selected style) + insert are shown snapped in place (handle in green, insert in purple), positioned like `Old Gear Design with Crank - Combined.step`. |
+| `"assembly_section"` | Same assembly cut at the vertical mid-plane x = 0 (keeping x ≤ 0); with the crank enabled the cut shows the crank handle and insert cross-sections in place. |
 | `"print_plate"` | With the crank enabled: compact two-row layout (footprint 85 × 124 mm for the original handle, 89 × 124 for the stubby and 91 × 124 for the hex): row 1 = gear (front face down); row 2 = mount (upright), cap (flipped top-down), crank handle (standing, selected style), crank insert (lying on its flat). With `crank_enabled = false` the original one-row layout is kept, with the gear flipped front face down. |
 
 `crank_enabled = false` (the default) turns the feature off completely: the gear,

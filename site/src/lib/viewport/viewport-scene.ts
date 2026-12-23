@@ -21,6 +21,7 @@ import {
   frameBounds,
   pickPart,
   pointerToNdc,
+  viewDirectionForTab,
   type PickedPart,
 } from './scene-model';
 import type { ThreeMfModel } from './three-mf';
@@ -115,7 +116,7 @@ export class ViewportScene {
     );
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
-    this.ground.visible = this.tab === 'assembly';
+    this.ground.visible = this.tab !== 'print-plate';
     this.scene.add(this.ground);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -154,7 +155,7 @@ export class ViewportScene {
       return;
     }
     this.tab = tab;
-    this.ground.visible = tab === 'assembly';
+    this.ground.visible = tab !== 'print-plate';
     if (this.bedGroup) {
       this.bedGroup.visible = tab === 'print-plate';
     }
@@ -239,7 +240,13 @@ export class ViewportScene {
     if (!this.modelBounds || this.disposed) {
       return;
     }
-    const { position, target } = frameBounds(this.modelBounds, this.camera.aspect);
+    const { position, target } = frameBounds(
+      this.modelBounds,
+      this.camera.aspect,
+      38,
+      1.12,
+      viewDirectionForTab(this.tab),
+    );
     this.camera.position.copy(position);
     this.controls.target.copy(target);
     this.camera.lookAt(target);

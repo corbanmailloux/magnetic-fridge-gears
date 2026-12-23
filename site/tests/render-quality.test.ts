@@ -9,6 +9,7 @@ import {
   assemblyRenderTarget,
   createRenderTarget,
   printPlateRenderTarget,
+  sectionRenderTarget,
   stableOverridesKey,
 } from '../src/lib/render/targets';
 
@@ -74,6 +75,8 @@ describe('render targets', () => {
     expect(withHardware.overrides).toEqual({ gear_teeth: 18, show_hardware: true });
     expect(withoutHardware.overrides).toEqual({ gear_teeth: 18, show_hardware: false });
     expect(withHardware.key).not.toBe(withoutHardware.key);
+    expect(sectionRenderTarget(true, overrides)).toEqual(withHardware);
+    expect(sectionRenderTarget(false, overrides)).toEqual(withoutHardware);
     expect(printPlateRenderTarget(overrides)).toEqual({
       key: createRenderTarget(overrides).key,
       overrides: { gear_teeth: 18 },
