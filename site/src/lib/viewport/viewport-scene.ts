@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ViewportTab } from '../url-state';
 import {
+  currentThemeName,
+  viewportThemeForName,
+  watchTheme,
+  type ThemeName,
+  type ViewportTheme,
+} from '../theme';
+import {
+  applyPrintPlateBedTheme,
   computePlateBedLayout,
   createPrintPlateBed,
   type PlateBedLayout,
@@ -17,7 +25,6 @@ import {
 } from './scene-model';
 import type { ThreeMfModel } from './three-mf';
 
-const BACKGROUND_COLOR = 0xf5f6f8;
 const DRAG_CLICK_TOLERANCE_PX = 5;
 
 export interface ViewportPartHighlight {
@@ -44,7 +51,9 @@ export class ViewportScene {
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
   private readonly onPartHighlightChange: (part: ViewportPartHighlight | null) => void;
+  private readonly unwatchTheme: () => void;
 
+  private theme: ViewportTheme;
   private tab: ViewportTab;
   private modelGroup: THREE.Group | null = null;
   private bedGroup: THREE.Group | null = null;
@@ -63,12 +72,12 @@ export class ViewportScene {
     this.onPartHighlightChange = options.onPartHighlightChange ?? (() => {});
     const size = this.containerSize();
 
+    this.theme = viewportThemeForName(currentThemeName());
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setClearColor(BACKGROUND_COLOR, 1);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.display = 'block';
@@ -77,15 +86,19 @@ export class ViewportScene {
     this.renderer.setSize(size.width, size.height, false);
     container.append(this.renderer.domElement);
 
-    this.scene.background = new THREE.Color(BACKGROUND_COLOR);
+    this.scene.background = new THREE.Color(this.theme.background);
 
     this.camera = new THREE.PerspectiveCamera(38, size.width / size.height, 0.1, 10_000);
     this.camera.position.set(0, 80, 140);
 
-    this.hemisphereLight = new THREE.HemisphereLight(0xffffff, 0xd4cec2, 1.3);
+    this.hemisphereLight = new THREE.HemisphereLight(
+      this.theme.hemisphereSky,
+      this.theme.hemisphereGround,
+      this.theme.hemisphereIntensity,
+    );
     this.scene.add(this.hemisphereLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    this.keyLight = new THREE.DirectionalLight(this.theme.keyColor, this.theme.keyIntensity);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(2048, 2048);
     this.keyLight.shadow.bias = -0.0004;
@@ -93,12 +106,12 @@ export class ViewportScene {
     this.keyLight.shadow.radius = 4;
     this.scene.add(this.keyLight, this.keyLight.target);
 
-    this.fillLight = new THREE.DirectionalLight(0xfff0dc, 0.6);
+    this.fillLight = new THREE.DirectionalLight(this.theme.fillColor, this.theme.fillIntensity);
     this.scene.add(this.fillLight, this.fillLight.target);
 
     this.ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
-      new THREE.ShadowMaterial({ opacity: 0.18 }),
+      new THREE.ShadowMaterial({ opacity: this.theme.groundShadowOpacity }),
     );
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
@@ -122,7 +135,18 @@ export class ViewportScene {
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(container);
+    this.applyTheme();
+    this.unwatchTheme = watchTheme((name) => this.setTheme(name));
     this.animationFrame = requestAnimationFrame(this.tick);
+  }
+
+  /** Switch viewport colors to the named theme and redraw immediately. */
+  setTheme(name: ThemeName): void {
+    if (this.disposed) {
+      return;
+    }
+    this.theme = viewportThemeForName(name);
+    this.applyTheme();
   }
 
   setTab(tab: ViewportTab): void {
@@ -236,6 +260,7 @@ export class ViewportScene {
       return;
     }
     this.disposed = true;
+    this.unwatchTheme?.();
     cancelAnimationFrame(this.animationFrame);
     this.resizeObserver.disconnect();
     const canvas = this.renderer.domElement;
@@ -254,6 +279,21 @@ export class ViewportScene {
     this.ground.material.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
+  }
+
+  private applyTheme(): void {
+    this.renderer.setClearColor(this.theme.background, 1);
+    (this.scene.background as THREE.Color).setHex(this.theme.background);
+    this.hemisphereLight.color.setHex(this.theme.hemisphereSky);
+    this.hemisphereLight.groundColor.setHex(this.theme.hemisphereGround);
+    this.hemisphereLight.intensity = this.theme.hemisphereIntensity;
+    this.keyLight.color.setHex(this.theme.keyColor);
+    this.keyLight.intensity = this.theme.keyIntensity;
+    this.fillLight.color.setHex(this.theme.fillColor);
+    this.fillLight.intensity = this.theme.fillIntensity;
+    this.ground.material.opacity = this.theme.groundShadowOpacity;
+    applyPrintPlateBedTheme(this.bedGroup, this.theme);
+    this.updatePartHighlight();
   }
 
   private readonly tick = (): void => {
@@ -341,7 +381,10 @@ export class ViewportScene {
     this.hoveredPart = null;
     this.selectedPart = null;
     this.pointerDownPosition = null;
-    applyPartHighlight(this.modelGroup, null);
+    applyPartHighlight(this.modelGroup, null, {
+      emissive: this.theme.highlightEmissive,
+      intensity: this.theme.highlightIntensity,
+    });
     if (this.renderer) {
       this.renderer.domElement.style.cursor = '';
     }
@@ -359,7 +402,7 @@ export class ViewportScene {
       minZ: bounds.min.z,
       maxZ: bounds.max.z,
     });
-    const bed = createPrintPlateBed(layout);
+    const bed = createPrintPlateBed(layout, this.theme);
     bed.position.y = bounds.min.y - 0.05;
     bed.visible = this.tab === 'print-plate';
     this.scene.add(bed);

@@ -10,10 +10,19 @@
     loading: boolean;
     statusMessage: string;
     errorMessage: string;
+    rendererReady: boolean;
     onTabChange: (tab: ViewportTab) => void;
   }
 
-  let { activeTab, model, loading, statusMessage, errorMessage, onTabChange }: Props = $props();
+  let {
+    activeTab,
+    model,
+    loading,
+    statusMessage,
+    errorMessage,
+    rendererReady,
+    onTabChange,
+  }: Props = $props();
 
   const tabLabels: Record<ViewportTab, string> = {
     assembly: 'Assembly',
@@ -161,7 +170,10 @@
     <div class="overlay">
       <div class="overlay-card" role="status">
         <span class="spinner" aria-hidden="true"></span>
-        <span>{statusMessage}</span>
+        <span class="overlay-title">{statusMessage}</span>
+        {#if !rendererReady}
+          <span class="overlay-detail">Preparing the OpenSCAD WebAssembly renderer…</span>
+        {/if}
       </div>
     </div>
   {/if}
@@ -205,7 +217,7 @@
     padding: 0.2rem;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--glass-bg);
     box-shadow: var(--shadow-sm);
     backdrop-filter: blur(6px);
   }
@@ -226,18 +238,18 @@
   }
 
   .view-tab:hover:not(.active) {
-    background: rgba(31, 41, 51, 0.06);
+    background: var(--hover-bg);
     color: var(--text);
   }
 
   .view-tab.active {
     background: var(--accent);
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(201, 106, 27, 0.28);
+    color: var(--accent-contrast);
+    box-shadow: 0 2px 6px var(--accent-glow-strong);
   }
 
   .view-tab:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -253,9 +265,9 @@
     gap: 0.08rem;
     max-width: min(26rem, calc(100% - 2rem));
     padding: 0.45rem 0.9rem;
-    border: 1px solid #f0d9c0;
+    border: 1px solid var(--accent-border);
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--glass-strong);
     box-shadow: var(--shadow-md);
     text-align: center;
     pointer-events: none;
@@ -283,7 +295,7 @@
     z-index: 2;
     padding: 0.3rem 0.6rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--hint-bg);
     color: var(--muted);
     font-size: 0.74rem;
     pointer-events: none;
@@ -297,7 +309,7 @@
     padding: 0.5rem 0.85rem;
     border: 1px solid var(--border-strong);
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.94);
+    background: var(--glass-strong);
     color: var(--text);
     font-size: 0.8rem;
     font-weight: 600;
@@ -312,7 +324,7 @@
   .reset-button:hover:not(:disabled) {
     border-color: var(--accent);
     color: var(--accent-strong);
-    background: #ffffff;
+    background: var(--panel);
   }
 
   .reset-button:disabled {
@@ -330,7 +342,7 @@
     padding: 0.4rem 0.75rem;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.94);
+    background: var(--glass-strong);
     color: var(--muted);
     font-size: 0.78rem;
     text-align: center;
@@ -339,8 +351,8 @@
   }
 
   .status-pill.error {
-    border-color: #f0c2bd;
-    background: #fff5f4;
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
     color: var(--danger);
   }
 
@@ -352,7 +364,7 @@
     align-items: center;
     justify-content: center;
     padding: 1.5rem;
-    background: rgba(245, 246, 248, 0.74);
+    background: var(--overlay-bg);
     backdrop-filter: blur(2px);
   }
 
@@ -360,12 +372,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.65rem;
+    justify-content: center;
+    gap: 0.55rem;
+    min-width: min(19rem, 100%);
+    min-height: 7.5rem;
     max-width: 22rem;
     padding: 1.15rem 1.35rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: #ffffff;
+    background: var(--panel);
     color: var(--muted);
     font-size: 0.85rem;
     text-align: center;
@@ -373,12 +388,22 @@
     box-shadow: var(--shadow-md);
   }
 
+  .overlay-title {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .overlay-detail {
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
   .overlay-card strong {
     color: var(--text);
   }
 
   .error-card {
-    border-color: #f0c2bd;
+    border-color: var(--danger-border);
     color: var(--danger);
   }
 
@@ -400,6 +425,25 @@
   @media (max-width: 560px) {
     .viewport-hint {
       display: none;
+    }
+
+    .view-tabs {
+      top: 0.65rem;
+      left: 0.65rem;
+    }
+
+    .status-pill {
+      top: 3.35rem;
+      max-width: calc(100% - 1.3rem);
+    }
+
+    .part-label {
+      bottom: 3.3rem;
+    }
+
+    .reset-button {
+      right: 0.65rem;
+      bottom: 0.65rem;
     }
   }
 

@@ -90,11 +90,22 @@ export function disposeObject3D(root: Object3D): void {
   });
 }
 
+export interface PartHighlightStyle {
+  emissive?: number;
+  intensity?: number;
+}
+
 /** Apply an emissive highlight to the mesh for the active 3MF object, or clear it. */
-export function applyPartHighlight(root: Object3D | null, partId: string | null): void {
+export function applyPartHighlight(
+  root: Object3D | null,
+  partId: string | null,
+  style: PartHighlightStyle = {},
+): void {
   if (!root) {
     return;
   }
+  const emissive = style.emissive ?? PART_HIGHLIGHT_EMISSIVE;
+  const intensity = style.intensity ?? 0.55;
   root.traverse((object) => {
     if (!(object instanceof Mesh)) {
       return;
@@ -107,8 +118,8 @@ export function applyPartHighlight(root: Object3D | null, partId: string | null)
       if (!(material instanceof MeshStandardMaterial)) {
         continue;
       }
-      material.emissive.setHex(highlighted ? PART_HIGHLIGHT_EMISSIVE : 0x000000);
-      material.emissiveIntensity = highlighted ? 0.55 : 0;
+      material.emissive.setHex(highlighted ? emissive : 0x000000);
+      material.emissiveIntensity = highlighted ? intensity : 0;
     }
   });
 }

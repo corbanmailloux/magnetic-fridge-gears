@@ -105,10 +105,14 @@
 <style>
   .controls {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 0.875rem;
+    width: 100%;
+    min-width: 0;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding-right: 0.1rem;
   }
 
@@ -121,8 +125,8 @@
   }
 
   .export-panel {
-    border-color: #efd7bd;
-    background: linear-gradient(180deg, #fffaf4 0%, #ffffff 70%);
+    border-color: var(--accent-panel-border);
+    background: linear-gradient(180deg, var(--export-from) 0%, var(--export-to) 70%);
   }
 
   .panel-heading {
@@ -144,7 +148,7 @@
 
   .tag {
     padding: 0.2rem 0.5rem;
-    border: 1px solid #f0d9c0;
+    border: 1px solid var(--accent-border);
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--accent-strong);
@@ -160,7 +164,7 @@
   }
 
   .panel-copy.muted {
-    color: #7b8494;
+    color: var(--panel-muted);
   }
 
   .download-button {
@@ -170,12 +174,12 @@
     border: 0;
     border-radius: 11px;
     background: var(--accent);
-    color: #ffffff;
+    color: var(--accent-contrast);
     font-size: 0.95rem;
     font-weight: 650;
     letter-spacing: 0.01em;
     cursor: pointer;
-    box-shadow: 0 7px 18px rgba(201, 106, 27, 0.24);
+    box-shadow: 0 7px 18px var(--accent-glow);
     transition:
       background 0.16s ease,
       transform 0.1s ease,
@@ -183,8 +187,8 @@
   }
 
   .download-button:hover:not(:disabled) {
-    background: var(--accent-strong);
-    box-shadow: 0 8px 20px rgba(169, 79, 13, 0.28);
+    background: var(--accent-hover);
+    box-shadow: 0 8px 20px var(--accent-glow-strong);
   }
 
   .download-button:active:not(:disabled) {
@@ -202,8 +206,8 @@
   }
 
   .error-panel {
-    border-color: #f0c2bd;
-    background: #fff5f4;
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
   }
 
   .error-panel .panel-heading {
@@ -211,7 +215,7 @@
   }
 
   .error-panel .panel-heading h2 {
-    color: #9f2f25;
+    color: var(--danger-heading);
   }
 
   .error-message {
@@ -249,6 +253,10 @@
     opacity: 0;
   }
 
+  .toggle input:focus-visible {
+    outline: none;
+  }
+
   .track {
     position: relative;
     flex: 0 0 auto;
@@ -256,7 +264,7 @@
     height: 1.4rem;
     margin-top: 0.05rem;
     border-radius: 999px;
-    background: #d5dbe3;
+    background: var(--toggle-off);
     transition: background 0.16s ease;
   }
 
@@ -268,8 +276,8 @@
     width: 1.1rem;
     height: 1.1rem;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.28);
+    background: var(--toggle-knob);
+    box-shadow: var(--toggle-knob-shadow);
     transition: transform 0.16s ease;
   }
 
@@ -282,7 +290,7 @@
   }
 
   .toggle input:focus-visible + .track {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 

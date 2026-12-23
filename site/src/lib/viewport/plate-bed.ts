@@ -8,6 +8,10 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
 } from 'three';
+import {
+  LIGHT_VIEWPORT_THEME,
+  type ViewportTheme,
+} from '../theme';
 
 export const PRINT_PLATE_GRID_SPACING_MM = 10;
 export const PRINT_PLATE_BED_MARGIN_MM = 20;
@@ -98,17 +102,20 @@ export function createPlateGridPositions(layout: PlateBedLayout): Float32Array {
 }
 
 /**
- * Create the virtual print bed: a light bed surface that receives soft
- * shadows with a 10 mm grid on top.
+ * Create the virtual print bed: a bed surface that receives soft shadows with
+ * a 10 mm grid on top, colored for the active theme.
  */
-export function createPrintPlateBed(layout: PlateBedLayout): Group {
+export function createPrintPlateBed(
+  layout: PlateBedLayout,
+  theme: ViewportTheme = LIGHT_VIEWPORT_THEME,
+): Group {
   const group = new Group();
   group.name = 'print-plate-bed';
 
   const surface = new Mesh(
     new PlaneGeometry(layout.width, layout.depth),
     new MeshStandardMaterial({
-      color: 0xe9edf2,
+      color: theme.bedSurface,
       roughness: 0.94,
       metalness: 0,
     }),
@@ -127,9 +134,9 @@ export function createPrintPlateBed(layout: PlateBedLayout): Group {
   const grid = new LineSegments(
     gridGeometry,
     new LineBasicMaterial({
-      color: 0xb8c2cf,
+      color: theme.bedGrid,
       transparent: true,
-      opacity: 0.85,
+      opacity: theme.bedGridOpacity,
     }),
   );
   grid.name = 'print-plate-grid';
@@ -137,4 +144,31 @@ export function createPrintPlateBed(layout: PlateBedLayout): Group {
   group.add(grid);
 
   return group;
+}
+
+/** Update an existing print bed's surface and grid colors for a theme. */
+export function applyPrintPlateBedTheme(
+  bed: Group | null,
+  theme: ViewportTheme,
+): void {
+  if (!bed) {
+    return;
+  }
+  bed.traverse((object) => {
+    if (
+      object instanceof Mesh &&
+      object.name === 'print-plate-bed-surface' &&
+      object.material instanceof MeshStandardMaterial
+    ) {
+      object.material.color.setHex(theme.bedSurface);
+    }
+    if (
+      object instanceof LineSegments &&
+      object.name === 'print-plate-grid' &&
+      object.material instanceof LineBasicMaterial
+    ) {
+      object.material.color.setHex(theme.bedGrid);
+      object.material.opacity = theme.bedGridOpacity;
+    }
+  });
 }

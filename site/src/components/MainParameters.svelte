@@ -290,7 +290,7 @@
     width: 5.8rem;
     border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: #ffffff;
+    background: var(--field-bg);
     transition:
       border-color 0.14s ease,
       box-shadow 0.14s ease;
@@ -298,7 +298,7 @@
 
   .number-wrap:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(201, 106, 27, 0.16);
+    box-shadow: 0 0 0 2px var(--focus-soft);
   }
 
   .number-input {
@@ -327,7 +327,7 @@
     padding: 0.46rem 0.6rem;
     border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: #ffffff;
+    background: var(--field-bg);
     color: var(--text);
     font: inherit;
     font-size: 0.82rem;
@@ -335,7 +335,7 @@
   }
 
   .select-control:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
 
@@ -345,7 +345,7 @@
     padding: 0.18rem;
     border: 1px solid var(--border);
     border-radius: 9px;
-    background: #f3f5f8;
+    background: var(--control-bg);
   }
 
   .segment {
@@ -382,13 +382,13 @@
   }
 
   .segment.active span {
-    background: #ffffff;
+    background: var(--control-active-bg);
     color: var(--accent-strong);
-    box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+    box-shadow: var(--control-shadow);
   }
 
   .segment input:focus-visible + span {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
 
@@ -404,7 +404,7 @@
     padding: 0;
     border: 1px solid var(--border-strong);
     border-radius: 7px;
-    background: #ffffff;
+    background: var(--field-bg);
     cursor: pointer;
   }
 
@@ -440,6 +440,10 @@
     opacity: 0;
   }
 
+  .toggle input:focus-visible {
+    outline: none;
+  }
+
   .track {
     position: relative;
     flex: 0 0 auto;
@@ -447,7 +451,7 @@
     height: 1.4rem;
     margin-top: 0.05rem;
     border-radius: 999px;
-    background: #d5dbe3;
+    background: var(--toggle-off);
     transition: background 0.16s ease;
   }
 
@@ -459,8 +463,8 @@
     width: 1.1rem;
     height: 1.1rem;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.28);
+    background: var(--toggle-knob);
+    box-shadow: var(--toggle-knob-shadow);
     transition: transform 0.16s ease;
   }
 
@@ -473,7 +477,7 @@
   }
 
   .toggle input:focus-visible + .track {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 

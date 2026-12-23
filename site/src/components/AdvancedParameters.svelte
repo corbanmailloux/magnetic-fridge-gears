@@ -177,7 +177,7 @@
   }
 
   summary:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -220,7 +220,7 @@
     min-width: 1.35rem;
     padding: 0.08rem 0.4rem;
     border-radius: 999px;
-    background: #f3f5f8;
+    background: var(--control-bg);
     color: var(--muted);
     font-size: 0.68rem;
     font-weight: 650;
@@ -260,7 +260,7 @@
     width: 6.8rem;
     border: 1px solid var(--border-strong);
     border-radius: 7px;
-    background: #ffffff;
+    background: var(--field-bg);
     transition:
       border-color 0.14s ease,
       box-shadow 0.14s ease;
@@ -268,7 +268,7 @@
 
   .number-wrap:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(201, 106, 27, 0.16);
+    box-shadow: 0 0 0 2px var(--focus-soft);
   }
 
   .number-input {
@@ -299,7 +299,7 @@
     padding: 0.32rem 0.45rem;
     border: 1px solid var(--border-strong);
     border-radius: 7px;
-    background: #ffffff;
+    background: var(--field-bg);
     color: var(--text);
     font: inherit;
     font-size: 0.78rem;
@@ -307,7 +307,7 @@
   }
 
   .select-control:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
 
@@ -332,13 +332,17 @@
     cursor: pointer;
   }
 
+  .toggle-control input:focus-visible {
+    outline: none;
+  }
+
   .track {
     position: relative;
     flex: 0 0 auto;
     width: 2.15rem;
     height: 1.25rem;
     border-radius: 999px;
-    background: #d5dbe3;
+    background: var(--toggle-off);
     transition: background 0.16s ease;
   }
 
@@ -350,8 +354,8 @@
     width: 0.95rem;
     height: 0.95rem;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.28);
+    background: var(--toggle-knob);
+    box-shadow: var(--toggle-knob-shadow);
     transition: transform 0.16s ease;
   }
 
@@ -364,7 +368,7 @@
   }
 
   .toggle-control input:focus-visible + .track {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 

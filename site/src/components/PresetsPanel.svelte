@@ -84,7 +84,7 @@
 
   .tag {
     padding: 0.2rem 0.5rem;
-    border: 1px solid #f0d9c0;
+    border: 1px solid var(--accent-border);
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--accent-strong);
@@ -117,7 +117,7 @@
     padding: 0;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: #ffffff;
+    background: var(--field-bg);
     overflow: hidden;
     text-align: left;
     cursor: pointer;
@@ -141,11 +141,11 @@
   .preset-card.active {
     border-color: var(--accent);
     background: var(--accent-soft);
-    box-shadow: 0 0 0 2px rgba(201, 106, 27, 0.22);
+    box-shadow: 0 0 0 2px var(--accent-glow);
   }
 
   .preset-card:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -153,12 +153,12 @@
     display: block;
     aspect-ratio: 4 / 3;
     border-bottom: 1px solid var(--border);
-    background: #f5f6f8;
+    background: var(--thumb-bg);
   }
 
   .preset-card.active .preset-thumb {
-    border-bottom-color: #f0d9c0;
-    background: #fffaf4;
+    border-bottom-color: var(--accent-border);
+    background: var(--active-thumb-bg);
   }
 
   .preset-thumb img {

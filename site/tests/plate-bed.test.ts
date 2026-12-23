@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { LineSegments, Mesh } from 'three';
+import { LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial } from 'three';
 import {
+  applyPrintPlateBedTheme,
   computePlateBedLayout,
   createPlateGridPositions,
   createPrintPlateBed,
   PRINT_PLATE_BED_MARGIN_MM,
   PRINT_PLATE_GRID_SPACING_MM,
 } from '../src/lib/viewport/plate-bed';
+import { DARK_VIEWPORT_THEME, LIGHT_VIEWPORT_THEME } from '../src/lib/theme';
 
 describe('computePlateBedLayout', () => {
   it('pads the model bounds and snaps the bed to 10 mm grid lines', () => {
@@ -89,6 +91,32 @@ describe('createPrintPlateBed', () => {
     expect(gridPosition.count).toBe(positionsCount(layout));
     expect(group.position.x).toBe(0);
     expect(group.position.z).toBe(0);
+  });
+
+  it('uses and updates theme colors for the bed surface and grid', () => {
+    const layout = computePlateBedLayout({ minX: 0, maxX: 20, minZ: 0, maxZ: 10 });
+    const group = createPrintPlateBed(layout, DARK_VIEWPORT_THEME);
+
+    let surface: Mesh | null = null;
+    let grid: LineSegments | null = null;
+    group.traverse((object) => {
+      if (object instanceof Mesh) {
+        surface = object;
+      }
+      if (object instanceof LineSegments) {
+        grid = object;
+      }
+    });
+    const surfaceMaterial = surface!.material as MeshStandardMaterial;
+    const gridMaterial = grid!.material as LineBasicMaterial;
+    expect(surfaceMaterial.color.getHex()).toBe(DARK_VIEWPORT_THEME.bedSurface);
+    expect(gridMaterial.color.getHex()).toBe(DARK_VIEWPORT_THEME.bedGrid);
+    expect(gridMaterial.opacity).toBe(DARK_VIEWPORT_THEME.bedGridOpacity);
+
+    applyPrintPlateBedTheme(group, LIGHT_VIEWPORT_THEME);
+    expect(surfaceMaterial.color.getHex()).toBe(LIGHT_VIEWPORT_THEME.bedSurface);
+    expect(gridMaterial.color.getHex()).toBe(LIGHT_VIEWPORT_THEME.bedGrid);
+    expect(gridMaterial.opacity).toBe(LIGHT_VIEWPORT_THEME.bedGridOpacity);
   });
 });
 

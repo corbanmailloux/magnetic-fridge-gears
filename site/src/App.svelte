@@ -35,8 +35,16 @@
   } from './lib/render/render-errors';
   import type { ThreeMfModel } from './lib/viewport/three-mf';
   import type { Preset } from './lib/presets/presets';
+  import {
+    isCompactLayout,
+    isHeavyConfiguration,
+    layoutModeForWidth,
+    shouldStartControlsOpen,
+  } from './lib/responsive';
 
   const initialSearch = typeof window === 'undefined' ? '' : window.location.search;
+  const initialWidth = typeof window === 'undefined' ? 1280 : window.innerWidth;
+  const initialLayoutMode = layoutModeForWidth(initialWidth);
 
   let activeTab = $state<ViewportTab>(
     typeof window === 'undefined' ? 'assembly' : tabFromSearch(initialSearch),
@@ -44,6 +52,10 @@
   let showHardware = $state(true);
   let parameterValues = $state<ParameterValues>(parseParameterValues(initialSearch));
   let renderErrors = $state<RenderErrorState>(initialRenderErrorState);
+  let viewportWidth = $state(initialWidth);
+  let controlsOpen = $state(shouldStartControlsOpen(initialLayoutMode));
+  let rendererReady = $state(false);
+  let activeLayoutMode = initialLayoutMode;
 
   const configurationKey = $derived(
     printPlateRenderTarget(parameterOverrides(parameterValues)).key,
@@ -155,7 +167,16 @@
   const loading = $derived(activeTab === 'assembly' ? assemblyLoading : printPlateLoading);
   const errorMessage = $derived(renderErrorMessage(renderErrors, configurationKey));
   const downloadBlocked = $derived(isDownloadBlocked(renderErrors));
-  const statusMessage = $derived(activeTab === 'assembly' ? assemblyStatus : printPlateStatus);
+  const layoutMode = $derived(layoutModeForWidth(viewportWidth));
+  const compactLayout = $derived(isCompactLayout(layoutMode));
+  const heavyConfiguration = $derived(isHeavyConfiguration(parameterValues));
+  const statusMessage = $derived(
+    !rendererReady && activeModel === null && loading
+      ? 'Loading renderer…'
+      : activeTab === 'assembly'
+        ? assemblyStatus
+        : printPlateStatus,
+  );
 
   function ensureTabLoaded(tab: ViewportTab): void {
     const overrides = parameterOverrides(parameterValues);
@@ -244,6 +265,19 @@
     }
   }
 
+  function toggleControls(): void {
+    controlsOpen = !controlsOpen;
+  }
+
+  function handleWindowResize(): void {
+    viewportWidth = window.innerWidth;
+    const nextMode = layoutModeForWidth(viewportWidth);
+    if (nextMode !== activeLayoutMode) {
+      activeLayoutMode = nextMode;
+      controlsOpen = shouldStartControlsOpen(nextMode);
+    }
+  }
+
   function handlePopState(): void {
     const tab = tabFromSearch(window.location.search);
     const nextValues = parseParameterValues(window.location.search);
@@ -319,11 +353,23 @@
   }
 
   onMount(() => {
+    void client
+      .init()
+      .catch(() => {
+        // Render errors surface through the scheduler; keep the state transition.
+      })
+      .finally(() => {
+        if (!disposed) {
+          rendererReady = true;
+        }
+      });
     ensureTabLoaded(activeTab);
     window.addEventListener('popstate', handlePopState);
+    window.addEventListener('resize', handleWindowResize);
     return () => {
       disposed = true;
       window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('resize', handleWindowResize);
       assemblyScheduler.dispose();
       printPlateScheduler.dispose();
       client.dispose();
@@ -361,21 +407,78 @@
       {loading}
       {statusMessage}
       {errorMessage}
+      {rendererReady}
       onTabChange={handleTabChange}
     />
-    <ControlsPanel
-      {activeTab}
-      {showHardware}
-      {downloadNote}
-      {downloading}
-      downloadBlocked={downloadBlocked}
-      designRuleError={errorMessage}
-      {parameterValues}
-      onShowHardwareChange={handleHardwareChange}
-      onParameterChange={handleParameterChange}
-      onPresetSelect={handlePresetSelect}
-      onDownload={handleDownload}
-    />
+    <div class="controls-column">
+      {#if compactLayout && heavyConfiguration}
+        <aside class="mobile-notice" aria-label="Performance notice">
+          <strong>Heavy configuration</strong>
+          <span>
+            Previews may be slow on this device. Download 3MF still exports full detail.
+          </span>
+        </aside>
+      {/if}
+      {#if compactLayout}
+        <div class="controls-toolbar">
+          <button
+            type="button"
+            class="controls-toggle"
+            aria-expanded={controlsOpen}
+            aria-controls="controls-panel"
+            onclick={toggleControls}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              {#if controlsOpen}
+                <path d="M3.5 6.5 8 11l4.5-4.5" />
+              {:else}
+                <path d="M3.5 9.5 8 5l4.5 4.5" />
+              {/if}
+            </svg>
+            {controlsOpen ? 'Hide controls' : 'Controls'}
+          </button>
+          {#if !controlsOpen}
+            <button
+              type="button"
+              class="mobile-download"
+              onclick={handleDownload}
+              disabled={downloading || downloadBlocked}
+              aria-busy={downloading}
+              aria-describedby={errorMessage ? 'design-rule-error-mobile' : undefined}
+            >
+              {downloading ? 'Preparing 3MF…' : 'Download 3MF'}
+            </button>
+          {/if}
+        </div>
+        {#if !controlsOpen && downloadNote}
+          <p class="mobile-download-note" role="status">{downloadNote}</p>
+        {/if}
+        {#if !controlsOpen && errorMessage}
+          <p class="mobile-error-note" id="design-rule-error-mobile" role="alert">
+            {errorMessage}
+          </p>
+        {/if}
+      {/if}
+      <div
+        id="controls-panel"
+        class="controls-region"
+        hidden={compactLayout && !controlsOpen}
+      >
+        <ControlsPanel
+          {activeTab}
+          {showHardware}
+          {downloadNote}
+          {downloading}
+          downloadBlocked={downloadBlocked}
+          designRuleError={errorMessage}
+          {parameterValues}
+          onShowHardwareChange={handleHardwareChange}
+          onParameterChange={handleParameterChange}
+          onPresetSelect={handlePresetSelect}
+          onDownload={handleDownload}
+        />
+      </div>
+    </div>
   </main>
 </div>
 
@@ -394,7 +497,7 @@
     gap: 1rem;
     padding: 0.8rem 1.5rem;
     border-bottom: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.78);
+    background: var(--topbar-bg);
     backdrop-filter: blur(8px);
   }
 
@@ -415,7 +518,7 @@
     border-radius: 9px;
     background: var(--accent-soft);
     color: var(--accent-strong);
-    border: 1px solid #f0d9c0;
+    border: 1px solid var(--accent-border);
   }
 
   .brand h1 {
@@ -437,7 +540,9 @@
   .render-status {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.45rem;
+    min-width: 10rem;
     color: var(--muted);
     font-size: 0.78rem;
     white-space: nowrap;
@@ -468,19 +573,163 @@
     padding: 1rem 1.5rem 1.5rem;
   }
 
-  @media (max-width: 900px) {
+  .controls-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .controls-region {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .controls-region[hidden] {
+    display: none;
+  }
+
+  .controls-toolbar {
+    display: none;
+  }
+
+  .controls-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex: 0 0 auto;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .controls-toggle:hover {
+    border-color: var(--focus-ring);
+    color: var(--accent-strong);
+  }
+
+  .mobile-download {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.55rem 0.85rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.82rem;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: 0 5px 14px var(--accent-glow);
+  }
+
+  .mobile-download:disabled {
+    cursor: not-allowed;
+    opacity: 0.72;
+    box-shadow: none;
+  }
+
+  .mobile-notice,
+  .mobile-error-note,
+  .mobile-download-note {
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--accent-border);
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 0.74rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.4rem;
+  }
+
+  .mobile-notice strong {
+    font-weight: 700;
+  }
+
+  .mobile-error-note {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  @media (max-width: 960px) {
     .topbar {
       padding: 0.75rem 1rem;
     }
 
-    .render-status {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(160px, 1fr) auto;
+      gap: 0.6rem;
+      padding: 0.75rem 1rem 1rem;
+    }
+
+    .controls-region {
+      max-height: min(48dvh, 520px);
+      overflow: hidden;
+    }
+
+    .controls-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .controls-toggle {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .topbar {
+      gap: 0.6rem;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .brand p {
       display: none;
     }
 
+    .brand h1 {
+      font-size: 0.95rem;
+    }
+
+    .brand-mark {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .render-status {
+      min-width: 0;
+      max-width: 46%;
+      font-size: 0.7rem;
+      white-space: normal;
+      text-align: right;
+      line-height: 1.2;
+    }
+
     .workspace {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(360px, 1fr) auto;
-      padding: 0.75rem 1rem 1rem;
+      padding: 0.5rem 0.75rem 0.75rem;
+    }
+
+    .controls-region {
+      max-height: min(52dvh, 460px);
     }
   }
 </style>
