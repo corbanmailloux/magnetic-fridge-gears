@@ -1,15 +1,28 @@
 <script lang="ts">
   import type { ViewportTab } from '../lib/url-state';
+  import type { ParameterValue } from '../lib/openscad/types';
+  import type { ParameterValues } from '../lib/parameters/metadata';
+  import MainParameters from './MainParameters.svelte';
 
   interface Props {
     activeTab: ViewportTab;
     showHardware: boolean;
     downloadNote: string;
+    parameterValues: ParameterValues;
     onShowHardwareChange: (value: boolean) => void;
+    onParameterChange: (name: string, value: ParameterValue) => void;
     onDownload: () => void;
   }
 
-  let { activeTab, showHardware, downloadNote, onShowHardwareChange, onDownload }: Props = $props();
+  let {
+    activeTab,
+    showHardware,
+    downloadNote,
+    parameterValues,
+    onShowHardwareChange,
+    onParameterChange,
+    onDownload,
+  }: Props = $props();
 
   function handleHardwareToggle(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
@@ -48,14 +61,7 @@
     {/if}
   </section>
 
-  <section class="panel">
-    <div class="panel-heading">
-      <h2>Parameters</h2>
-    </div>
-    <p class="panel-copy muted">
-      Gear, mount, cap, face pattern, finger hole, and crank controls will appear here.
-    </p>
-  </section>
+  <MainParameters values={parameterValues} onChange={onParameterChange} />
 </aside>
 
 <style>

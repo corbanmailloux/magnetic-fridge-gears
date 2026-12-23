@@ -1,0 +1,124 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parseGeneratorParameters } from '../src/lib/parameters/parser';
+import fixture from './generator-parameters.fixture.json';
+
+const generatorSource = readFileSync(
+  new URL('../../magnet_gear_generator.scad', import.meta.url),
+  'utf8',
+);
+
+describe('parseGeneratorParameters', () => {
+  it('extracts every exposed Customizer parameter with default, description and enum options', () => {
+    const parsed = parseGeneratorParameters(generatorSource);
+
+    expect(parsed.groups).toEqual([
+      'Part',
+      'Mount - Base',
+      'Mount - Center Post',
+      'Bearing',
+      'Gear',
+      'Cap',
+      'Features - Pattern',
+      'Features - Crank',
+      'Features - Finger Hole',
+    ]);
+    expect(parsed.parameters).toEqual(fixture);
+    expect(parsed.parameters).toHaveLength(50);
+  });
+
+  it('sees every assignment in the exposed section of the real generator', () => {
+    const visibleSource = generatorSource.split('/* [Hidden] */')[0];
+    const exposedNames = [...visibleSource.matchAll(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)].map(
+      (match) => match[1],
+    );
+    const parsed = parseGeneratorParameters(generatorSource);
+
+    expect(parsed.parameters.map((parameter) => parameter.name)).toEqual(exposedNames);
+    expect(parsed.parameters.every((parameter) => parameter.description.length > 0)).toBe(true);
+    for (const parameter of parsed.parameters) {
+      if (parameter.enumOptions) {
+        expect(parameter.enumOptions).toContain(parameter.defaultValue);
+      }
+      expect(parameter.type).toBe(
+        typeof parameter.defaultValue === 'number'
+          ? 'number'
+          : typeof parameter.defaultValue === 'boolean'
+            ? 'boolean'
+            : 'string',
+      );
+    }
+  });
+
+  it('keeps key main parameter metadata aligned with the generator contract', () => {
+    const parsed = parseGeneratorParameters(generatorSource);
+    const byName = new Map(parsed.parameters.map((parameter) => [parameter.name, parameter]));
+
+    expect(byName.get('gear_teeth')?.defaultValue).toBe(15);
+    expect(byName.get('gear_thickness')?.defaultValue).toBe(10);
+    expect(byName.get('gear_pattern')).toMatchObject({
+      defaultValue: 'none',
+      enumOptions: [
+        'none',
+        'spiral',
+        'radioactive',
+        'eccentric',
+        'pinwheel',
+        'sunburst',
+        'rosette',
+        'cog',
+      ],
+    });
+    expect(byName.get('gear_pattern_depth')?.defaultValue).toBe(0.8);
+    expect(byName.get('pattern_body_preview_color')?.defaultValue).toBe('#3d7fb8');
+    expect(byName.get('pattern_color_1_preview_color')?.defaultValue).toBe('#f2a65a');
+    expect(byName.get('pattern_color_2_preview_color')?.defaultValue).toBe('#f4f1de');
+    expect(byName.get('crank_enabled')?.defaultValue).toBe(false);
+    expect(byName.get('crank_style')).toMatchObject({
+      defaultValue: 'original',
+      enumOptions: ['original', 'stubby', 'hex'],
+    });
+    expect(byName.get('finger_hole_enabled')?.defaultValue).toBe(false);
+    expect(byName.get('finger_hole_count')?.defaultValue).toBe(1);
+    expect(byName.get('finger_hole_diameter')?.defaultValue).toBe(15);
+  });
+
+  it('ignores hidden parameters and throws on unparsed exposed syntax', () => {
+    const source = `/* [Gear] */
+// Number of teeth
+gear_teeth = 15;
+/* [Hidden] */
+// Hidden value
+secret = 4;
+derived = secret * 2;
+`;
+    const parsed = parseGeneratorParameters(source);
+    expect(parsed.parameters).toEqual([
+      {
+        name: 'gear_teeth',
+        group: 'Gear',
+        description: 'Number of teeth',
+        defaultValue: 15,
+        type: 'number',
+      },
+    ]);
+
+    expect(() =>
+      parseGeneratorParameters(`/* [Gear] */
+// Unsupported expression
+gear_teeth = 3 * 5;
+`),
+    ).toThrow(/Unsupported parameter default/);
+    expect(() =>
+      parseGeneratorParameters(`/* [Gear] */
+// Missing assignment
+just some text
+`),
+    ).toThrow(/Unsupported Customizer line/);
+    expect(() =>
+      parseGeneratorParameters(`/* [Gear] */
+gear_teeth = 15;
+`),
+    ).toThrow(/Missing description/);
+  });
+});

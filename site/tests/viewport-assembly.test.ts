@@ -49,4 +49,32 @@ describe('renderAssemblyModel', () => {
     expect(model.parts).toHaveLength(1);
     expect(model.parts[0].colorHex).toBe('#3d84c6');
   });
+
+  it('passes parameter overrides alongside the show_hardware flag', async () => {
+    const calls: Array<{ overrides: Record<string, unknown> }> = [];
+    const renderer: AssemblyRenderer = {
+      async renderPartToRaw3mf(_part, overrides) {
+        calls.push({ overrides: { ...overrides } });
+        return { bytes: assembly3mf };
+      },
+    };
+
+    await renderAssemblyModel(renderer, true, {
+      gear_teeth: 18,
+      gear_pattern: 'spiral',
+      show_hardware: false,
+      crank_enabled: true,
+    });
+
+    expect(calls).toEqual([
+      {
+        overrides: {
+          gear_teeth: 18,
+          gear_pattern: 'spiral',
+          show_hardware: true,
+          crank_enabled: true,
+        },
+      },
+    ]);
+  });
 });

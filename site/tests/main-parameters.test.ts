@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MAIN_CONTROL_GROUPS,
+  isMainControlVisible,
+  type MainControl,
+} from '../src/lib/parameters/controls';
+import { defaultParameterValues, GENERATOR_PARAMETER_LIST } from '../src/lib/parameters/metadata';
+
+function allMainControls(): MainControl[] {
+  return MAIN_CONTROL_GROUPS.flatMap((group) => group.controls);
+}
+
+describe('main parameter controls', () => {
+  it('covers the agreed main control set in generator metadata order', () => {
+    expect(MAIN_CONTROL_GROUPS.map((group) => group.id)).toEqual([
+      'gear',
+      'pattern',
+      'crank',
+      'finger-hole',
+    ]);
+    expect(MAIN_CONTROL_GROUPS.flatMap((group) => group.controls.map((c) => c.name))).toEqual([
+      'gear_teeth',
+      'gear_thickness',
+      'gear_pattern',
+      'gear_pattern_depth',
+      'pattern_body_preview_color',
+      'pattern_color_1_preview_color',
+      'pattern_color_2_preview_color',
+      'crank_enabled',
+      'crank_style',
+      'finger_hole_enabled',
+      'finger_hole_count',
+      'finger_hole_diameter',
+    ]);
+  });
+
+  it('uses generator descriptions and defaults through the parsed metadata', () => {
+    const defaults = defaultParameterValues();
+    const byName = new Map(
+      allMainControls().map((control) => [control.name, control] as const),
+    );
+    const generatorNames = new Set(GENERATOR_PARAMETER_LIST.map((parameter) => parameter.name));
+
+    for (const control of allMainControls()) {
+      expect(generatorNames.has(control.name)).toBe(true);
+      expect(control.description.length).toBeGreaterThan(0);
+      expect(defaults[control.name]).toBeDefined();
+    }
+
+    expect(byName.get('gear_teeth')).toMatchObject({
+      label: 'Gear teeth',
+      unit: 'teeth',
+      control: 'slider',
+      min: 6,
+      max: 40,
+      step: 1,
+      description: 'Number of teeth',
+    });
+    expect(byName.get('gear_thickness')).toMatchObject({
+      unit: 'mm',
+      control: 'slider',
+    });
+    expect(byName.get('gear_pattern')?.options).toEqual([
+      'none',
+      'spiral',
+      'radioactive',
+      'eccentric',
+      'pinwheel',
+      'sunburst',
+      'rosette',
+      'cog',
+    ]);
+    expect(byName.get('crank_style')?.options).toEqual(['original', 'stubby', 'hex']);
+    expect(byName.get('pattern_body_preview_color')?.control).toBe('color');
+    expect(byName.get('finger_hole_diameter')?.unit).toBe('mm');
+  });
+
+  it('shows style-dependent and feature-dependent controls contextually', () => {
+    const defaults = defaultParameterValues();
+    const byName = new Map(
+      allMainControls().map((control) => [control.name, control] as const),
+    );
+
+    expect(isMainControlVisible(byName.get('gear_pattern')!, defaults)).toBe(true);
+    expect(isMainControlVisible(byName.get('gear_pattern_depth')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('pattern_color_1_preview_color')!, defaults)).toBe(
+      false,
+    );
+    expect(isMainControlVisible(byName.get('crank_style')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('finger_hole_count')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('finger_hole_diameter')!, defaults)).toBe(false);
+
+    const enabled = {
+      ...defaults,
+      gear_pattern: 'spiral',
+      crank_enabled: true,
+      finger_hole_enabled: true,
+    };
+    for (const name of [
+      'gear_pattern_depth',
+      'pattern_body_preview_color',
+      'pattern_color_1_preview_color',
+      'pattern_color_2_preview_color',
+      'crank_style',
+      'finger_hole_count',
+      'finger_hole_diameter',
+    ]) {
+      expect(isMainControlVisible(byName.get(name)!, enabled)).toBe(true);
+    }
+  });
+});
