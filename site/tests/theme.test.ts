@@ -3,7 +3,10 @@ import {
   DARK_THEME_QUERY,
   DARK_VIEWPORT_THEME,
   LIGHT_VIEWPORT_THEME,
+  THEME_STORAGE_KEY,
   currentThemeName,
+  setThemeName,
+  storedThemeName,
   themeNameFromDarkPreference,
   viewportThemeForName,
   viewportThemeForPreference,
@@ -77,5 +80,100 @@ describe('theme detection and watching', () => {
 
   it('uses the dark media query string', () => {
     expect(DARK_THEME_QUERY).toBe('(prefers-color-scheme: dark)');
+  });
+});
+
+describe('manual theme override', () => {
+  function memoryStorage() {
+    const values = new Map<string, string>();
+    return {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        values.set(key, value);
+      },
+    };
+  }
+
+  function fakeDocument() {
+    const metas: Array<{ content: string; media: string | null; setAttribute: (k: string, v: string) => void; removeAttribute: (k: string) => void }> = [
+      {
+        content: '#f4f5f7',
+        media: '(prefers-color-scheme: light)',
+        setAttribute(k: string, v: string) {
+          if (k === 'content') this.content = v;
+        },
+        removeAttribute(k: string) {
+          if (k === 'media') this.media = null;
+        },
+      },
+    ];
+    return {
+      documentElement: { dataset: {} as Record<string, string> },
+      querySelectorAll: () => metas,
+      metas,
+    };
+  }
+
+  it('remembers a manual choice and applies it to the document', () => {
+    const storage = memoryStorage();
+    const document = fakeDocument();
+    vi.stubGlobal('localStorage', storage);
+    vi.stubGlobal('document', document);
+    vi.stubGlobal('window', {
+      matchMedia: vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+    const seen: string[] = [];
+    const unsubscribe = watchTheme((theme) => seen.push(theme));
+    try {
+      expect(storedThemeName()).toBeNull();
+      expect(currentThemeName()).toBe('dark');
+      setThemeName('light');
+      expect(storedThemeName()).toBe('light');
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+      expect(currentThemeName()).toBe('light');
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(document.metas[0].content).toBe('#f4f5f7');
+      expect(document.metas[0].media).toBeNull();
+      expect(seen).toEqual(['light']);
+
+      setThemeName('dark');
+      expect(currentThemeName()).toBe('dark');
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(document.metas[0].content).toBe('#0f141a');
+      expect(seen).toEqual(['light', 'dark']);
+    } finally {
+      unsubscribe();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('ignores OS preference changes once a manual choice is stored', () => {
+    const storage = memoryStorage();
+    const listeners: Array<() => void> = [];
+    const query = {
+      matches: false,
+      addEventListener: vi.fn((_event: string, listener: () => void) => {
+        listeners.push(listener);
+      }),
+      removeEventListener: vi.fn(),
+    };
+    vi.stubGlobal('localStorage', storage);
+    vi.stubGlobal('window', { matchMedia: vi.fn(() => query) });
+    const seen: string[] = [];
+    const unsubscribe = watchTheme((theme) => seen.push(theme));
+    try {
+      setThemeName('light');
+      query.matches = true;
+      listeners[0]();
+      expect(currentThemeName()).toBe('light');
+      expect(seen).toEqual(['light']);
+    } finally {
+      unsubscribe();
+      vi.unstubAllGlobals();
+    }
   });
 });

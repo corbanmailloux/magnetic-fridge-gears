@@ -54,7 +54,7 @@ describe('preset file', () => {
 
   it('gives every preset a complete, metadata-valid parameter set', () => {
     for (const preset of PRESETS) {
-      expect(Object.keys(preset.values)).toHaveLength(52);
+      expect(Object.keys(preset.values)).toHaveLength(56);
       expect(presetMatchesValues(preset, preset.values)).toBe(true);
     }
     expect(parsePresetFile(rawFile())).toHaveLength(8);
@@ -120,6 +120,12 @@ describe('preset file', () => {
     expect(() =>
       parsePresetFile(badColor),
     ).toThrow(/Invalid value for preset parameter "pattern_body_preview_color"/);
+
+    const badAdvancedColor = rawFile();
+    badAdvancedColor.parameterSets.Base.mount_preview_color = 'orange';
+    expect(() =>
+      parsePresetFile(badAdvancedColor),
+    ).toThrow(/Invalid value for preset parameter "mount_preview_color"/);
 
     const nonString = rawFile();
     (nonString.parameterSets.Base as unknown as Record<string, unknown>).gear_teeth = 15;

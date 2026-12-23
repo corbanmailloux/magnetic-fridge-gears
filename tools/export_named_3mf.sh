@@ -69,6 +69,18 @@ while [ $i -lt ${#EXTRA[@]} ]; do
     pattern_color_2_preview_color=*)
       v="$(unquote "${expr#pattern_color_2_preview_color=}")"
       MAPS+=(--map "${v}=pattern 2") ;;
+    mount_preview_color=*)
+      v="$(unquote "${expr#mount_preview_color=}")"
+      MAPS+=(--map "${v}=mount") ;;
+    cap_preview_color=*)
+      v="$(unquote "${expr#cap_preview_color=}")"
+      MAPS+=(--map "${v}=cap") ;;
+    crank_handle_preview_color=*)
+      v="$(unquote "${expr#crank_handle_preview_color=}")"
+      MAPS+=(--map "${v}=crank handle") ;;
+    crank_insert_preview_color=*)
+      v="$(unquote "${expr#crank_insert_preview_color=}")"
+      MAPS+=(--map "${v}=crank insert") ;;
   esac
   i=$((i + 1))
 done

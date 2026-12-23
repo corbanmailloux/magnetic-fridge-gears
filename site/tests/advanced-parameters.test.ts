@@ -69,6 +69,7 @@ describe('advanced parameter controls', () => {
       'magnet_extra_height',
       'magnet_bottom_wall_thickness',
       'magnet_edge_distance',
+      'mount_preview_color',
     ]);
     expect(groupFor('center_post_screw_hole_diameter')).toBe('mount-center-post');
     expect(groupFor('bearing_od')).toBe('bearing');
@@ -85,12 +86,13 @@ describe('advanced parameter controls', () => {
       GENERATOR_PARAMETER_LIST.map((parameter) => [parameter.name, parameter] as const),
     );
 
-    expect(allAdvancedControls()).toHaveLength(34);
+    expect(allAdvancedControls()).toHaveLength(38);
     for (const control of allAdvancedControls()) {
       const parameter = parameters.get(control.name);
       expect(parameter).toBeDefined();
       expect(control.description).toBe(parameter!.description);
       expect(control.description.length).toBeGreaterThan(0);
+      expect(typeof control.showDescription).toBe('boolean');
       expect(control.label.length).toBeGreaterThan(0);
       expect(defaults[control.name]).toBe(parameter!.defaultValue);
       expect(control.options).toEqual(parameter!.enumOptions);
@@ -99,7 +101,9 @@ describe('advanced parameter controls', () => {
           ? 'select'
           : parameter!.type === 'boolean'
             ? 'toggle'
-            : 'number',
+            : parameter!.type === 'string'
+              ? 'color'
+              : 'number',
       );
     }
 
@@ -108,11 +112,12 @@ describe('advanced parameter controls', () => {
     );
     expect(byName.get('curve_segments')).toMatchObject({
       label: 'Curve segments',
-      description: 'Facets per full circle (raise for smoother STLs)',
+      description: 'Facets per full circle; higher values give smoother curves but slower renders',
       control: 'number',
       unit: 'facets',
       min: 3,
       step: 1,
+      showDescription: true,
     });
     expect(byName.get('mount_diameter')).toMatchObject({
       label: 'Mount diameter',
@@ -133,6 +138,44 @@ describe('advanced parameter controls', () => {
     });
     expect(byName.get('gear_module')?.unit).toBe('mm');
     expect(byName.get('finger_hole_chamfer')?.unit).toBe('mm');
+    expect(byName.get('mount_preview_color')).toMatchObject({
+      label: 'Mount color',
+      control: 'color',
+      description: 'Preview/export color of the mount base (hex)',
+    });
+    expect(byName.get('cap_preview_color')).toMatchObject({
+      label: 'Cap color',
+      control: 'color',
+    });
+    expect(byName.get('crank_handle_preview_color')).toMatchObject({
+      label: 'Crank handle color',
+      control: 'color',
+    });
+    expect(byName.get('crank_insert_preview_color')).toMatchObject({
+      label: 'Crank insert color',
+      control: 'color',
+    });
+  });
+
+  it('shows helper descriptions only for non-obvious advanced controls', () => {
+    const byName = new Map(
+      allAdvancedControls().map((control) => [control.name, control] as const),
+    );
+
+    expect(byName.get('magnet_edge_distance')).toMatchObject({
+      showDescription: true,
+      description:
+        'Distance inward from the outer edge of the mount to each magnet center',
+    });
+    expect(byName.get('mount_diameter')?.showDescription).toBe(false);
+    expect(byName.get('bearing_od')?.showDescription).toBe(false);
+    expect(byName.get('crank_stubby_cap_diameter')?.showDescription).toBe(false);
+    expect(byName.get('finger_hole_edge_distance')).toMatchObject({
+      showDescription: true,
+      description: 'Distance inward from the tooth roots to each finger hole center',
+    });
+    expect(byName.get('cap_screw_hole_diameter')?.showDescription).toBe(true);
+    expect(byName.get('gear_module')?.showDescription).toBe(true);
   });
 
   it('chooses controls from parsed parameter types and enum options', () => {
@@ -164,6 +207,18 @@ describe('advanced parameter controls', () => {
         type: 'number',
       }),
     ).toBe('number');
+    expect(
+      advancedControlKind(
+        {
+          name: 'example_color',
+          group: 'Bearing',
+          description: 'Example color',
+          defaultValue: '#aabbcc',
+          type: 'string',
+        },
+        'color',
+      ),
+    ).toBe('color');
   });
 
   it('defaults advanced values from generator metadata and round-trips them through URL state', () => {

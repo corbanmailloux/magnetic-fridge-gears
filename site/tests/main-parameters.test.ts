@@ -5,6 +5,7 @@ import {
   type MainControl,
 } from '../src/lib/parameters/controls';
 import { defaultParameterValues, GENERATOR_PARAMETER_LIST } from '../src/lib/parameters/metadata';
+import { parametersPaneState } from '../src/lib/parameters/pane';
 
 function allMainControls(): MainControl[] {
   return MAIN_CONTROL_GROUPS.flatMap((group) => group.controls);
@@ -139,5 +140,30 @@ describe('main parameter controls', () => {
     ]) {
       expect(isMainControlVisible(byName.get(name)!, enabled)).toBe(true);
     }
+  });
+});
+
+describe('collapsible parameters pane state', () => {
+  it('starts expanded with the controls shown and an upward chevron', () => {
+    expect(parametersPaneState(false)).toEqual({
+      collapsed: false,
+      ariaExpanded: true,
+      toggleLabel: 'Collapse parameters',
+      chevron: 'up',
+      contentHidden: false,
+    });
+  });
+
+  it('collapses to a compact header and restores', () => {
+    const expanded = parametersPaneState(false);
+    const collapsed = parametersPaneState(!expanded.collapsed);
+    expect(collapsed).toEqual({
+      collapsed: true,
+      ariaExpanded: false,
+      toggleLabel: 'Expand parameters',
+      chevron: 'down',
+      contentHidden: true,
+    });
+    expect(parametersPaneState(!collapsed.collapsed)).toEqual(expanded);
   });
 });

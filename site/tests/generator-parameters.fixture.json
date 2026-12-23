@@ -33,7 +33,7 @@
   {
     "name": "curve_segments",
     "group": "Part",
-    "description": "Facets per full circle (raise for smoother STLs)",
+    "description": "Facets per full circle; higher values give smoother curves but slower renders",
     "defaultValue": 128,
     "type": "number"
   },
@@ -47,7 +47,7 @@
   {
     "name": "mount_thickness",
     "group": "Mount - Base",
-    "description": "Total base height, top face to bottom (Fusion: enclosed_mount_thickness)",
+    "description": "Total base height, top face to bottom",
     "defaultValue": 5.5,
     "type": "number"
   },
@@ -75,70 +75,77 @@
   {
     "name": "magnet_diameter",
     "group": "Mount - Base",
-    "description": "Nominal magnet diameter when magnet_size is custom (mm)",
+    "description": "Nominal magnet diameter when magnet_size is custom",
     "defaultValue": 10,
     "type": "number"
   },
   {
     "name": "magnet_thickness",
     "group": "Mount - Base",
-    "description": "Nominal magnet thickness when magnet_size is custom (mm)",
+    "description": "Nominal magnet thickness when magnet_size is custom",
     "defaultValue": 2,
     "type": "number"
   },
   {
     "name": "magnet_hole_diameter_offset",
     "group": "Mount - Base",
-    "description": "Added to the nominal magnet diameter to size the printed pocket (mm)",
+    "description": "Added to the nominal magnet diameter to size the printed pocket",
     "defaultValue": 0.1,
     "type": "number"
   },
   {
     "name": "magnet_extra_height",
     "group": "Mount - Base",
-    "description": "Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)",
+    "description": "Clearance above each magnet before the pocket roof",
     "defaultValue": 0.7,
     "type": "number"
   },
   {
     "name": "magnet_bottom_wall_thickness",
     "group": "Mount - Base",
-    "description": "Material between magnet pocket bottom and bottom of the mount",
+    "description": "Material between each magnet pocket and the mount bottom",
     "defaultValue": 0.4,
     "type": "number"
   },
   {
     "name": "magnet_edge_distance",
     "group": "Mount - Base",
-    "description": "Edge distance: distance from the outer edge of the mount inward to each magnet center",
+    "description": "Distance inward from the outer edge of the mount to each magnet center",
     "defaultValue": 6.7625,
     "type": "number"
   },
   {
+    "name": "mount_preview_color",
+    "group": "Mount - Base",
+    "description": "Preview/export color of the mount base (hex)",
+    "defaultValue": "#ea9e33",
+    "type": "string"
+  },
+  {
     "name": "center_post_screw_hole_diameter",
     "group": "Mount - Center Post",
-    "description": "Clearance hole through the whole post (must be <= bearing_id - 0.6)",
+    "description": "Clearance hole through the post; must be at least 0.6 mm smaller than the bearing inner diameter",
     "defaultValue": 3.9,
     "type": "number"
   },
   {
     "name": "center_post_screw_head_diameter",
     "group": "Mount - Center Post",
-    "description": "Pocket diameter for the screw head (Fusion: center_post_screw_hole_shoulder_diameter)",
+    "description": "Diameter of the pocket in the mount bottom for the screw head",
     "defaultValue": 7.2,
     "type": "number"
   },
   {
     "name": "center_post_screw_head_depth",
     "group": "Mount - Center Post",
-    "description": "Depth of the screw head pocket, measured from the bottom of the mount",
+    "description": "Depth of the screw head pocket from the mount bottom",
     "defaultValue": 3.5,
     "type": "number"
   },
   {
     "name": "center_post_screw_head_taper_height",
     "group": "Mount - Center Post",
-    "description": "Height of the conical funnel from the head pocket down to the screw hole",
+    "description": "Height of the conical funnel from the head pocket to the screw hole",
     "defaultValue": 0.6,
     "type": "number"
   },
@@ -152,7 +159,7 @@
   {
     "name": "bearing_id",
     "group": "Bearing",
-    "description": "Bearing inner diameter (also sets the center post outer diameter)",
+    "description": "Bearing inner diameter; also sets the center post outer diameter",
     "defaultValue": 7.95,
     "type": "number"
   },
@@ -173,7 +180,7 @@
   {
     "name": "gear_module",
     "group": "Gear",
-    "description": "Module (mm)",
+    "description": "Tooth size (pitch diameter divided by tooth count); keep equal for meshing gears",
     "defaultValue": 5,
     "type": "number"
   },
@@ -187,35 +194,42 @@
   {
     "name": "cap_height",
     "group": "Cap",
-    "description": "Cap thickness, bottom face to top face",
+    "description": "Cap height, bottom face to top face",
     "defaultValue": 6,
     "type": "number"
   },
   {
     "name": "cap_outer_diameter",
     "group": "Cap",
-    "description": "Cap outer diameter (Fusion: post_cap_outer_diameter)",
+    "description": "Cap outer diameter",
     "defaultValue": 16,
     "type": "number"
   },
   {
     "name": "cap_bottom_to_gear_face",
     "group": "Cap",
-    "description": "Gap between cap bottom face and gear front face",
+    "description": "Gap between the cap bottom and the gear front face",
     "defaultValue": 0.45,
     "type": "number"
   },
   {
     "name": "cap_screw_hole_diameter",
     "group": "Cap",
-    "description": "Pilot hole that the screw cuts its thread into (smaller than center_post_screw_hole_diameter)",
+    "description": "Pilot hole in the cap that the screw threads into; smaller than the post screw hole",
     "defaultValue": 2.7,
     "type": "number"
   },
   {
+    "name": "cap_preview_color",
+    "group": "Cap",
+    "description": "Preview/export color of the cap (hex)",
+    "defaultValue": "#c64c42",
+    "type": "string"
+  },
+  {
     "name": "gear_pattern",
     "group": "Features - Pattern",
-    "description": "Inlaid front-face pattern (multi-color print: pattern occupies the first gear_pattern_depth mm when printed face down)",
+    "description": "Inlaid front-face pattern on the gear",
     "defaultValue": "none",
     "type": "string",
     "enumOptions": [
@@ -239,21 +253,21 @@
   {
     "name": "gear_pattern_line_width",
     "group": "Features - Pattern",
-    "description": "Nominal width of pattern strokes (mm)",
+    "description": "Width of pattern strokes",
     "defaultValue": 1.8,
     "type": "number"
   },
   {
     "name": "gear_pattern_rotation",
     "group": "Features - Pattern",
-    "description": "Pattern rotation about the gear axis (deg)",
+    "description": "Rotation of the pattern around the gear axis",
     "defaultValue": 0,
     "type": "number"
   },
   {
     "name": "gear_pattern_margin",
     "group": "Features - Pattern",
-    "description": "Clearance between the pattern and the center hole, crank hole, finger hole and tooth roots (mm)",
+    "description": "Clearance between the pattern and holes, cutouts, and tooth roots",
     "defaultValue": 0.8,
     "type": "number"
   },
@@ -281,14 +295,14 @@
   {
     "name": "crank_enabled",
     "group": "Features - Crank",
-    "description": "Add the crank hole to the gear and show the crank in assembly/print plate (default false: simple base model)",
+    "description": "Add a crank hole to the gear and show a crank in the assembly and print plate",
     "defaultValue": false,
     "type": "boolean"
   },
   {
     "name": "crank_style",
     "group": "Features - Crank",
-    "description": "Handle design (all styles share the same bore, snap pockets and insert):",
+    "description": "Handle design; all styles share the same bore, snap pockets, and insert",
     "defaultValue": "original",
     "type": "string",
     "enumOptions": [
@@ -300,77 +314,91 @@
   {
     "name": "crank_hole_edge_distance",
     "group": "Features - Crank",
-    "description": "Edge distance: distance from the tooth roots (base of the teeth) inward to the crank axis",
+    "description": "Distance inward from the tooth roots to the crank axis",
     "defaultValue": 6.625,
     "type": "number"
   },
   {
     "name": "crank_hole_angle",
     "group": "Features - Crank",
-    "description": "Angle of the crank axis (deg from +X)",
+    "description": "Angle of the crank axis around the gear, measured from +X",
     "defaultValue": 132,
     "type": "number"
   },
   {
     "name": "crank_handle_height",
     "group": "Features - Crank",
-    "description": "Original: handle height above the gear front face",
+    "description": "Original handle height above the gear front face",
     "defaultValue": 25,
     "type": "number"
   },
   {
     "name": "crank_stubby_height",
     "group": "Features - Crank",
-    "description": "Stubby: overall height above the gear front face",
+    "description": "Overall stubby handle height above the gear front face",
     "defaultValue": 16,
     "type": "number"
   },
   {
     "name": "crank_stubby_neck_diameter",
     "group": "Features - Crank",
-    "description": "Stubby: narrowest neck diameter",
+    "description": "Narrowest neck diameter of the stubby handle",
     "defaultValue": 11.6,
     "type": "number"
   },
   {
     "name": "crank_stubby_cap_diameter",
     "group": "Features - Crank",
-    "description": "Stubby: widest cap diameter",
+    "description": "Widest cap diameter of the stubby handle",
     "defaultValue": 16.8,
     "type": "number"
   },
   {
     "name": "crank_stubby_top_diameter",
     "group": "Features - Crank",
-    "description": "Stubby: flat top face diameter",
+    "description": "Flat top face diameter of the stubby handle",
     "defaultValue": 10.6,
     "type": "number"
   },
   {
     "name": "crank_hex_across_flats",
     "group": "Features - Crank",
-    "description": "Hex: across-flats size at the bottom",
+    "description": "Width of the hex handle across flats at the bottom",
     "defaultValue": 16.5,
     "type": "number"
   },
   {
     "name": "crank_hex_height",
     "group": "Features - Crank",
-    "description": "Hex: overall height above the gear front face",
+    "description": "Overall hex handle height above the gear front face",
     "defaultValue": 17,
     "type": "number"
   },
   {
+    "name": "crank_handle_preview_color",
+    "group": "Features - Crank",
+    "description": "Preview/export color of the crank handle (hex)",
+    "defaultValue": "#669e5b",
+    "type": "string"
+  },
+  {
+    "name": "crank_insert_preview_color",
+    "group": "Features - Crank",
+    "description": "Preview/export color of the crank insert (hex)",
+    "defaultValue": "#9e70bc",
+    "type": "string"
+  },
+  {
     "name": "finger_hole_enabled",
     "group": "Features - Finger Hole",
-    "description": "Add a chamfered fingertip through-hole to the gear (default false: simple base model)",
+    "description": "Add a chamfered fingertip through-hole to the gear",
     "defaultValue": false,
     "type": "boolean"
   },
   {
     "name": "finger_hole_diameter",
     "group": "Features - Finger Hole",
-    "description": "Through-hole diameter for spinning the gear by fingertip",
+    "description": "Diameter of each fingertip through-hole",
     "defaultValue": 15,
     "type": "number"
   },
@@ -384,21 +412,21 @@
   {
     "name": "finger_hole_edge_distance",
     "group": "Features - Finger Hole",
-    "description": "Edge distance: distance from the tooth roots (base of the teeth) inward to each finger hole axis",
+    "description": "Distance inward from the tooth roots to each finger hole center",
     "defaultValue": 10.25,
     "type": "number"
   },
   {
     "name": "finger_hole_angle",
     "group": "Features - Finger Hole",
-    "description": "Angle of the finger hole axis (deg from +X)",
+    "description": "Angle of the first finger hole around the gear, measured from +X",
     "defaultValue": 90,
     "type": "number"
   },
   {
     "name": "finger_hole_chamfer",
     "group": "Features - Finger Hole",
-    "description": "45 deg chamfer on the front and back edges of the finger hole",
+    "description": "45 deg chamfer on the front and back edges of each finger hole",
     "defaultValue": 1.5,
     "type": "number"
   }

@@ -107,9 +107,9 @@ locally in the browser using a vendored OpenSCAD 2026.12.02 WebAssembly build (M
 lib3mf, `lazy-union`). It previews the assembly, a vertical cross-section of the
 assembly, an exploded assembly stack and the print plate, exposes the main and
 advanced generator parameters with shareable URL state, a collapsible gallery of eight
-curated presets with thumbnails, inline design-rule errors, an automatic dark theme and a
-responsive phone layout, and downloads a full-detail print plate 3MF. No backend or local
-OpenSCAD installation is required to use or build the site.
+curated presets with thumbnails, inline design-rule errors, an automatic dark theme with a
+manual light/dark toggle and a responsive phone layout, and downloads a full-detail print
+plate 3MF. No backend or local OpenSCAD installation is required to use or build the site.
 
 ```bash
 make -C site help        # list targets with descriptions (default target)

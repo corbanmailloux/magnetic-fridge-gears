@@ -45,6 +45,16 @@
     const input = event.currentTarget as HTMLInputElement;
     onChange(name, input.checked);
   }
+
+  function handleColorInput(name: string, event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    onChange(name, input.value.toLowerCase());
+  }
+
+  function colorValue(name: string): string {
+    const value = values[name];
+    return typeof value === 'string' ? value.toLowerCase() : '#000000';
+  }
 </script>
 
 <section class="panel advanced-panel" aria-labelledby="advanced-heading">
@@ -63,64 +73,83 @@
 
       <div class="group-fields">
         {#each group.controls as control (control.name)}
-          {#if control.control === 'toggle'}
-            <label
-              class="field-row toggle-row"
-              for={fieldId(control)}
-              title={control.description}
-            >
-              <span class="field-label">{control.label}</span>
-              <span class="toggle-control">
-                <input
-                  id={fieldId(control)}
-                  type="checkbox"
-                  checked={values[control.name] === true}
-                  aria-describedby={`${fieldId(control)}-desc`}
-                  onchange={(event) => handleToggle(control.name, event)}
-                />
-                <span class="track" aria-hidden="true"></span>
-              </span>
-              <span class="sr-only" id={`${fieldId(control)}-desc`}>{control.description}</span>
-            </label>
-          {:else if control.control === 'select'}
-            <div class="field-row" title={control.description}>
-              <label class="field-label" for={fieldId(control)}>{control.label}</label>
-              <select
-                id={fieldId(control)}
-                class="select-control"
-                value={String(values[control.name] ?? '')}
-                aria-describedby={`${fieldId(control)}-desc`}
-                onchange={(event) => handleSelect(control.name, event)}
+          <div class="field-block">
+            {#if control.control === 'toggle'}
+              <label
+                class="field-row toggle-row"
+                for={fieldId(control)}
+                title={control.description}
               >
-                {#each control.options ?? [] as option (option)}
-                  <option value={option}>{formatOptionLabel(option)}</option>
-                {/each}
-              </select>
-              <span class="sr-only" id={`${fieldId(control)}-desc`}>{control.description}</span>
-            </div>
-          {:else}
-            <div class="field-row" title={control.description}>
-              <label class="field-label" for={fieldId(control)}>{control.label}</label>
-              <div class="number-wrap">
-                <input
+                <span class="field-label">{control.label}</span>
+                <span class="toggle-control">
+                  <input
+                    id={fieldId(control)}
+                    type="checkbox"
+                    checked={values[control.name] === true}
+                    aria-describedby={`${fieldId(control)}-desc`}
+                    onchange={(event) => handleToggle(control.name, event)}
+                  />
+                  <span class="track" aria-hidden="true"></span>
+                </span>
+              </label>
+            {:else if control.control === 'select'}
+              <div class="field-row" title={control.description}>
+                <label class="field-label" for={fieldId(control)}>{control.label}</label>
+                <select
                   id={fieldId(control)}
-                  type="number"
-                  class="number-input"
-                  step={control.step ?? 'any'}
-                  min={control.min}
-                  max={control.max}
-                  value={numberValue(control.name)}
-                  inputmode="decimal"
+                  class="select-control"
+                  value={String(values[control.name] ?? '')}
                   aria-describedby={`${fieldId(control)}-desc`}
-                  oninput={(event) => handleNumberInput(control.name, event)}
-                />
-                {#if control.unit}
-                  <span class="unit">{control.unit}</span>
-                {/if}
+                  onchange={(event) => handleSelect(control.name, event)}
+                >
+                  {#each control.options ?? [] as option (option)}
+                    <option value={option}>{formatOptionLabel(option)}</option>
+                  {/each}
+                </select>
               </div>
+            {:else if control.control === 'color'}
+              <div class="field-row" title={control.description}>
+                <label class="field-label" for={fieldId(control)}>{control.label}</label>
+                <div class="color-row">
+                  <input
+                    id={fieldId(control)}
+                    type="color"
+                    class="color-input"
+                    value={colorValue(control.name)}
+                    aria-describedby={`${fieldId(control)}-desc`}
+                    oninput={(event) => handleColorInput(control.name, event)}
+                  />
+                  <span class="color-hex" aria-hidden="true">{colorValue(control.name)}</span>
+                </div>
+              </div>
+            {:else}
+              <div class="field-row" title={control.description}>
+                <label class="field-label" for={fieldId(control)}>{control.label}</label>
+                <div class="number-wrap">
+                  <input
+                    id={fieldId(control)}
+                    type="number"
+                    class="number-input"
+                    step={control.step ?? 'any'}
+                    min={control.min}
+                    max={control.max}
+                    value={numberValue(control.name)}
+                    inputmode="decimal"
+                    aria-describedby={`${fieldId(control)}-desc`}
+                    oninput={(event) => handleNumberInput(control.name, event)}
+                  />
+                  {#if control.unit}
+                    <span class="unit">{control.unit}</span>
+                  {/if}
+                </div>
+              </div>
+            {/if}
+            {#if control.showDescription}
+              <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
+            {:else}
               <span class="sr-only" id={`${fieldId(control)}-desc`}>{control.description}</span>
-            </div>
-          {/if}
+            {/if}
+          </div>
         {/each}
       </div>
     </details>
@@ -235,6 +264,18 @@
     padding: 0.1rem 0 0.8rem;
   }
 
+  .field-block {
+    display: block;
+  }
+
+  .field-desc {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.7rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
   .field-row {
     display: flex;
     align-items: center;
@@ -251,6 +292,39 @@
     font-size: 0.78rem;
     font-weight: 560;
     line-height: 1.25;
+  }
+
+  .color-row {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .color-input {
+    width: 2.4rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    background: var(--field-bg);
+    cursor: pointer;
+  }
+
+  .color-input::-webkit-color-swatch-wrapper {
+    padding: 2px;
+  }
+
+  .color-input::-webkit-color-swatch {
+    border: 0;
+    border-radius: 5px;
+  }
+
+  .color-hex {
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
   }
 
   .number-wrap {

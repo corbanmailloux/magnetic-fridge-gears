@@ -27,9 +27,12 @@ installation.
   appears only when the crank is enabled). The magnet hole diameter offset is a slider from
   −2 to +2 mm. A collapsible Advanced panel exposes the remaining exposed generator
   parameters (mount, bearing, cap, pattern, crank and finger hole details, plus render
-  quality). Eight curated presets appear as thumbnail cards in a Presets pane that can be
-  collapsed to its header with the top-right chevron button (with accessible expanded
-  state and label) to give the other controls more vertical room.
+  quality), with short helper text under the non-obvious controls and color pickers for
+  the mount, cap, crank handle, crank insert, and pattern preview/export colors. Eight
+  curated presets appear as thumbnail cards in a Presets pane that can be collapsed to its
+  header by clicking anywhere in the header (with accessible expanded state and label on
+  its chevron button) to give the other controls more vertical room. The main Parameters
+  pane collapses the same way.
 - **Generator metadata.** Parameter names, groups, descriptions, defaults and enum options
   are parsed from `../magnet_gear_generator.scad` at build time and injected as a Vite
   virtual module, so the site controls stay in sync with the generator's exposed Customizer
@@ -50,9 +53,10 @@ installation.
   printable part and pattern layer, in print plate order, each with its own standard base
   material and active preview color (see below).
 - **Theme and responsive layout.** Light and dark themes follow the OS
-  `prefers-color-scheme` setting, including viewport colors. On narrow screens the controls
-  collapse behind a keyboard-accessible toggle, **Download 3MF** stays available in the
-  compact toolbar, and heavy configurations show a small performance notice.
+  `prefers-color-scheme` setting, including viewport colors, until you tap the sun icon in
+  the header to toggle the theme manually (the choice is remembered). On narrow screens the
+  controls collapse behind a keyboard-accessible toggle, **Download 3MF** stays available in
+  the compact toolbar, and the viewport shows a spinner while previews load or update.
 - **Diagnostic harness.** The earlier WASM spike page remains at `/spike.html` (served in
   dev and built into `dist/`); see [`../docs/WASM_SPIKE.md`](../docs/WASM_SPIKE.md).
 

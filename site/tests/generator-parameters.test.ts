@@ -24,7 +24,7 @@ describe('parseGeneratorParameters', () => {
       'Features - Finger Hole',
     ]);
     expect(parsed.parameters).toEqual(fixture);
-    expect(parsed.parameters).toHaveLength(52);
+    expect(parsed.parameters).toHaveLength(56);
   });
 
   it('sees every assignment in the exposed section of the real generator', () => {
@@ -101,6 +101,10 @@ describe('parseGeneratorParameters', () => {
     expect(byName.get('pattern_body_preview_color')?.defaultValue).toBe('#3d7fb8');
     expect(byName.get('pattern_color_1_preview_color')?.defaultValue).toBe('#f2a65a');
     expect(byName.get('pattern_color_2_preview_color')?.defaultValue).toBe('#f4f1de');
+    expect(byName.get('mount_preview_color')?.defaultValue).toBe('#ea9e33');
+    expect(byName.get('cap_preview_color')?.defaultValue).toBe('#c64c42');
+    expect(byName.get('crank_handle_preview_color')?.defaultValue).toBe('#669e5b');
+    expect(byName.get('crank_insert_preview_color')?.defaultValue).toBe('#9e70bc');
     expect(byName.get('crank_enabled')?.defaultValue).toBe(false);
     expect(byName.get('crank_style')).toMatchObject({
       defaultValue: 'original',

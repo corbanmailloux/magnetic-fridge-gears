@@ -44,45 +44,47 @@
 part = "assembly"; // [assembly, assembly_section, assembly_exploded, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1, print_plate_pattern_2]
 // Show dummy bearing + magnets + screw in the assembly, exploded and section views
 show_hardware = true;
-// Facets per full circle (raise for smoother STLs)
+// Facets per full circle; higher values give smoother curves but slower renders
 curve_segments = 128;
 
 /* [Mount - Base] */
 // Outer diameter of the mount base
 mount_diameter = 35;
-// Total base height, top face to bottom (Fusion: enclosed_mount_thickness)
+// Total base height, top face to bottom
 mount_thickness = 5.5;
 // Number of magnets embedded in the base
 num_magnets = 3;
 // Magnet size preset: nominal diameter x thickness
 magnet_size = "10x2"; // [10x2, 10x3, 8x2, 8x3, custom]
-// Nominal magnet diameter when magnet_size is custom (mm)
+// Nominal magnet diameter when magnet_size is custom
 magnet_diameter = 10.0;
-// Nominal magnet thickness when magnet_size is custom (mm)
+// Nominal magnet thickness when magnet_size is custom
 magnet_thickness = 2.0;
-// Added to the nominal magnet diameter to size the printed pocket (mm)
+// Added to the nominal magnet diameter to size the printed pocket
 magnet_hole_diameter_offset = 0.1;
-// Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)
+// Clearance above each magnet before the pocket roof
 magnet_extra_height = 0.7;
-// Material between magnet pocket bottom and bottom of the mount
+// Material between each magnet pocket and the mount bottom
 magnet_bottom_wall_thickness = 0.4;
-// Edge distance: distance from the outer edge of the mount inward to each magnet center
+// Distance inward from the outer edge of the mount to each magnet center
 magnet_edge_distance = 6.7625;
+// Preview/export color of the mount base (hex)
+mount_preview_color = "#ea9e33";
 
 /* [Mount - Center Post] */
-// Clearance hole through the whole post (must be <= bearing_id - 0.6)
+// Clearance hole through the post; must be at least 0.6 mm smaller than the bearing inner diameter
 center_post_screw_hole_diameter = 3.9;
-// Pocket diameter for the screw head (Fusion: center_post_screw_hole_shoulder_diameter)
+// Diameter of the pocket in the mount bottom for the screw head
 center_post_screw_head_diameter = 7.2;
-// Depth of the screw head pocket, measured from the bottom of the mount
+// Depth of the screw head pocket from the mount bottom
 center_post_screw_head_depth = 3.5;
-// Height of the conical funnel from the head pocket down to the screw hole
+// Height of the conical funnel from the head pocket to the screw hole
 center_post_screw_head_taper_height = 0.6;
 
 /* [Bearing] */
 // Bearing outer diameter
 bearing_od = 21.9;
-// Bearing inner diameter (also sets the center post outer diameter)
+// Bearing inner diameter; also sets the center post outer diameter
 bearing_id = 7.95;
 // Bearing thickness
 bearing_thickness = 7.0;
@@ -90,31 +92,33 @@ bearing_thickness = 7.0;
 /* [Gear] */
 // Number of teeth
 gear_teeth = 15;
-// Module (mm)
+// Tooth size (pitch diameter divided by tooth count); keep equal for meshing gears
 gear_module = 5;
 // Gear thickness, back face to front face
 gear_thickness = 10;
 
 /* [Cap] */
-// Cap thickness, bottom face to top face
+// Cap height, bottom face to top face
 cap_height = 6.0;
-// Cap outer diameter (Fusion: post_cap_outer_diameter)
+// Cap outer diameter
 cap_outer_diameter = 16.0;
-// Gap between cap bottom face and gear front face
+// Gap between the cap bottom and the gear front face
 cap_bottom_to_gear_face = 0.45;
-// Pilot hole that the screw cuts its thread into (smaller than center_post_screw_hole_diameter)
+// Pilot hole in the cap that the screw threads into; smaller than the post screw hole
 cap_screw_hole_diameter = 2.7;
+// Preview/export color of the cap (hex)
+cap_preview_color = "#c64c42";
 
 /* [Features - Pattern] */
-// Inlaid front-face pattern (multi-color print: pattern occupies the first gear_pattern_depth mm when printed face down)
+// Inlaid front-face pattern on the gear
 gear_pattern = "none"; // [none, spiral, radioactive, eccentric, pinwheel, sunburst, rosette, cog]
 // Pattern inlay depth from the gear front face (mm; 0-2, 0 = no pattern)
 gear_pattern_depth = 0.8;
-// Nominal width of pattern strokes (mm)
+// Width of pattern strokes
 gear_pattern_line_width = 1.8;
-// Pattern rotation about the gear axis (deg)
+// Rotation of the pattern around the gear axis
 gear_pattern_rotation = 0;
-// Clearance between the pattern and the center hole, crank hole, finger hole and tooth roots (mm)
+// Clearance between the pattern and holes, cutouts, and tooth roots
 gear_pattern_margin = 0.8;
 // Preview/export color of the gear body (hex)
 pattern_body_preview_color = "#3d7fb8";
@@ -124,41 +128,45 @@ pattern_color_1_preview_color = "#f2a65a";
 pattern_color_2_preview_color = "#f4f1de";
 
 /* [Features - Crank] */
-// Add the crank hole to the gear and show the crank in assembly/print plate (default false: simple base model)
+// Add a crank hole to the gear and show a crank in the assembly and print plate
 crank_enabled = false;
-// Handle design (all styles share the same bore, snap pockets and insert):
+// Handle design; all styles share the same bore, snap pockets, and insert
 crank_style = "original"; // [original, stubby, hex]
-// Edge distance: distance from the tooth roots (base of the teeth) inward to the crank axis
+// Distance inward from the tooth roots to the crank axis
 crank_hole_edge_distance = 6.625;
-// Angle of the crank axis (deg from +X)
+// Angle of the crank axis around the gear, measured from +X
 crank_hole_angle = 132;
-// Original: handle height above the gear front face
+// Original handle height above the gear front face
 crank_handle_height = 25;
-// Stubby: overall height above the gear front face
+// Overall stubby handle height above the gear front face
 crank_stubby_height = 16;
-// Stubby: narrowest neck diameter
+// Narrowest neck diameter of the stubby handle
 crank_stubby_neck_diameter = 11.6;
-// Stubby: widest cap diameter
+// Widest cap diameter of the stubby handle
 crank_stubby_cap_diameter = 16.8;
-// Stubby: flat top face diameter
+// Flat top face diameter of the stubby handle
 crank_stubby_top_diameter = 10.6;
-// Hex: across-flats size at the bottom
+// Width of the hex handle across flats at the bottom
 crank_hex_across_flats = 16.5;
-// Hex: overall height above the gear front face
+// Overall hex handle height above the gear front face
 crank_hex_height = 17;
+// Preview/export color of the crank handle (hex)
+crank_handle_preview_color = "#669e5b";
+// Preview/export color of the crank insert (hex)
+crank_insert_preview_color = "#9e70bc";
 
 /* [Features - Finger Hole] */
-// Add a chamfered fingertip through-hole to the gear (default false: simple base model)
+// Add a chamfered fingertip through-hole to the gear
 finger_hole_enabled = false;
-// Through-hole diameter for spinning the gear by fingertip
+// Diameter of each fingertip through-hole
 finger_hole_diameter = 15;
 // Number of finger holes evenly spaced around the gear
 finger_hole_count = 1;
-// Edge distance: distance from the tooth roots (base of the teeth) inward to each finger hole axis
+// Distance inward from the tooth roots to each finger hole center
 finger_hole_edge_distance = 10.25;
-// Angle of the finger hole axis (deg from +X)
+// Angle of the first finger hole around the gear, measured from +X
 finger_hole_angle = 90;
-// 45 deg chamfer on the front and back edges of the finger hole
+// 45 deg chamfer on the front and back edges of each finger hole
 finger_hole_chamfer = 1.5;
 
 /* [Hidden] */
@@ -1912,14 +1920,14 @@ module assembly() {
         gear_with_pattern();
     else
         color([0.24, 0.52, 0.78]) gear_core();
-    color([0.92, 0.62, 0.20])
+    color(mount_preview_color)
         translate([0, 0, mount_assembly_z]) mount_base();
-    color([0.78, 0.30, 0.26])
+    color(cap_preview_color)
         translate([0, 0, cap_assembly_z]) cap();
     if (crank_enabled) {
-        color([0.40, 0.62, 0.36])
+        color(crank_handle_preview_color)
             translate([crank_cx, crank_cy, gear_thickness]) crank_handle();
-        color([0.62, 0.44, 0.74])
+        color(crank_insert_preview_color)
             translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
     }
     if (show_hardware) {
@@ -2031,12 +2039,12 @@ if (part == "assembly" && pattern_active)
     color(pattern_color_1_preview_color) _pattern_slot_inlay(1);
 if (part == "assembly" && pattern_active && _pattern_slot_count() >= 2)
     color(pattern_color_2_preview_color) _pattern_slot_inlay(2);
-if (part == "assembly") color([0.92, 0.62, 0.20]) translate([0, 0, mount_assembly_z]) mount_base();
-if (part == "assembly") color([0.78, 0.30, 0.26]) translate([0, 0, cap_assembly_z]) cap();
+if (part == "assembly") color(mount_preview_color) translate([0, 0, mount_assembly_z]) mount_base();
+if (part == "assembly") color(cap_preview_color) translate([0, 0, cap_assembly_z]) cap();
 if (part == "assembly" && crank_enabled)
-    color([0.40, 0.62, 0.36]) translate([crank_cx, crank_cy, gear_thickness]) crank_handle();
+    color(crank_handle_preview_color) translate([crank_cx, crank_cy, gear_thickness]) crank_handle();
 if (part == "assembly" && crank_enabled)
-    color([0.62, 0.44, 0.74]) translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
+    color(crank_insert_preview_color) translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
 if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _bearing_dummy();
 if (part == "assembly" && show_hardware)
     color([0.12, 0.12, 0.14]) _bearing_seals_dummy();
@@ -2054,16 +2062,16 @@ if (part == "assembly_section" && pattern_active)
 if (part == "assembly_section" && pattern_active && _pattern_slot_count() >= 2)
     color(pattern_color_2_preview_color) _section_cut() _pattern_slot_inlay(2);
 if (part == "assembly_section")
-    color([0.92, 0.62, 0.20])
+    color(mount_preview_color)
         _section_cut() translate([0, 0, mount_assembly_z]) mount_base();
 if (part == "assembly_section")
-    color([0.78, 0.30, 0.26])
+    color(cap_preview_color)
         _section_cut() translate([0, 0, cap_assembly_z]) cap();
 if (part == "assembly_section" && crank_enabled)
-    color([0.40, 0.62, 0.36])
+    color(crank_handle_preview_color)
         _section_cut() translate([crank_cx, crank_cy, gear_thickness]) crank_handle();
 if (part == "assembly_section" && crank_enabled)
-    color([0.62, 0.44, 0.74])
+    color(crank_insert_preview_color)
         _section_cut() translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
 if (part == "assembly_section" && show_hardware)
     color([0.55, 0.55, 0.58]) _section_cut() _bearing_dummy();
@@ -2088,17 +2096,17 @@ if (part == "assembly_exploded" && pattern_active && _pattern_slot_count() >= 2)
     color(pattern_color_2_preview_color)
         translate([0, 0, exploded_gear_shift]) _pattern_slot_inlay(2);
 if (part == "assembly_exploded")
-    color([0.92, 0.62, 0.20])
+    color(mount_preview_color)
         translate([0, 0, mount_assembly_z + exploded_mount_shift]) mount_base();
 if (part == "assembly_exploded")
-    color([0.78, 0.30, 0.26])
+    color(cap_preview_color)
         translate([0, 0, cap_assembly_z + exploded_cap_shift]) cap();
 if (part == "assembly_exploded" && crank_enabled)
-    color([0.40, 0.62, 0.36])
+    color(crank_handle_preview_color)
         translate([crank_cx, crank_cy, gear_thickness + exploded_handle_shift])
             crank_handle();
 if (part == "assembly_exploded" && crank_enabled)
-    color([0.62, 0.44, 0.74])
+    color(crank_insert_preview_color)
         translate([crank_cx, crank_cy, crank_insert_asm_z + exploded_insert_shift])
             crank_insert();
 if (part == "assembly_exploded" && show_hardware)
@@ -2118,9 +2126,9 @@ if (part == "assembly_exploded" && show_hardware)
 // cap flipped top-down, gear front face down, crank handle standing, crank
 // insert lying on its D-flat).
 if (part == "print_plate")
-    color([0.92, 0.62, 0.20]) _print_plate_mount();
+    color(mount_preview_color) _print_plate_mount();
 if (part == "print_plate")
-    color([0.78, 0.30, 0.26]) _print_plate_cap();
+    color(cap_preview_color) _print_plate_cap();
 if (part == "print_plate" && !pattern_active)
     color([0.24, 0.52, 0.78]) _print_plate_gear_body();
 if (part == "print_plate" && pattern_active)
@@ -2130,9 +2138,9 @@ if (part == "print_plate" && pattern_active)
 if (part == "print_plate" && pattern_active && _pattern_slot_count() >= 2)
     color(pattern_color_2_preview_color) _print_plate_pattern_layer(2);
 if (part == "print_plate" && crank_enabled)
-    color([0.40, 0.62, 0.36]) _print_plate_crank_handle();
+    color(crank_handle_preview_color) _print_plate_crank_handle();
 if (part == "print_plate" && crank_enabled)
-    color([0.62, 0.44, 0.74]) _print_plate_crank_insert();
+    color(crank_insert_preview_color) _print_plate_crank_insert();
 
 if (part == "print_plate_body") print_plate_body();
 if (part == "print_plate_pattern_1")

@@ -41,10 +41,16 @@
   import type { Preset } from './lib/presets/presets';
   import {
     isCompactLayout,
-    isHeavyConfiguration,
     layoutModeForWidth,
     shouldStartControlsOpen,
   } from './lib/responsive';
+  import {
+    applyDocumentTheme,
+    currentThemeName,
+    setThemeName,
+    watchTheme,
+    type ThemeName,
+  } from './lib/theme';
 
   const initialSearch = typeof window === 'undefined' ? '' : window.location.search;
   const initialWidth = typeof window === 'undefined' ? 1280 : window.innerWidth;
@@ -59,6 +65,7 @@
   let viewportWidth = $state(initialWidth);
   let controlsOpen = $state(shouldStartControlsOpen(initialLayoutMode));
   let rendererReady = $state(false);
+  let themeName = $state<ThemeName>(currentThemeName());
   let activeLayoutMode = initialLayoutMode;
 
   const configurationKey = $derived(
@@ -247,7 +254,9 @@
   const downloadBlocked = $derived(isDownloadBlocked(renderErrors));
   const layoutMode = $derived(layoutModeForWidth(viewportWidth));
   const compactLayout = $derived(isCompactLayout(layoutMode));
-  const heavyConfiguration = $derived(isHeavyConfiguration(parameterValues));
+  const themeToggleLabel = $derived(
+    themeName === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+  );
   const statusMessage = $derived(
     !rendererReady && activeModel === null && loading
       ? 'Loading renderer…'
@@ -347,6 +356,12 @@
     controlsOpen = !controlsOpen;
   }
 
+  function handleThemeToggle(): void {
+    const nextTheme: ThemeName = themeName === 'dark' ? 'light' : 'dark';
+    themeName = nextTheme;
+    setThemeName(nextTheme);
+  }
+
   function handleWindowResize(): void {
     viewportWidth = window.innerWidth;
     const nextMode = layoutModeForWidth(viewportWidth);
@@ -430,6 +445,11 @@
   }
 
   onMount(() => {
+    applyDocumentTheme(themeName);
+    const unwatchTheme = watchTheme((name) => {
+      themeName = name;
+      applyDocumentTheme(name);
+    });
     void client
       .init()
       .catch(() => {
@@ -445,6 +465,7 @@
     window.addEventListener('resize', handleWindowResize);
     return () => {
       disposed = true;
+      unwatchTheme();
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('resize', handleWindowResize);
       for (const scheduler of Object.values(previewSchedulers)) {
@@ -458,23 +479,22 @@
 <div class="workbench">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+      <button
+        type="button"
+        class="brand-mark"
+        onclick={handleThemeToggle}
+        aria-label={themeToggleLabel}
+        title={themeToggleLabel}
+      >
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="4.25" />
           <path d="M12 2.5v2.9M12 18.6v2.9M2.5 12h2.9M18.6 12h2.9M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2" />
         </svg>
-      </span>
+      </button>
       <div>
         <h1>Magnetic Fridge Gears</h1>
         <p>Parametric assembly workbench</p>
       </div>
-    </div>
-    <div class="render-status" aria-live="polite">
-      <span
-        class="status-dot{!loading && !errorMessage ? ' ready' : ''}{errorMessage ? ' error' : ''}"
-        aria-hidden="true"
-      ></span>
-      {statusMessage}
     </div>
   </header>
 
@@ -489,14 +509,6 @@
       onTabChange={handleTabChange}
     />
     <div class="controls-column">
-      {#if compactLayout && heavyConfiguration}
-        <aside class="mobile-notice" aria-label="Performance notice">
-          <strong>Heavy configuration</strong>
-          <span>
-            Previews may be slow on this device. Download 3MF still exports full detail.
-          </span>
-        </aside>
-      {/if}
       {#if compactLayout}
         <div class="controls-toolbar">
           <button
@@ -560,13 +572,14 @@
   </main>
 
   <footer class="site-footer">
-    <span>Rendered in your browser by OpenSCAD (GPL-2.0).</span>
+    <span>OpenSCAD (GPL-2.0)</span>
+    <span class="footer-separator" aria-hidden="true">·</span>
     <a
       href={`${import.meta.env.BASE_URL}third-party-notices.html`}
       target="_blank"
       rel="license noopener"
     >
-      Third-party notices &amp; licenses
+      Third-party notices
     </a>
   </footer>
 </div>
@@ -604,10 +617,24 @@
     width: 2rem;
     height: 2rem;
     flex: 0 0 auto;
+    padding: 0;
     border-radius: 9px;
     background: var(--accent-soft);
     color: var(--accent-strong);
     border: 1px solid var(--accent-border);
+    cursor: pointer;
+    transition:
+      background 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.1s ease;
+  }
+
+  .brand-mark:hover {
+    border-color: var(--accent);
+  }
+
+  .brand-mark:active {
+    transform: scale(0.94);
   }
 
   .brand h1 {
@@ -626,32 +653,6 @@
     line-height: 1.2;
   }
 
-  .render-status {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.45rem;
-    min-width: 10rem;
-    color: var(--muted);
-    font-size: 0.78rem;
-    white-space: nowrap;
-  }
-
-  .status-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--border-strong);
-  }
-
-  .status-dot.ready {
-    background: var(--success);
-  }
-
-  .status-dot.error {
-    background: var(--danger);
-  }
-
   .workspace {
     flex: 1;
     min-height: 0;
@@ -665,16 +666,16 @@
   .site-footer {
     display: flex;
     flex: 0 0 auto;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.15rem 0.6rem;
-    padding: 0.35rem 1rem;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
     border-top: 1px solid var(--border);
     color: var(--muted);
     font-size: 0.7rem;
     line-height: 1.35;
     text-align: center;
+    white-space: nowrap;
   }
 
   .site-footer a {
@@ -752,7 +753,6 @@
     box-shadow: none;
   }
 
-  .mobile-notice,
   .mobile-error-note,
   .mobile-download-note {
     margin: 0;
@@ -764,16 +764,6 @@
     font-size: 0.74rem;
     line-height: 1.35;
     overflow-wrap: anywhere;
-  }
-
-  .mobile-notice {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem 0.4rem;
-  }
-
-  .mobile-notice strong {
-    font-weight: 700;
   }
 
   .mobile-error-note {
@@ -827,15 +817,6 @@
     .brand-mark {
       width: 1.75rem;
       height: 1.75rem;
-    }
-
-    .render-status {
-      min-width: 0;
-      max-width: 46%;
-      font-size: 0.7rem;
-      white-space: normal;
-      text-align: right;
-      line-height: 1.2;
     }
 
     .workspace {

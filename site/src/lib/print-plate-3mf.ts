@@ -23,20 +23,21 @@ export const PRINT_PLATE_ORDER: readonly PrintPlatePartRole[] = [
 ];
 
 export const PRINT_PLATE_SENTINEL_COLORS = {
+  mount: '#FF00E1',
+  cap: '#FF00E2',
+  crankHandle: '#FF00E4',
+  crankInsert: '#FF00E5',
   gearBody: '#FF00F1',
   pattern1: '#FF00F2',
   pattern2: '#FF00F3',
 } as const;
 
-const FIXED_PREVIEW_COLORS = {
+const DEFAULT_PREVIEW_COLORS = {
   mount: '#EA9E33',
   cap: '#C64C42',
   gearWithoutPattern: '#3D84C6',
   crankHandle: '#669E5B',
   crankInsert: '#9E70BC',
-} as const;
-
-const DEFAULT_PREVIEW_COLORS = {
   gearBody: '#3D7FB8',
   pattern1: '#F2A65A',
   pattern2: '#F4F1DE',
@@ -65,9 +66,13 @@ export interface PrintPlateExportResult extends PrintPlateTransformResult {
 
 interface PreviewSettings {
   gearTeeth: number;
+  mountColor: string;
+  capColor: string;
   gearBodyColor: string;
   pattern1Color: string;
   pattern2Color: string;
+  crankHandleColor: string;
+  crankInsertColor: string;
 }
 
 interface BaseMaterialsBlock {
@@ -130,12 +135,16 @@ export function normalizePreviewColor(value: string, parameterName = 'preview co
   return `#${hex}`;
 }
 
-/** Overrides the configurable pattern preview colors with collision-proof sentinels. */
+/** Overrides the configurable preview colors with collision-proof sentinels. */
 export function printPlateSentinelOverrides(
   overrides: ParameterOverrides = {},
 ): ParameterOverrides {
   return {
     ...overrides,
+    mount_preview_color: PRINT_PLATE_SENTINEL_COLORS.mount,
+    cap_preview_color: PRINT_PLATE_SENTINEL_COLORS.cap,
+    crank_handle_preview_color: PRINT_PLATE_SENTINEL_COLORS.crankHandle,
+    crank_insert_preview_color: PRINT_PLATE_SENTINEL_COLORS.crankInsert,
     pattern_body_preview_color: PRINT_PLATE_SENTINEL_COLORS.gearBody,
     pattern_color_1_preview_color: PRINT_PLATE_SENTINEL_COLORS.pattern1,
     pattern_color_2_preview_color: PRINT_PLATE_SENTINEL_COLORS.pattern2,
@@ -227,20 +236,24 @@ function findObjectBlocks(xml: string): Array<{
 
 function roleForRawColor(color: string): PrintPlatePartRole | undefined {
   switch (color) {
-    case FIXED_PREVIEW_COLORS.mount:
+    case DEFAULT_PREVIEW_COLORS.mount:
+    case PRINT_PLATE_SENTINEL_COLORS.mount:
       return 'mount';
-    case FIXED_PREVIEW_COLORS.cap:
+    case DEFAULT_PREVIEW_COLORS.cap:
+    case PRINT_PLATE_SENTINEL_COLORS.cap:
       return 'cap';
-    case FIXED_PREVIEW_COLORS.gearWithoutPattern:
+    case DEFAULT_PREVIEW_COLORS.gearWithoutPattern:
     case PRINT_PLATE_SENTINEL_COLORS.gearBody:
       return 'gear';
     case PRINT_PLATE_SENTINEL_COLORS.pattern1:
       return 'pattern-1';
     case PRINT_PLATE_SENTINEL_COLORS.pattern2:
       return 'pattern-2';
-    case FIXED_PREVIEW_COLORS.crankHandle:
+    case DEFAULT_PREVIEW_COLORS.crankHandle:
+    case PRINT_PLATE_SENTINEL_COLORS.crankHandle:
       return 'crank-handle';
-    case FIXED_PREVIEW_COLORS.crankInsert:
+    case DEFAULT_PREVIEW_COLORS.crankInsert:
+    case PRINT_PLATE_SENTINEL_COLORS.crankInsert:
       return 'crank-insert';
     default:
       return undefined;
@@ -377,6 +390,16 @@ function previewColorFromOverrides(
 function resolvePreviewSettings(overrides: ParameterOverrides): PreviewSettings {
   return {
     gearTeeth: gearTeethFromOverrides(overrides),
+    mountColor: previewColorFromOverrides(
+      overrides,
+      'mount_preview_color',
+      DEFAULT_PREVIEW_COLORS.mount,
+    ),
+    capColor: previewColorFromOverrides(
+      overrides,
+      'cap_preview_color',
+      DEFAULT_PREVIEW_COLORS.cap,
+    ),
     gearBodyColor: previewColorFromOverrides(
       overrides,
       'pattern_body_preview_color',
@@ -391,6 +414,16 @@ function resolvePreviewSettings(overrides: ParameterOverrides): PreviewSettings 
       overrides,
       'pattern_color_2_preview_color',
       DEFAULT_PREVIEW_COLORS.pattern2,
+    ),
+    crankHandleColor: previewColorFromOverrides(
+      overrides,
+      'crank_handle_preview_color',
+      DEFAULT_PREVIEW_COLORS.crankHandle,
+    ),
+    crankInsertColor: previewColorFromOverrides(
+      overrides,
+      'crank_insert_preview_color',
+      DEFAULT_PREVIEW_COLORS.crankInsert,
     ),
   };
 }
@@ -421,21 +454,21 @@ function activeColorForRole(
 ): string {
   switch (role) {
     case 'mount':
-      return FIXED_PREVIEW_COLORS.mount;
+      return settings.mountColor;
     case 'cap':
-      return FIXED_PREVIEW_COLORS.cap;
+      return settings.capColor;
     case 'gear':
       return patternActive
         ? settings.gearBodyColor
-        : FIXED_PREVIEW_COLORS.gearWithoutPattern;
+        : DEFAULT_PREVIEW_COLORS.gearWithoutPattern;
     case 'pattern-1':
       return settings.pattern1Color;
     case 'pattern-2':
       return settings.pattern2Color;
     case 'crank-handle':
-      return FIXED_PREVIEW_COLORS.crankHandle;
+      return settings.crankHandleColor;
     case 'crank-insert':
-      return FIXED_PREVIEW_COLORS.crankInsert;
+      return settings.crankInsertColor;
   }
 }
 

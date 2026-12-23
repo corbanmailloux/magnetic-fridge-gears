@@ -146,14 +146,18 @@ function objectColor(doc: ParsedModel, object: ParsedModel['objects'][number]): 
 }
 
 describe('printPlateSentinelOverrides', () => {
-  it('replaces the three configurable preview colors with distinct sentinels and preserves other overrides', () => {
+  it('replaces every configurable preview color with distinct sentinels and preserves other overrides', () => {
     const input = {
       gear_pattern: 'spiral',
       crank_enabled: true,
       curve_segments: 64,
-      pattern_body_preview_color: '#123456',
-      pattern_color_1_preview_color: '#234567',
-      pattern_color_2_preview_color: '#345678',
+      mount_preview_color: '#123456',
+      cap_preview_color: '#234567',
+      crank_handle_preview_color: '#456789',
+      crank_insert_preview_color: '#56789a',
+      pattern_body_preview_color: '#345678',
+      pattern_color_1_preview_color: '#6789ab',
+      pattern_color_2_preview_color: '#789abc',
     };
     const original = structuredClone(input);
 
@@ -165,11 +169,15 @@ describe('printPlateSentinelOverrides', () => {
     expect(overrides.curve_segments).toBe(64);
 
     const sentinels = [
+      overrides.mount_preview_color,
+      overrides.cap_preview_color,
+      overrides.crank_handle_preview_color,
+      overrides.crank_insert_preview_color,
       overrides.pattern_body_preview_color,
       overrides.pattern_color_1_preview_color,
       overrides.pattern_color_2_preview_color,
     ] as string[];
-    expect(new Set(sentinels).size).toBe(3);
+    expect(new Set(sentinels).size).toBe(7);
     const avoid = [
       FIXED.mount,
       FIXED.cap,
@@ -178,12 +186,20 @@ describe('printPlateSentinelOverrides', () => {
       FIXED.crankInsert,
       '#123456',
       '#234567',
+      '#456789',
+      '#56789a',
       '#345678',
+      '#6789ab',
+      '#789abc',
     ];
     for (const sentinel of sentinels) {
       expect(avoid).not.toContain(sentinel);
     }
     expect(sentinels).toEqual([
+      PRINT_PLATE_SENTINEL_COLORS.mount,
+      PRINT_PLATE_SENTINEL_COLORS.cap,
+      PRINT_PLATE_SENTINEL_COLORS.crankHandle,
+      PRINT_PLATE_SENTINEL_COLORS.crankInsert,
       PRINT_PLATE_SENTINEL_COLORS.gearBody,
       PRINT_PLATE_SENTINEL_COLORS.pattern1,
       PRINT_PLATE_SENTINEL_COLORS.pattern2,
@@ -463,6 +479,40 @@ describe('transformPrintPlate3mf', () => {
       '6': 'crank handle',
       '7': 'crank insert',
     });
+  });
+
+  it('recognizes sentinel raw colors and applies custom mount, cap, and crank colors', () => {
+    const raw = makeRaw3mf([
+      { id: '2', color: PRINT_PLATE_SENTINEL_COLORS.mount },
+      { id: '3', color: PRINT_PLATE_SENTINEL_COLORS.cap },
+      { id: '4', color: FIXED.gearNoPattern },
+      { id: '5', color: PRINT_PLATE_SENTINEL_COLORS.crankHandle },
+      { id: '6', color: PRINT_PLATE_SENTINEL_COLORS.crankInsert },
+    ]);
+
+    const result = transformPrintPlate3mf(raw, {
+      crank_enabled: true,
+      mount_preview_color: '#102030',
+      cap_preview_color: '#405060',
+      crank_handle_preview_color: '#708090',
+      crank_insert_preview_color: '#a0b0c0',
+    });
+    const doc = parseModel(result.bytes);
+    const expected = [
+      { id: '2', role: 'mount', name: 'mount', color: '#102030' },
+      { id: '3', role: 'cap', name: 'cap', color: '#405060' },
+      { id: '4', role: 'gear', name: 'gear - 15 teeth', color: '#3D84C6' },
+      { id: '5', role: 'crank-handle', name: 'crank handle', color: '#708090' },
+      { id: '6', role: 'crank-insert', name: 'crank insert', color: '#A0B0C0' },
+    ];
+
+    expect(result.parts).toEqual(expected);
+    expect(doc.bases).toEqual(
+      expected.map(({ name, color }) => ({ name, displayColor: `${color}FF` })),
+    );
+    for (const [index, object] of doc.objects.entries()) {
+      expect(objectColor(doc, object)).toBe(`${expected[index].color}FF`);
+    }
   });
 
   it('fails clearly when an object has an unexpected color', () => {

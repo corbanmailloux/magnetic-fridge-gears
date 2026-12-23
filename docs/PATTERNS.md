@@ -177,7 +177,9 @@ In the slicer, import the 3MF and choose **"load as a single object with multipl
 parts"** / keep the parts as an assembly. OpenSCAD always writes object names as
 `OpenSCAD Model 1..N` / `Part 1..N` (there is no SCAD directive for 3MF object names), so
 use the preview colors to identify them: gear body blue, mount orange, cap red, crank
-handle green, crank insert purple, pattern layers orange/off-white. Then assign any
+handle green, crank insert purple, pattern layers orange/off-white. The mount, cap, crank
+handle and crank insert preview colors (and the gear body/pattern colors) can be changed in
+the generator's Customizer or the site's Advanced panel. Then assign any
 filament to any part — for example give the cap its own color — and keep the parts in
 one object so their positions stay aligned. For a single patterned gear
 (`part="gear"`), rotate the whole multi-part object 180° about X to print face-down;
@@ -201,9 +203,10 @@ colors: `mount`, `cap`, `gear - 15 teeth`, `pattern 1`, `pattern 2`, `crank hand
 `crank insert`, and in the assembly `bearing (preview)` / `bearing seals (preview)` /
 `magnets (preview)` / `screw (preview)` (the bearing and screw share the steel preview
 color and are distinguished by output order: bearing first, then screw). If you
-changed `pattern_body_preview_color` / `pattern_color_*_preview_color`, pass the new
-colors with `--map '#rrggbb=Name'` (the wrapper picks up those `-D` overrides
-automatically), or pass `--default-label` for an uncolored single-part export.
+changed `mount_preview_color`, `cap_preview_color`, `crank_*_preview_color`,
+`pattern_body_preview_color` or `pattern_color_*_preview_color`, pass the new colors with
+`--map '#rrggbb=Name'` (the wrapper picks up those `-D` overrides automatically), or pass
+`--default-label` for an uncolored single-part export.
 
 **Caveats of the GUI route:** `lazy-union` is experimental (it changes implicit union
 semantics; OpenSCAD's docs/OEP9 note it may change or be replaced by a `part()` feature

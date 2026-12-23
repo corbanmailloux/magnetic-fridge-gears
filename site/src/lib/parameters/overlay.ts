@@ -188,7 +188,7 @@ export const VIEWPORT_OWNED_PARAMETERS: ReadonlySet<string> = new Set([
   'show_hardware',
 ]);
 
-export type AdvancedControlKind = 'number' | 'select' | 'toggle';
+export type AdvancedControlKind = 'number' | 'select' | 'toggle' | 'color';
 
 export interface AdvancedOverlayEntry {
   label: string;
@@ -198,6 +198,10 @@ export interface AdvancedOverlayEntry {
   min?: number;
   max?: number;
   step?: number;
+  /** Render a string parameter as a hex color picker. */
+  control?: 'color';
+  /** Show the parsed description as helper text below the control. */
+  showDescription?: boolean;
 }
 
 export interface AdvancedGroupDefinition {
@@ -236,54 +240,146 @@ export const ADVANCED_PARAMETER_OVERLAY: Readonly<Record<string, AdvancedOverlay
     unit: 'facets',
     min: 3,
     step: 1,
+    showDescription: true,
   },
 
   mount_diameter: { label: 'Mount diameter', unit: 'mm', step: 0.1 },
   mount_thickness: { label: 'Mount thickness', unit: 'mm', step: 0.1 },
   num_magnets: { label: 'Number of magnets', unit: 'magnets', min: 1, step: 1 },
-  magnet_extra_height: { label: 'Magnet pocket extra height', unit: 'mm', step: 0.05 },
-  magnet_bottom_wall_thickness: { label: 'Magnet bottom wall', unit: 'mm', step: 0.05 },
-  magnet_edge_distance: { label: 'Magnet edge distance', unit: 'mm', step: 0.01 },
+  magnet_extra_height: {
+    label: 'Magnet pocket extra height',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  magnet_bottom_wall_thickness: {
+    label: 'Magnet bottom wall',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  magnet_edge_distance: {
+    label: 'Magnet edge distance',
+    unit: 'mm',
+    step: 0.01,
+    showDescription: true,
+  },
+  mount_preview_color: { label: 'Mount color', control: 'color' },
 
-  center_post_screw_hole_diameter: { label: 'Screw hole diameter', unit: 'mm', step: 0.1 },
+  center_post_screw_hole_diameter: {
+    label: 'Screw hole diameter',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
   center_post_screw_head_diameter: {
     label: 'Screw head pocket diameter',
     unit: 'mm',
     step: 0.1,
+    showDescription: true,
   },
-  center_post_screw_head_depth: { label: 'Screw head pocket depth', unit: 'mm', step: 0.1 },
+  center_post_screw_head_depth: {
+    label: 'Screw head pocket depth',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
   center_post_screw_head_taper_height: {
     label: 'Screw head taper height',
     unit: 'mm',
     step: 0.05,
+    showDescription: true,
   },
 
   bearing_od: { label: 'Bearing outer diameter', unit: 'mm', step: 0.1 },
-  bearing_id: { label: 'Bearing inner diameter', unit: 'mm', step: 0.1 },
+  bearing_id: {
+    label: 'Bearing inner diameter',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
   bearing_thickness: { label: 'Bearing thickness', unit: 'mm', step: 0.1 },
 
-  gear_module: { label: 'Module', unit: 'mm', step: 0.1 },
+  gear_module: {
+    label: 'Module',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
 
   cap_height: { label: 'Cap height', unit: 'mm', step: 0.1 },
   cap_outer_diameter: { label: 'Cap outer diameter', unit: 'mm', step: 0.1 },
-  cap_bottom_to_gear_face: { label: 'Cap gap to gear', unit: 'mm', step: 0.05 },
-  cap_screw_hole_diameter: { label: 'Screw pilot hole diameter', unit: 'mm', step: 0.1 },
+  cap_bottom_to_gear_face: {
+    label: 'Cap gap to gear',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  cap_screw_hole_diameter: {
+    label: 'Screw pilot hole diameter',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
+  cap_preview_color: { label: 'Cap color', control: 'color' },
 
   gear_pattern_line_width: { label: 'Pattern line width', unit: 'mm', step: 0.05 },
   gear_pattern_rotation: { label: 'Pattern rotation', unit: 'deg', step: 1 },
-  gear_pattern_margin: { label: 'Pattern margin', unit: 'mm', step: 0.05 },
+  gear_pattern_margin: {
+    label: 'Pattern margin',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
 
-  crank_hole_edge_distance: { label: 'Crank edge distance', unit: 'mm', step: 0.01 },
-  crank_hole_angle: { label: 'Crank hole angle', unit: 'deg', step: 1 },
-  crank_handle_height: { label: 'Handle height', unit: 'mm', step: 0.1 },
+  crank_hole_edge_distance: {
+    label: 'Crank edge distance',
+    unit: 'mm',
+    step: 0.01,
+    showDescription: true,
+  },
+  crank_hole_angle: {
+    label: 'Crank hole angle',
+    unit: 'deg',
+    step: 1,
+    showDescription: true,
+  },
+  crank_handle_height: {
+    label: 'Handle height',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
   crank_stubby_height: { label: 'Stubby height', unit: 'mm', step: 0.1 },
   crank_stubby_neck_diameter: { label: 'Stubby neck diameter', unit: 'mm', step: 0.1 },
   crank_stubby_cap_diameter: { label: 'Stubby cap diameter', unit: 'mm', step: 0.1 },
   crank_stubby_top_diameter: { label: 'Stubby top diameter', unit: 'mm', step: 0.1 },
-  crank_hex_across_flats: { label: 'Hex across flats', unit: 'mm', step: 0.1 },
+  crank_hex_across_flats: {
+    label: 'Hex across flats',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
   crank_hex_height: { label: 'Hex height', unit: 'mm', step: 0.1 },
+  crank_handle_preview_color: { label: 'Crank handle color', control: 'color' },
+  crank_insert_preview_color: { label: 'Crank insert color', control: 'color' },
 
-  finger_hole_edge_distance: { label: 'Finger hole edge distance', unit: 'mm', step: 0.01 },
-  finger_hole_angle: { label: 'Finger hole angle', unit: 'deg', step: 1 },
-  finger_hole_chamfer: { label: 'Finger hole chamfer', unit: 'mm', step: 0.1 },
+  finger_hole_edge_distance: {
+    label: 'Finger hole edge distance',
+    unit: 'mm',
+    step: 0.01,
+    showDescription: true,
+  },
+  finger_hole_angle: {
+    label: 'Finger hole angle',
+    unit: 'deg',
+    step: 1,
+    showDescription: true,
+  },
+  finger_hole_chamfer: {
+    label: 'Finger hole chamfer',
+    unit: 'mm',
+    step: 0.1,
+    showDescription: true,
+  },
 };

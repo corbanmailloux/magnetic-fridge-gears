@@ -109,11 +109,13 @@
   }
 
   .panel-heading {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     margin-bottom: 0.65rem;
+    cursor: pointer;
   }
 
   .panel.collapsed .panel-heading {
@@ -144,13 +146,29 @@
       color 0.14s ease;
   }
 
-  .panel-toggle:hover {
+  /* Stretch the chevron button's hit area over the entire header row. */
+  .panel-toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+  }
+
+  .panel-heading:hover .panel-toggle {
     border-color: var(--border-strong);
     background: var(--hover-bg);
     color: var(--text);
   }
 
+  .panel-heading:hover h2 {
+    color: var(--text);
+  }
+
   .panel-toggle:focus-visible {
+    outline: none;
+  }
+
+  .panel-toggle:focus-visible::after {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }

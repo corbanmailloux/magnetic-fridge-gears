@@ -7,6 +7,7 @@
     type MainControl,
   } from '../lib/parameters/controls';
   import type { ParameterValues } from '../lib/parameters/metadata';
+  import { parametersPaneState } from '../lib/parameters/pane';
 
   interface Props {
     values: ParameterValues;
@@ -14,6 +15,15 @@
   }
 
   let { values, onChange }: Props = $props();
+
+  let collapsed = $state(false);
+
+  const contentId = 'parameters-content';
+  const paneState = $derived(parametersPaneState(collapsed));
+
+  function toggleCollapsed(): void {
+    collapsed = !collapsed;
+  }
 
   function fieldId(control: MainControl): string {
     return `param-${control.name}`;
@@ -66,127 +76,161 @@
   }
 </script>
 
-<section class="panel parameter-panel" aria-labelledby="parameters-heading">
+<section
+  class="panel parameter-panel{paneState.collapsed ? ' collapsed' : ''}"
+  aria-labelledby="parameters-heading"
+>
   <div class="panel-heading">
     <h2 id="parameters-heading">Parameters</h2>
+    <div class="panel-actions">
+      <button
+        type="button"
+        class="panel-toggle"
+        aria-expanded={paneState.ariaExpanded}
+        aria-controls={contentId}
+        aria-label={paneState.toggleLabel}
+        title={paneState.toggleLabel}
+        onclick={toggleCollapsed}
+      >
+        <svg
+          viewBox="0 0 16 16"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          {#if paneState.chevron === 'down'}
+            <path d="M3.5 6.25 8 10.75l4.5-4.5" />
+          {:else}
+            <path d="M3.5 9.75 8 5.25l4.5 4.5" />
+          {/if}
+        </svg>
+      </button>
+    </div>
   </div>
 
-  {#each MAIN_CONTROL_GROUPS as group (group.id)}
-    <div class="param-group" role="group" aria-labelledby={`param-group-${group.id}`}>
-      <h3 id={`param-group-${group.id}`}>{group.title}</h3>
+  <div class="panel-content" id={contentId} hidden={paneState.contentHidden}>
+    {#each MAIN_CONTROL_GROUPS as group (group.id)}
+      <div class="param-group" role="group" aria-labelledby={`param-group-${group.id}`}>
+        <h3 id={`param-group-${group.id}`}>{group.title}</h3>
 
-      {#each group.controls as control (control.name)}
-        {#if isMainControlVisible(control, values)}
-          {#if control.control === 'toggle'}
-            <label class="toggle field-block">
-              <input
-                id={fieldId(control)}
-                type="checkbox"
-                checked={values[control.name] === true}
-                onchange={(event) => handleToggle(control.name, event)}
-                aria-describedby={`${fieldId(control)}-desc`}
-              />
-              <span class="track" aria-hidden="true"></span>
-              <span class="toggle-copy">
-                <span class="toggle-title">{control.label}</span>
-                <span class="toggle-hint" id={`${fieldId(control)}-desc`}>{control.description}</span>
-              </span>
-            </label>
-          {:else if control.control === 'segmented'}
-            <fieldset class="field-block fieldset-reset">
-              <legend class="field-label" id={`${fieldId(control)}-legend`}>{control.label}</legend>
-              <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
-              <div
-                class="segmented"
-                role="radiogroup"
-                aria-labelledby={`${fieldId(control)}-legend`}
-                aria-describedby={`${fieldId(control)}-desc`}
-              >
-                {#each control.options ?? [] as option (option)}
-                  <label class="segment{values[control.name] === option ? ' active' : ''}">
-                    <input
-                      type="radio"
-                      name={fieldId(control)}
-                      value={option}
-                      checked={values[control.name] === option}
-                      onchange={() => onChange(control.name, option)}
-                    />
-                    <span>{formatOptionLabel(option)}</span>
-                  </label>
-                {/each}
-              </div>
-            </fieldset>
-          {:else if control.control === 'select'}
-            <div class="field-block">
-              <label class="field-label" for={fieldId(control)}>{control.label}</label>
-              <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
-              <select
-                id={fieldId(control)}
-                class="select-control"
-                value={String(values[control.name] ?? '')}
-                onchange={(event) => handleSelect(control.name, event)}
-                aria-describedby={`${fieldId(control)}-desc`}
-              >
-                {#each control.options ?? [] as option (option)}
-                  <option value={option}>{formatOptionLabel(option)}</option>
-                {/each}
-              </select>
-            </div>
-          {:else if control.control === 'slider'}
-            <div class="field-block">
-              <label class="field-label" for={`${fieldId(control)}-number`}>{control.label}</label>
-              <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
-              <div class="slider-row">
+        {#each group.controls as control (control.name)}
+          {#if isMainControlVisible(control, values)}
+            {#if control.control === 'toggle'}
+              <label class="toggle field-block">
                 <input
-                  id={`${fieldId(control)}-slider`}
-                  type="range"
-                  class="slider"
-                  min={control.min}
-                  max={control.max}
-                  step={control.step}
-                  value={sliderValue(control)}
-                  aria-label={`${control.label} slider`}
+                  id={fieldId(control)}
+                  type="checkbox"
+                  checked={values[control.name] === true}
+                  onchange={(event) => handleToggle(control.name, event)}
                   aria-describedby={`${fieldId(control)}-desc`}
-                  oninput={(event) => handleNumberInput(control.name, event)}
                 />
-                <div class="number-wrap">
+                <span class="track" aria-hidden="true"></span>
+                <span class="toggle-copy">
+                  <span class="toggle-title">{control.label}</span>
+                  <span class="toggle-hint" id={`${fieldId(control)}-desc`}>{control.description}</span>
+                </span>
+              </label>
+            {:else if control.control === 'segmented'}
+              <fieldset class="field-block fieldset-reset">
+                <legend class="field-label" id={`${fieldId(control)}-legend`}>{control.label}</legend>
+                <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
+                <div
+                  class="segmented"
+                  role="radiogroup"
+                  aria-labelledby={`${fieldId(control)}-legend`}
+                  aria-describedby={`${fieldId(control)}-desc`}
+                >
+                  {#each control.options ?? [] as option (option)}
+                    <label class="segment{values[control.name] === option ? ' active' : ''}">
+                      <input
+                        type="radio"
+                        name={fieldId(control)}
+                        value={option}
+                        checked={values[control.name] === option}
+                        onchange={() => onChange(control.name, option)}
+                      />
+                      <span>{formatOptionLabel(option)}</span>
+                    </label>
+                  {/each}
+                </div>
+              </fieldset>
+            {:else if control.control === 'select'}
+              <div class="field-block">
+                <label class="field-label" for={fieldId(control)}>{control.label}</label>
+                <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
+                <select
+                  id={fieldId(control)}
+                  class="select-control"
+                  value={String(values[control.name] ?? '')}
+                  onchange={(event) => handleSelect(control.name, event)}
+                  aria-describedby={`${fieldId(control)}-desc`}
+                >
+                  {#each control.options ?? [] as option (option)}
+                    <option value={option}>{formatOptionLabel(option)}</option>
+                  {/each}
+                </select>
+              </div>
+            {:else if control.control === 'slider'}
+              <div class="field-block">
+                <label class="field-label" for={`${fieldId(control)}-number`}>{control.label}</label>
+                <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
+                <div class="slider-row">
                   <input
-                    id={`${fieldId(control)}-number`}
-                    type="number"
-                    class="number-input"
+                    id={`${fieldId(control)}-slider`}
+                    type="range"
+                    class="slider"
+                    min={control.min}
+                    max={control.max}
                     step={control.step}
-                    value={numberValue(control.name)}
-                    inputmode="decimal"
+                    value={sliderValue(control)}
+                    aria-label={`${control.label} slider`}
                     aria-describedby={`${fieldId(control)}-desc`}
                     oninput={(event) => handleNumberInput(control.name, event)}
                   />
-                  {#if control.unit}
-                    <span class="unit">{control.unit}</span>
-                  {/if}
+                  <div class="number-wrap">
+                    <input
+                      id={`${fieldId(control)}-number`}
+                      type="number"
+                      class="number-input"
+                      step={control.step}
+                      value={numberValue(control.name)}
+                      inputmode="decimal"
+                      aria-describedby={`${fieldId(control)}-desc`}
+                      oninput={(event) => handleNumberInput(control.name, event)}
+                    />
+                    {#if control.unit}
+                      <span class="unit">{control.unit}</span>
+                    {/if}
+                  </div>
                 </div>
               </div>
-            </div>
-          {:else if control.control === 'color'}
-            <div class="field-block">
-              <label class="field-label" for={fieldId(control)}>{control.label}</label>
-              <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
-              <div class="color-row">
-                <input
-                  id={fieldId(control)}
-                  type="color"
-                  class="color-input"
-                  value={colorValue(control.name)}
-                  aria-describedby={`${fieldId(control)}-desc`}
-                  oninput={(event) => handleColorInput(control.name, event)}
-                />
-                <span class="color-hex" aria-hidden="true">{colorValue(control.name)}</span>
+            {:else if control.control === 'color'}
+              <div class="field-block">
+                <label class="field-label" for={fieldId(control)}>{control.label}</label>
+                <p class="field-desc" id={`${fieldId(control)}-desc`}>{control.description}</p>
+                <div class="color-row">
+                  <input
+                    id={fieldId(control)}
+                    type="color"
+                    class="color-input"
+                    value={colorValue(control.name)}
+                    aria-describedby={`${fieldId(control)}-desc`}
+                    oninput={(event) => handleColorInput(control.name, event)}
+                  />
+                  <span class="color-hex" aria-hidden="true">{colorValue(control.name)}</span>
+                </div>
               </div>
-            </div>
+            {/if}
           {/if}
-        {/if}
-      {/each}
-    </div>
-  {/each}
+        {/each}
+      </div>
+    {/each}
+  </div>
 </section>
 
 <style>
@@ -199,11 +243,68 @@
   }
 
   .panel-heading {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     margin-bottom: 0.5rem;
+    cursor: pointer;
+  }
+
+  .panel.collapsed .panel-heading {
+    margin-bottom: 0;
+  }
+
+  .panel-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background 0.14s ease,
+      border-color 0.14s ease,
+      color 0.14s ease;
+  }
+
+  /* Stretch the chevron button's hit area over the entire header row. */
+  .panel-toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+  }
+
+  .panel-heading:hover .panel-toggle {
+    border-color: var(--border-strong);
+    background: var(--hover-bg);
+    color: var(--text);
+  }
+
+  .panel-heading:hover h2 {
+    color: var(--text);
+  }
+
+  .panel-toggle:focus-visible {
+    outline: none;
+  }
+
+  .panel-toggle:focus-visible::after {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .panel-heading h2 {
@@ -215,12 +316,16 @@
     text-transform: uppercase;
   }
 
+  .panel-content[hidden] {
+    display: none;
+  }
+
   .param-group {
     padding: 0.85rem 0;
     border-top: 1px solid var(--border);
   }
 
-  .panel-heading + .param-group {
+  .panel-content > .param-group:first-child {
     border-top: 0;
     padding-top: 0.35rem;
   }

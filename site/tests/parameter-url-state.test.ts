@@ -41,7 +41,7 @@ describe('parameter URL state', () => {
     expect(values.finger_hole_enabled).toBe(false);
 
     const malformed = parseParameterValues(
-      '?gear_teeth=nope&gear_thickness=Infinity&magnet_size=12x2&magnet_hole_diameter_offset=wide&magnet_diameter=thick&gear_pattern=zigzag&crank_enabled=maybe&crank_style=round&pattern_body_preview_color=red&finger_hole_count=1.5.2',
+      '?gear_teeth=nope&gear_thickness=Infinity&magnet_size=12x2&magnet_hole_diameter_offset=wide&magnet_diameter=thick&gear_pattern=zigzag&crank_enabled=maybe&crank_style=round&pattern_body_preview_color=red&mount_preview_color=orange&finger_hole_count=1.5.2',
     );
     expect(malformed.gear_teeth).toBe(15);
     expect(malformed.gear_thickness).toBe(10);
@@ -52,6 +52,7 @@ describe('parameter URL state', () => {
     expect(malformed.crank_enabled).toBe(false);
     expect(malformed.crank_style).toBe('original');
     expect(malformed.pattern_body_preview_color).toBe('#3d7fb8');
+    expect(malformed.mount_preview_color).toBe('#ea9e33');
     expect(malformed.finger_hole_count).toBe(1);
   });
 
@@ -62,6 +63,8 @@ describe('parameter URL state', () => {
       gear_pattern: 'spiral',
       crank_enabled: true,
       pattern_color_2_preview_color: '#ABCDEF',
+      mount_preview_color: '#aBc123',
+      crank_insert_preview_color: '#123abc',
     };
 
     const search = searchWithParameters('?tab=print-plate&utm_source=share', values);
@@ -73,6 +76,8 @@ describe('parameter URL state', () => {
     expect(params.get('gear_pattern')).toBe('spiral');
     expect(params.get('crank_enabled')).toBe('true');
     expect(params.get('pattern_color_2_preview_color')).toBe('#abcdef');
+    expect(params.get('mount_preview_color')).toBe('#abc123');
+    expect(params.get('crank_insert_preview_color')).toBe('#123abc');
     expect(params.has('gear_thickness')).toBe(false);
     expect(params.has('crank_style')).toBe(false);
   });
@@ -106,6 +111,10 @@ describe('parameter URL state', () => {
       finger_hole_enabled: true,
       finger_hole_count: 3,
       finger_hole_diameter: 12.5,
+      mount_preview_color: '#112233',
+      cap_preview_color: '#445566',
+      crank_handle_preview_color: '#778899',
+      crank_insert_preview_color: '#aabbcc',
     };
 
     const search = searchWithParameters('?tab=print-plate', original);

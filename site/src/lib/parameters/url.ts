@@ -4,7 +4,11 @@ import {
   defaultParameterValues,
   type ParameterValues,
 } from './metadata';
-import { MAIN_PARAMETER_OVERLAY, VIEWPORT_OWNED_PARAMETERS } from './overlay';
+import {
+  ADVANCED_PARAMETER_OVERLAY,
+  MAIN_PARAMETER_OVERLAY,
+  VIEWPORT_OWNED_PARAMETERS,
+} from './overlay';
 import type { GeneratorParameter } from './parser';
 
 const NUMBER_VALUE = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -12,6 +16,13 @@ const HEX_COLOR = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/;
 
 function isViewportOwned(name: string): boolean {
   return VIEWPORT_OWNED_PARAMETERS.has(name);
+}
+
+function isColorParameter(name: string): boolean {
+  return (
+    MAIN_PARAMETER_OVERLAY[name]?.control === 'color' ||
+    ADVANCED_PARAMETER_OVERLAY[name]?.control === 'color'
+  );
 }
 
 function normalizeColor(raw: string): string | undefined {
@@ -57,7 +68,7 @@ export function parseParameterValue(
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : undefined;
   }
-  if (MAIN_PARAMETER_OVERLAY[name]?.control === 'color') {
+  if (isColorParameter(name)) {
     return normalizeColor(raw);
   }
   return raw.length > 0 ? raw : undefined;
@@ -116,7 +127,7 @@ function formatQueryValue(name: string, value: ParameterValue): string {
   if (typeof value === 'number') {
     return String(value);
   }
-  if (MAIN_PARAMETER_OVERLAY[name]?.control === 'color') {
+  if (isColorParameter(name)) {
     return normalizeColor(value) ?? value;
   }
   return value;

@@ -8,6 +8,7 @@ import {
   MAIN_PARAMETER_NAMES,
   VIEWPORT_OWNED_PARAMETERS,
   type AdvancedControlKind,
+  type AdvancedOverlayEntry,
 } from './overlay';
 import type { GeneratorParameter } from './parser';
 
@@ -15,6 +16,7 @@ export interface AdvancedControl {
   name: string;
   label: string;
   description: string;
+  showDescription: boolean;
   control: AdvancedControlKind;
   unit?: string;
   min?: number;
@@ -37,7 +39,16 @@ const MAIN_PARAMETER_SET: ReadonlySet<string> = new Set(MAIN_PARAMETER_NAMES);
  * number inputs. Unsupported exposed types fail loudly so generator drift is
  * visible instead of silently dropping a parameter.
  */
-export function advancedControlKind(parameter: GeneratorParameter): AdvancedControlKind {
+export function advancedControlKind(
+  parameter: GeneratorParameter,
+  overlayControl?: AdvancedOverlayEntry['control'],
+): AdvancedControlKind {
+  if (overlayControl === 'color') {
+    if (parameter.type !== 'string') {
+      throw new Error(`Color parameter "${parameter.name}" must be a string`);
+    }
+    return 'color';
+  }
   if (parameter.enumOptions && parameter.enumOptions.length > 0) {
     return 'select';
   }
@@ -113,7 +124,8 @@ function buildAdvancedControlGroups(): AdvancedControlGroup[] {
       name: parameter.name,
       label: overlay?.label ?? humanizeParameterName(parameter.name),
       description: parameter.description,
-      control: advancedControlKind(parameter),
+      showDescription: overlay?.showDescription === true,
+      control: advancedControlKind(parameter, overlay?.control),
       ...(overlay?.unit === undefined ? {} : { unit: overlay.unit }),
       ...(overlay?.min === undefined ? {} : { min: overlay.min }),
       ...(overlay?.max === undefined ? {} : { max: overlay.max }),

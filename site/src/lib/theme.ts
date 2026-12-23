@@ -1,6 +1,10 @@
 export type ThemeName = 'light' | 'dark';
 
 export const DARK_THEME_QUERY = '(prefers-color-scheme: dark)';
+export const THEME_STORAGE_KEY = 'magnetic-fridge-gears-theme';
+
+type ThemeListener = (theme: ThemeName) => void;
+const themeListeners = new Set<ThemeListener>();
 
 export interface ViewportTheme {
   background: number;
@@ -74,27 +78,88 @@ export function viewportThemeForPreference(prefersDark: boolean): ViewportTheme 
   return viewportThemeForName(themeNameFromDarkPreference(prefersDark));
 }
 
+function isThemeName(value: unknown): value is ThemeName {
+  return value === 'light' || value === 'dark';
+}
+
+/** Return the user's saved manual theme choice, if one has been made. */
+export function storedThemeName(): ThemeName | null {
+  try {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    return isThemeName(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
 export function currentThemeName(): ThemeName {
+  const stored = storedThemeName();
+  if (stored) {
+    return stored;
+  }
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return 'light';
   }
   return themeNameFromDarkPreference(window.matchMedia(DARK_THEME_QUERY).matches);
 }
 
+/** Reflect the active theme on the document so CSS tokens and browser chrome match. */
+export function applyDocumentTheme(name: ThemeName): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  document.documentElement.dataset.theme = name;
+  const themeColor = name === 'dark' ? '#0f141a' : '#f4f5f7';
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute('content', themeColor);
+    meta.removeAttribute('media');
+  });
+}
+
+/** Apply and remember a manual theme choice, notifying live listeners. */
+export function setThemeName(name: ThemeName): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(THEME_STORAGE_KEY, name);
+    }
+  } catch {
+    // Storage may be unavailable (for example private browsing); still apply the theme.
+  }
+  applyDocumentTheme(name);
+  for (const listener of [...themeListeners]) {
+    listener(name);
+  }
+}
+
 /**
- * Subscribe to OS color-scheme changes and return an unsubscribe callback.
+ * Subscribe to OS color-scheme changes (until the user chooses a theme
+ * manually) and to manual theme changes, returning an unsubscribe callback.
  * Falls back to the legacy MediaQueryList listener API when needed.
  */
-export function watchTheme(listener: (theme: ThemeName) => void): () => void {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return () => {};
+export function watchTheme(listener: ThemeListener): () => void {
+  themeListeners.add(listener);
+  let detachMedia = () => {};
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const query = window.matchMedia(DARK_THEME_QUERY);
+    const handleChange = () => {
+      if (storedThemeName() !== null) {
+        return;
+      }
+      listener(themeNameFromDarkPreference(query.matches));
+    };
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', handleChange);
+      detachMedia = () => query.removeEventListener('change', handleChange);
+    } else {
+      query.addListener(handleChange);
+      detachMedia = () => query.removeListener(handleChange);
+    }
   }
-  const query = window.matchMedia(DARK_THEME_QUERY);
-  const handleChange = () => listener(themeNameFromDarkPreference(query.matches));
-  if (typeof query.addEventListener === 'function') {
-    query.addEventListener('change', handleChange);
-    return () => query.removeEventListener('change', handleChange);
-  }
-  query.addListener(handleChange);
-  return () => query.removeListener(handleChange);
+  return () => {
+    themeListeners.delete(listener);
+    detachMedia();
+  };
 }
