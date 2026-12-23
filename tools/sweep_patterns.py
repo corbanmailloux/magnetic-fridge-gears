@@ -1,10 +1,6 @@
 """Validate the inlaid face-pattern feature in magnet_gear_generator.scad.
 
 Checks:
-  * with crank_enabled=true and no pattern it reproduces the crank-only snapshot
-    (Previous Versions/magnet_gear_features.scad) byte-for-byte for every part;
-  * with the new defaults (crank_enabled=false, gear_pattern="none") it reproduces the
-    base snapshot (Previous Versions/magnet_gear.scad) byte-for-byte;
   * all patterns at defaults: watertight/manifold parts, body + inlays
     reconstruct the exact gear volume, 3MF export has aligned colored faces;
   * depth, rotation, line width, margin, crank on/off, deep crank counterbore,
@@ -21,8 +17,6 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PAT = os.path.join(ROOT, 'magnet_gear_generator.scad')
-FEAT = os.path.join(ROOT, 'Previous Versions', 'magnet_gear_features.scad')
-BASE = os.path.join(ROOT, 'Previous Versions', 'magnet_gear.scad')
 OUT = os.path.join(HERE, '_work', 'sweep_patterns')
 os.makedirs(OUT, exist_ok=True)
 
@@ -44,11 +38,6 @@ def render_pat(part, defs, out):
     d = {'part': f'"{part}"'}
     for k, v in defs.items(): d[k] = fmt(v)
     return render(PAT, out, d)
-
-def render_feat(part, defs, out):
-    d = {'part': f'"{part}"'}
-    for k, v in defs.items(): d[k] = fmt(v)
-    return render(FEAT, out, d)
 
 def test(part, defs, tag='', should_fail=False, loose=False, verbose=False):
     global bad, n, expf
@@ -139,16 +128,6 @@ def test_lazy_union():
     print('== lazy-union multi-object 3MF export (GUI Features -> lazy-union)')
     cases = [
         # tag, scad, defs, part, n_objects, expected color hints (None = uncolored), total volume
-        ('base_pp', BASE, {}, 'print_plate', 3,
-         {'#EA9E33FF', '#C64C42FF', '#3D84C6FF'}, 43771.719),
-        ('base_asm', BASE, {'show_hardware': False}, 'assembly', 3,
-         {'#3D84C6FF', '#EA9E33FF', '#C64C42FF'}, 43771.719),
-        ('feat_pp', FEAT, {}, 'print_plate', 5,
-         {'#3D84C6FF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45024.400),
-        ('feat_pp_nc', FEAT, {'crank_enabled': False}, 'print_plate', 3,
-         {'#EA9E33FF', '#C64C42FF', '#3D84C6FF'}, 43771.719),
-        ('feat_asm', FEAT, {'show_hardware': False}, 'assembly', 5,
-         {'#3D84C6FF', '#EA9E33FF', '#C64C42FF', '#669E5BFF', '#9E70BCFF'}, 45024.400),
         # active generator defaults: crank_enabled=false, gear_pattern="none"
         ('pat_gear_spiral', PAT, {'gear_pattern': 'spiral'}, 'gear', 3,
          {'#3D7FB8FF', '#F2A65AFF', '#F4F1DEFF'}, 37919.883),
@@ -223,46 +202,7 @@ def conservation(defs, pat, parts=('gear_body', 'gear_pattern_1'), tag='cons'):
 
 def test_equivalence():
     global n
-    eq = {'curve_segments': 96}  # archived snapshots' tessellation
-    print('== equivalence: crank_enabled=true -> crank-only snapshot; defaults -> base snapshot')
-    # With the crank explicitly enabled and no pattern, the active generator matches
-    # the crank-only snapshot byte-for-byte at the same tessellation for every part
-    # except print_plate, which now always flips the gear face down for printing.
-    for part in ['gear', 'mount', 'cap', 'crank_handle', 'crank_insert', 'assembly']:
-        a = os.path.join(OUT, 'feat_' + part + '.stl')
-        b = os.path.join(OUT, 'pat_crank_none_' + part + '.stl')
-        # The active assembly gained the dummy screw object; compare without dummy
-        # hardware so the printed part geometry is still checked byte-for-byte.
-        asm = {'show_hardware': False} if part == 'assembly' else {}
-        render_feat(part, {**eq, **asm}, a)
-        render_pat(part, {**eq, 'crank_enabled': True, **asm}, b)
-        n += 1
-        same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
-        if not same:
-            print('BAD crank-only equivalence', part); globals()['bad'] += 1
-        else:
-            print('   identical (crank_enabled=true):', part)
-    # With the new defaults (crank_enabled=false, gear_pattern="none"), the active
-    # generator matches the archived base model byte-for-byte at the same
-    # tessellation for the individual parts; print_plate intentionally places the
-    # gear face down for printing.
-    for part in ['gear', 'mount', 'cap', 'assembly']:
-        a = os.path.join(OUT, 'base_' + part + '.stl')
-        b = os.path.join(OUT, 'eq_pat_none_' + part + '.stl')
-        # The active assembly gained the dummy screw object; compare without dummy
-        # hardware so the printed part geometry is still checked byte-for-byte.
-        base_defs = {'part': f'"{part}"', 'curve_segments': 96}
-        pat_defs = dict(eq)
-        if part == 'assembly':
-            base_defs['show_hardware'] = 'false'
-            pat_defs['show_hardware'] = False
-        render(BASE, a, base_defs); render_pat(part, pat_defs, b)
-        n += 1
-        same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
-        if not same:
-            print('BAD default/base equivalence', part); globals()['bad'] += 1
-        else:
-            print('   identical (defaults = base):', part)
+    print('== equivalence: no-pattern and depth-0 outputs')
     # Render the active defaults at the current settings for the comparisons below.
     render_pat('gear', {}, os.path.join(OUT, 'pat_none_gear.stl'))
     render_pat('print_plate', {}, os.path.join(OUT, 'pat_none_print_plate.stl'))

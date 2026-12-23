@@ -3,7 +3,7 @@ warnings.filterwarnings('ignore')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trimesh, numpy as np
 from checkmesh import render, check
-SRC=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Previous Versions', 'magnet_gear_features.scad')
+SRC=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'magnet_gear_generator.scad')
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)), '_work', 'sweep_crank')
 os.makedirs(OUT, exist_ok=True)
 bad=0; n=0; expf=0
@@ -13,7 +13,7 @@ def test(part, defs, tag='', should_fail=False, verbose=False, loose=False):
     n+=1
     stl=os.path.join(OUT, f'sw_{n}.stl')
     if os.path.exists(stl): os.remove(stl)
-    errs=render(SRC, stl, {'part':f'"{part}"', **defs})
+    errs=render(SRC, stl, {'part':f'"{part}"', 'crank_enabled':'true', **defs})
     if should_fail:
         if not os.path.exists(stl) and any('Assertion' in e for e in errs):
             expf+=1
@@ -75,16 +75,16 @@ if __name__=='__main__':
         ('crank_insert', {'crank_insert_head_chamfer': 0.8}), ('crank_insert', {'crank_insert_head_chamfer': 0.3}),
         ('crank_handle', {'crank_handle_bore_lead_in': 0.3}), ('crank_handle', {'crank_handle_bore_lead_in': 1.0}),
         ('crank_handle', {'crank_handle_bore_depth': 5.5}), ('crank_handle', {'crank_handle_bore_depth': 8.0}), ('crank_handle', {'crank_handle_bore_depth': 9.5}),
-        ('gear', {'crank_hole_radius': 24.0, 'crank_hole_angle': 45}), ('print_plate', {'crank_hole_radius': 24.0, 'crank_hole_angle': 45}),
-        ('gear', {'crank_hole_radius': 24.0, 'crank_hole_angle': 0}), ('print_plate', {'crank_hole_radius': 24.0, 'crank_hole_angle': 0}),
-        ('gear', {'crank_hole_radius': 22.5, 'crank_counterbore_diameter': 8.0, 'crank_insert_head_diameter': 7.6, 'crank_insert_shaft_diameter': 5.2, 'crank_hole_diameter': 5.8, 'crank_flat_offset': 1.9}), ('crank_insert', {'crank_hole_radius': 22.5, 'crank_counterbore_diameter': 8.0, 'crank_insert_head_diameter': 7.6, 'crank_insert_shaft_diameter': 5.2, 'crank_hole_diameter': 5.8, 'crank_flat_offset': 1.9}),
+        ('gear', {'crank_hole_edge_distance': 7.25, 'crank_hole_angle': 45}), ('print_plate', {'crank_hole_edge_distance': 7.25, 'crank_hole_angle': 45}),
+        ('gear', {'crank_hole_edge_distance': 7.25, 'crank_hole_angle': 0}), ('print_plate', {'crank_hole_edge_distance': 7.25, 'crank_hole_angle': 0}),
+        ('gear', {'crank_hole_edge_distance': 8.75, 'crank_counterbore_diameter': 8.0, 'crank_insert_head_diameter': 7.6, 'crank_insert_shaft_diameter': 5.2, 'crank_hole_diameter': 5.8, 'crank_flat_offset': 1.9}), ('crank_insert', {'crank_hole_edge_distance': 8.75, 'crank_counterbore_diameter': 8.0, 'crank_insert_head_diameter': 7.6, 'crank_insert_shaft_diameter': 5.2, 'crank_hole_diameter': 5.8, 'crank_flat_offset': 1.9}),
         ('crank_handle', {'curve_segments': 48}), ('crank_insert', {'curve_segments': 48}), ('crank_handle', {'curve_segments': 128}), ('crank_insert', {'curve_segments': 128}),
         ('crank_handle', {'curve_segments': 24}), ('crank_insert', {'curve_segments': 24}), ('crank_handle', {'curve_segments': 60}), ('crank_insert', {'curve_segments': 60}),
         ('print_plate', {}), ('print_plate', {'crank_handle_grip_scale': 1.2}), ('print_plate', {'num_magnets': 5, 'gear_teeth': 20}),
         ('print_plate', {'crank_enabled':'false', 'gear_teeth': 20}),
         ('assembly', {}, 'assembly', True), ('assembly', {'crank_hole_angle': 45}, 'assembly', True),
     ]
-    for part, defs in [('crank_handle', {'crank_handle_height': 16}), ('crank_insert', {'crank_handle_height': 16}), ('gear', {'gear_thickness': 8}), ('crank_insert', {'crank_counterbore_depth': 4.5, 'crank_insert_length': 13.2}), ('crank_insert', {'crank_hole_radius': 21.0, 'crank_counterbore_diameter': 5.5, 'crank_insert_head_diameter': 5.1})]:
+    for part, defs in [('crank_handle', {'crank_handle_height': 16}), ('crank_insert', {'crank_handle_height': 16}), ('gear', {'gear_thickness': 8}), ('crank_insert', {'crank_counterbore_depth': 4.5, 'crank_insert_length': 13.2}), ('crank_insert', {'crank_hole_edge_distance': 10.25, 'crank_counterbore_diameter': 5.5, 'crank_insert_head_diameter': 5.1})]:
         test(part, defs, 'expfail', should_fail=True)
     for t in tests:
         if len(t)==4: test(t[0], t[1], t[2], loose=t[3])

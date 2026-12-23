@@ -1,12 +1,12 @@
-"""Base-model parameter sweep (gear / mount / cap) on Previous Versions/magnet_gear_features.scad
-with crank_enabled = false. Verifies that the feature copy still handles all
+"""Base-model parameter sweep (gear / mount / cap) on magnet_gear_generator.scad
+with crank_enabled = false. Verifies that the active generator handles all
 base variations (watertight, manifold) and that invalid combos hit assertions."""
 import sys, os, warnings
 warnings.filterwarnings('ignore')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from checkmesh import render, check, REPO_DIR, WORK_DIR
 
-SRC = str(REPO_DIR / 'Previous Versions' / 'magnet_gear_features.scad')
+SRC = str(REPO_DIR / 'magnet_gear_generator.scad')
 OUT = str(WORK_DIR / 'sweep_base')
 os.makedirs(OUT, exist_ok=True)
 bad = 0; n = 0; expf = 0
@@ -64,9 +64,9 @@ if __name__ == '__main__':
         test('mount', {'num_magnets': nm}, 'nm')
         if nm > 1: test('mount', {'num_magnets': nm, 'magnet_start_angle': 0}, 'nm0')
     for md in [8, 9]:
-        test('mount', {'magnet_diameter': md}, 'md')
-    test('mount', {'magnet_thickness': 3, 'magnet_extra_height': 1.0}, 'mt3')
-    test('mount', {'magnet_thickness': 2.9}, 'mt29')
+        test('mount', {'magnet_size': 'custom', 'magnet_diameter': md}, 'md')
+    test('mount', {'magnet_size': 'custom', 'magnet_thickness': 3, 'magnet_extra_height': 1.0}, 'mt3')
+    test('mount', {'magnet_size': 'custom', 'magnet_thickness': 2.9}, 'mt29')
     test('mount', {'magnet_vent_step': 0}, 'vent0')
     test('mount', {'mount_bottom_chamfer': 0, 'mount_top_chamfer': 0}, 'cham0')
     test('mount', {'center_post_screw_head_taper_height': 0}, 'taper0')
@@ -77,6 +77,6 @@ if __name__ == '__main__':
     test('gear', {'gear_teeth': 8}, 'tooth_count', should_fail=True)
     test('mount', {'num_magnets': 12}, 'overlap', should_fail=True)
     test('mount', {'center_post_screw_hole_diameter': 7.5}, 'screw', should_fail=True)
-    test('mount', {'magnet_thickness': 5}, 'magthick', should_fail=True)
+    test('mount', {'magnet_size': 'custom', 'magnet_thickness': 5}, 'magthick', should_fail=True)
     test('cap', {'cap_post_clearance': 0.0}, 'clear0', should_fail=True)
     print('sweep_base_features done: total', n, 'bad', bad, 'expected_assert_fails', expf)

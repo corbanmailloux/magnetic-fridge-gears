@@ -24,7 +24,7 @@ A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 previ
 
 | `part` | Output |
 | --- | --- |
-| `"gear"` | **With a pattern active:** gear body + all pattern color layers, aligned in the gear coordinate frame. STL = the union (complete single-color gear). OpenSCAD 3MF = one merged mesh with per-triangle colors (see [Exporting for a multi-color printer](#exporting-for-a-multi-color-printer) — most slicers import that as one body). **Without a pattern:** exactly the base gear, byte-identical to the crank-only snapshot in `Previous Versions/magnet_gear_features.scad`. |
+| `"gear"` | **With a pattern active:** gear body + all pattern color layers, aligned in the gear coordinate frame. STL = the union (complete single-color gear). OpenSCAD 3MF = one merged mesh with per-triangle colors (see [Exporting for a multi-color printer](#exporting-for-a-multi-color-printer) — most slicers import that as one body). **Without a pattern:** exactly the base gear. |
 | `"gear_body"` | Gear body with the pattern recess carved out of the front face (body color only, no inlays). Same coordinate frame as the pattern layers. |
 | `"gear_pattern_1"` | Pattern color layer 1 only (all patterns). Same coordinate frame. |
 | `"gear_pattern_2"` | Pattern color layer 2 only (two-color patterns only: `spiral`, `pinwheel`, `sunburst`, `rosette`). Same coordinate frame. |
@@ -36,10 +36,9 @@ A new group **`Features - Pattern`** (8 parameters: 5 pattern settings + 3 previ
 | `"assembly_exploded"` | Preview-only exploded assembly stack (screw, magnets, mount, bearing, crank insert, gear body + pattern layers, cap, crank handle) separated vertically along the assembly axis with visible gaps; pattern layers stay with the gear. |
 
 `gear_pattern = "none"` or `gear_pattern_depth = 0` disables the pattern feature
-completely: no pattern layers are emitted. `gear`, `mount`, `cap`, `crank_handle`,
-`crank_insert` and `assembly` are byte-identical to the crank-only snapshot in
-`Previous Versions/magnet_gear_features.scad` (at matching tessellation); `print_plate`
-intentionally differs because its gear is always flipped front-face down for printing.
+completely: no pattern layers are emitted. With no pattern active, the outputs match the
+active generator's no-pattern geometry; `print_plate` intentionally flips its gear
+front-face down for printing.
 
 ### Pattern options
 
@@ -209,9 +208,8 @@ automatically), or pass `--default-label` for an uncolored single-part export.
 semantics; OpenSCAD's docs/OEP9 note it may change or be replaced by a `part()` feature
 in future releases). It only separates *top-level* statements — a module call that
 contains several colored shapes still collapses to one object. The top-level output
-sections of the base snapshot, crank-only snapshot and active model are therefore
-structured as one top-level statement per part/color layer; the module definitions are
-unchanged. The per-part preview colors
+sections of the active model are therefore structured as one top-level statement per
+part/color layer; the module definitions are unchanged. The per-part preview colors
 may be imported by some slicers as surface painting rather than part material; if yours
 does that, clear the paint and assign the filament per part. `assembly` remains a
 preview (parts interpenetrate); use `print_plate` for printing.
@@ -313,19 +311,12 @@ Yes. In the model:
 
 `tools/sweep_patterns.py` (also called from `tools/run_checks.sh`) verifies:
 
-* **Equivalence:** with `crank_enabled = true`, `gear_pattern = "none"` and matching
-  tessellation (96 segments), `gear`, `mount`, `cap`, `crank_handle`, `crank_insert` and
-  `assembly` STLs are **byte-identical** to the crank-only snapshot in
-  `Previous Versions/magnet_gear_features.scad`. With the generator defaults
-  (`crank_enabled = false`, `gear_pattern = "none"`), `gear`, `mount`, `cap` and
-  `assembly` are **byte-identical** to the base snapshot in
-  `Previous Versions/magnet_gear.scad` (`print_plate` intentionally places the gear
-  face down). `print_plate_body` (no pattern) equals `print_plate`; `gear_pattern_depth =
+* **Equivalence:** `print_plate_body` (no pattern) equals `print_plate`; `gear_pattern_depth =
   0` also reproduces the active generator's no-pattern outputs byte-for-byte.
-* **GUI lazy-union 3MF:** 11 exports with `--enable lazy-union` across the base snapshot,
-  crank-only snapshot and active model produce the expected separate object counts
-  (3 for base print plate/assembly, 5 for crank print plate, 7 for patterned two-color
-  print plate, 2/3 for single/two-color gear, etc.), every object is edge-manifold and
+* **GUI lazy-union 3MF:** 6 exports with `--enable lazy-union` across the active model
+  produce the expected separate object counts (1 for plain gear, 2/3 for single/two-color
+  gear, 5 for patterned print plate/assembly, 7 for patterned two-color crank print plate),
+  every object is edge-manifold and
   single-material, color hints match (blue gear body, orange mount, red cap, green
   handle, purple insert, pattern accents) and the object volumes sum to the single-body
   volume.
@@ -351,7 +342,7 @@ Yes. In the model:
 Latest run:
 
 ```
-sweep_patterns done: total 434 bad 0 expected_assert_fails 18
+sweep_patterns done: total 419 bad 0 expected_assert_fails 18
 ```
 
 The export helper scripts were also checked: `gear_parts.3mf` and
@@ -361,7 +352,7 @@ color gear/plate volume with and without crank and for one- and two-color patter
 
 The existing feature sweeps also run clean with the default `gear_pattern = "none"`:
 `sweep_base_features` 217/0/5, `sweep_crank` 250/0/5, `sweep_styles` 96/0/15,
-`sweep_finger_hole` 135/0/15. The finger-hole sweep additionally exercises all 7 patterns
+`sweep_finger_hole` 131/0/15. The finger-hole sweep additionally exercises all 7 patterns
 with `finger_hole_enabled = true` (and 2–3 evenly spaced finger holes with spiral, rosette
 and cog): body + inlay volumes are conserved (for example, the spiral body 35 176.134 mm³
 plus layers 475.664 + 473.838 mm³ = 36 125.636 mm³) and every pattern layer vertex stays
@@ -411,7 +402,7 @@ is flat 2D and clipped before extrusion.
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 115 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colors) + 39 crank + 6 finger hole + 7 screw dummy-hardware + 1 exploded-view gap parameters (50 exposed in the Customizer, 65 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 117 parameters = 54 base + 2 magnet preset/offset + 8 pattern (5 settings + 3 preview/export colors) + 39 crank + 6 finger hole + 7 screw dummy-hardware + 1 exploded-view gap parameters (52 exposed in the Customizer, 65 in `/* [Hidden] */`). Pattern code is its own section in `FEATURES`, after the crank code. |
 | Pattern feature | 7 patterns + `none`; 1 or 2 color layers; depth 0–2 mm; verified compatible with crank and finger hole on/off and other gear sizes. |
 | Pattern preview | [`images/magnet_gear_patterns.png`](images/magnet_gear_patterns.png) (top views of all options at defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [FEATURES.md](FEATURES.md) (crank), [FINGER_HOLE.md](FINGER_HOLE.md) (finger hole), [`../tools/README.md`](../tools/README.md) (validation kit). |
@@ -420,8 +411,6 @@ is flat 2D and clipped before extrusion.
 
 * [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) — active model (this
   document's subject).
-* `Previous Versions/magnet_gear.scad` — archived base model, unchanged.
-* `Previous Versions/magnet_gear_features.scad` — archived crank-only snapshot, unchanged.
 * [BASE_MODEL.md](BASE_MODEL.md), [FEATURES.md](FEATURES.md), [FINGER_HOLE.md](FINGER_HOLE.md),
   [`../README.md`](../README.md), [`../tools/`](../tools/README.md), and
   [`../reference/`](../reference).

@@ -1,10 +1,6 @@
 """Validate the finger hole feature in magnet_gear_generator.scad.
 
 Checks:
-  * with finger_hole_enabled=false (default) the base outputs gear/mount/cap are
-    byte-identical to Previous Versions/magnet_gear.scad, and with crank_enabled=true
-    the gear is byte-identical to Previous Versions/magnet_gear_features.scad (the print
-    plate now lays the gear face down for printing in both versions);
   * finger hole defaults: watertight/manifold, unchanged bounds, removed volume
     matches the integrated chamfered-hole volume (including the overlap with the
     gear back pocket);
@@ -16,7 +12,7 @@ Checks:
     patterns on the print plate;
   * randomized valid combinations and expected assertion failures.
 """
-import sys, os, math, random, hashlib, warnings
+import sys, os, math, random, warnings
 warnings.filterwarnings('ignore')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -26,8 +22,6 @@ from checkmesh import render, check
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PAT = os.path.join(ROOT, 'magnet_gear_generator.scad')
-BASE = os.path.join(ROOT, 'Previous Versions', 'magnet_gear.scad')
-FEAT = os.path.join(ROOT, 'Previous Versions', 'magnet_gear_features.scad')
 OUT = os.path.join(HERE, '_work', 'sweep_finger_hole')
 os.makedirs(OUT, exist_ok=True)
 
@@ -83,50 +77,6 @@ def test(part, defs, tag='', should_fail=False, loose=False, verbose=False):
     if verbose:
         print(f'ok {part} {tag} vol={c["vol"]} bounds={c["bounds"]}')
     return c
-
-
-def sha(path):
-    return hashlib.sha256(open(path, 'rb').read()).hexdigest()
-
-
-def render_hash(scad, part, defs, tag):
-    stl = os.path.join(OUT, f'eq_{tag}_{part}.stl')
-    if os.path.exists(stl):
-        os.remove(stl)
-    d = {'part': f'"{part}"'}
-    for k, v in defs.items():
-        d[k] = fmt(v)
-    errs = render(scad, stl, d)
-    if not os.path.exists(stl):
-        print('EQ MISSING', tag, part, errs[:1])
-        return None
-    return sha(stl)
-
-
-def check_equivalence():
-    global bad, n
-    # Pin the tessellation to the archived snapshots' 96 segments so this checks the
-    # feature defaults (crank/pattern/finger hole off) independently of curve_segments.
-    eq = {'curve_segments': 96}
-    print('== equivalence with archived snapshots (finger_hole_enabled=false)')
-    for part in ['gear', 'mount', 'cap']:
-        n += 1
-        a = render_hash(PAT, part, eq, 'gen_base')
-        b = render_hash(BASE, part, {}, 'snap_base')
-        if a is None or b is None or a != b:
-            print('NOT IDENTICAL base', part)
-            bad += 1
-        else:
-            print('identical base', part)
-    for part in ['gear']:
-        n += 1
-        a = render_hash(PAT, part, {**eq, 'crank_enabled': True}, 'gen_crank')
-        b = render_hash(FEAT, part, {}, 'snap_crank')
-        if a is None or b is None or a != b:
-            print('NOT IDENTICAL crank', part)
-            bad += 1
-        else:
-            print('identical crank', part)
 
 
 # ---- expected removed volume -------------------------------------------------
@@ -259,8 +209,6 @@ def pattern_tests():
 
 
 if __name__ == '__main__':
-    check_equivalence()
-
     print('== defaults and geometry volume')
     # Base gear volume for the delta (finger hole disabled)
     volume_check('default', {}, dict(R=21, r=7.5, c=1.5, t=10))

@@ -44,8 +44,8 @@ an optional chamfered finger hole.
 | [`GLOSSARY.md`](GLOSSARY.md) | Domain vocabulary used across the docs, site and validation tools. |
 | [`docs/images/`](docs/images) | Rendered documentation images used by the Markdown files. |
 | [`tools/`](tools/README.md) | Validation suite (`run_checks.sh`) and multi-part export helpers. |
-| [`Previous Versions/`](Previous%20Versions/README.md) | Archived earlier snapshots: original base model and crank-only version, plus their Customizer preset files. |
 | [`reference/`](reference) | Archived original Fusion 360 inputs (STEP/F3Z, parameter CSV) kept for provenance and validation. |
+| [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Third-party license notices for the vendored OpenSCAD WASM and bundled JavaScript libraries, also linked from the site footer. |
 
 ## Requirements
 
@@ -98,8 +98,7 @@ finger hole. Magnet size defaults to the `10x2` preset; select another preset wi
 `magnet_size` (for example `-D 'magnet_size="10x3"'`) or choose `magnet_size="custom"`
 to use `magnet_diameter` and `magnet_thickness`, and tune the printed pocket diameter with
 `magnet_hole_diameter_offset` (default 0.1 mm gives the 10.1 mm pocket for a 10 mm
-magnet). Archived simpler versions are available in
-[`Previous Versions/`](Previous%20Versions/README.md).
+magnet).
 
 ## Browser configurator site
 
@@ -225,5 +224,4 @@ See [`tools/README.md`](tools/README.md) for setup and the full list of checks.
 ## Provenance
 
 The original Fusion 360 exports (`*.step`, `*.f3z` and parameter CSV) are kept unchanged
-in [`reference/`](reference) for provenance and to drive the validation comparisons; the
-archived Customizer presets are in [`Previous Versions/`](Previous%20Versions/README.md).
+in [`reference/`](reference) for provenance and to drive the validation comparisons.

@@ -26,10 +26,12 @@ render() { # render <scad> <part> <out.stl>
   "$OPENSCAD" -D "part=\"$2\"" -o "$3" "$1" 2>&1 | grep -E "ERROR|WARNING" || true
 }
 
-echo "== Rendering base model (Previous Versions/magnet_gear.scad)"
-for p in gear mount cap; do render "$ROOT/Previous Versions/magnet_gear.scad" "$p" "$W/base/$p.stl"; done
-echo "== Rendering feature model (Previous Versions/magnet_gear_features.scad, original style)"
-for p in crank_handle crank_insert gear; do render "$ROOT/Previous Versions/magnet_gear_features.scad" "$p" "$W/feat/$p.stl"; done
+echo "== Rendering active generator base outputs (crank_enabled=false, gear_pattern=none)"
+for p in gear mount cap; do render "$ROOT/magnet_gear_generator.scad" "$p" "$W/base/$p.stl"; done
+echo "== Rendering active generator crank outputs (crank_enabled=true, original style)"
+for p in crank_handle crank_insert gear; do
+  "$OPENSCAD" -D "part=\"$p\"" -D 'crank_enabled=true' -o "$W/feat/$p.stl" "$ROOT/magnet_gear_generator.scad" 2>&1 | grep -E "ERROR|WARNING" || true
+done
 
 echo "== validate.py: base model vs STEP exports"
 "$PY" "$HERE/validate.py"

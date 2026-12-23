@@ -3,7 +3,7 @@ warnings.filterwarnings('ignore')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trimesh, numpy as np
 from checkmesh import render, check
-SRC=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Previous Versions', 'magnet_gear_features.scad')
+SRC=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'magnet_gear_generator.scad')
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)), '_work', 'sweep_styles')
 os.makedirs(OUT, exist_ok=True)
 bad=0; n=0; expf=0
@@ -13,7 +13,8 @@ def test(part, defs, tag='', should_fail=False, verbose=False, loose=False):
     n+=1
     stl=os.path.join(OUT, f'sw_{n}.stl')
     if os.path.exists(stl): os.remove(stl)
-    dd={k:(f'"{v}"' if isinstance(v,str) else v) for k,v in defs.items()}
+    defs={'crank_enabled': True, **defs}
+    dd={k:('true' if v is True else 'false' if v is False else f'"{v}"' if isinstance(v,str) else v) for k,v in defs.items()}
     errs=render(SRC, stl, {'part':f'"{part}"', **dd})
     if should_fail:
         if not os.path.exists(stl) and any('Assertion' in e for e in errs):
@@ -35,8 +36,8 @@ if __name__=='__main__':
         for part in ['crank_handle','crank_insert','gear','print_plate']:
             test(part, {'crank_style': st}, st, verbose=(part=='crank_handle'))
         test('assembly', {'crank_style': st}, st, loose=True)
-        test('crank_handle', {'crank_style': st, 'crank_enabled':'false'}, st)
-        test('print_plate', {'crank_style': st, 'crank_enabled':'false'}, st)
+        test('crank_handle', {'crank_style': st, 'crank_enabled':False}, st)
+        test('print_plate', {'crank_style': st, 'crank_enabled':False}, st)
     tests = [
         # stubby variations
         ('crank_handle', {'crank_style':'stubby', 'crank_stubby_height': 12}),

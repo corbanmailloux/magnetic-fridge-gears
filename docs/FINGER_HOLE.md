@@ -196,11 +196,6 @@ openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -D 'crank_enabled=true' 
 
 `tools/sweep_finger_hole.py` (also called from `tools/run_checks.sh`) checks:
 
-* **Equivalence:** with `finger_hole_enabled = false` (default) and tessellation matched
-  to the archived files' 96 segments, `gear`, `mount` and `cap` are byte-identical to
-  `Previous Versions/magnet_gear.scad`; with `crank_enabled = true` and no pattern, `gear`
-  is byte-identical to `Previous Versions/magnet_gear_features.scad` (`print_plate`
-  intentionally differs because its gear is always face down for printing).
 * **Geometry/volume:** the default hole renders watertight and manifold, gear bounds are
   unchanged, and the removed volume matches the integrated chamfered-hole volume with the
   back-pocket overlap subtracted (1 794.93 mm³ measured vs 1 795.55 mm³ integrated at 128

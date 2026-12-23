@@ -45,13 +45,13 @@ defaults every command renders in well under a second.
 
 | Script | Checks | Expected result |
 | --- | --- | --- |
-| `validate.py` | Base model (`Previous Versions/magnet_gear.scad` → `_work/base/*.stl`) vs the STEP exports: volumes, areas, watertightness, 2D slice symmetric differences (horizontal + vertical). Uses a fine tessellation of the STEP solids. | Volumes: gear 37 915.6 / mount 4 770.5 / cap 1 081.1 mm³ (STEP: 37 920.1 / 4 773.9 / 1 081.9, i.e. −0.01% / −0.07% / −0.07% from the 96-gon circles). All watertight; max slice mismatches ≈ 2.5 / 0.8 / 0.2 mm² (mesh chord error). |
+| `validate.py` | Active generator base defaults (`magnet_gear_generator.scad` → `_work/base/*.stl`) vs the STEP exports: volumes, areas, watertightness, 2D slice symmetric differences (horizontal + vertical). Uses a fine tessellation of the STEP solids. | Volumes: gear 37 915.6 / mount 4 770.5 / cap 1 081.1 mm³ (STEP: 37 920.1 / 4 773.9 / 1 081.9, i.e. −0.01% / −0.07% / −0.07% from the 96-gon circles). All watertight; max slice mismatches ≈ 2.5 / 0.8 / 0.2 mm² (mesh chord error). |
 | `validate_crank.py` | Crank parts vs `Crank Components.step` and `Old Gear Design with Crank Hole.step` (sliced and compared in the same coordinate frames as the exports): gear with crank hole, crank handle, crank insert. | Volumes (default 96 seg): crank handle 1 574.27 vs 1 575.55 mm³ (−0.08%), insert 388.61 vs 388.77 mm³ (−0.04%), gear 37 209.88 vs 37 209.39 mm³. All watertight; slice mismatches ≤ 0.5 mm². |
-| `sweep_base_features.py` | 217 renders: base parameter variations (gear teeth 10–60, pressure angles, modules, drive-teeth counts/gaps/rotations/taper, cap clearance/chamfer, magnets 1–6, …) rendered on `Previous Versions/magnet_gear_features.scad` with `crank_enabled = false`, plus 5 invalid cases. | `sweep_base_features done: total 217 bad 0 expected_assert_fails 5` |
+| `sweep_base_features.py` | 217 renders: base parameter variations (gear teeth 10–60, pressure angles, modules, drive-teeth counts/gaps/rotations/taper, cap clearance/chamfer, magnets 1–6, …) rendered on `magnet_gear_generator.scad` with `crank_enabled = false`, plus 5 invalid cases. | `sweep_base_features done: total 217 bad 0 expected_assert_fails 5` |
 | `sweep_crank.py` | ~250 renders of the crank feature with the original handle style: crank/gear/insert/plate parameter variations, 30 randomized full-parameter combinations, invalid combos. | `sweep_crank2 done: total 250 bad 0 expected_assert_fails 5` (script keeps the historical label "sweep_crank2"). |
 | `sweep_styles.py` | 96 renders: defaults of every `crank_style` for all parts, targeted + randomized stubby/hex parameter combos, 15 invalid combos. | `sweep_styles done: total 96 bad 0 expected_assert_fails 15` |
-| `sweep_patterns.py` | 434 renders/checks: byte-equivalence with the crank-only snapshot (`crank_enabled = true`) and base snapshot (defaults) for the individual parts (at matching 96-segment tessellation), all 7 patterns at defaults (gear and print-plate body/pattern parts, volume conservation, 3MF colors, face-down print plate), lazy-union multi-object 3MF export across all three models, depth/rotation/width/margin/crank/gear-size/curve_segments sweeps, 10 randomized combos, 18 invalid cases. | `sweep_patterns done: total 434 bad 0 expected_assert_fails 18` |
-| `sweep_finger_hole.py` | 135 renders/checks: base/crank snapshot byte-equivalence with the feature off (tessellation pinned to 96 segments), default hole watertightness + removed-volume comparison against the integrated chamfered-hole volume (back-pocket overlap included), edge-distance/count/angle/chamfer/thickness/tooth-count/curve_segments sweeps (counts 2–7, additive volumes, edge distance tracking larger gears), crank + finger-hole combos, all 7 patterns with finger keepout volume/vertex checks (plus 2–3 holes for spiral/rosette/cog) and print-plate parts, 10 randomized combos, 15 invalid cases. | `sweep_finger_hole done: total 135 bad 0 expected_assert_fails 15` |
+| `sweep_patterns.py` | 419 renders/checks: no-pattern/depth-0 equivalence, all 7 patterns at defaults (gear and print-plate body/pattern parts, volume conservation, 3MF colors, face-down print plate), lazy-union multi-object 3MF export across the active model, depth/rotation/width/margin/crank/gear-size/curve_segments sweeps, 10 randomized combos, 18 invalid cases. | `sweep_patterns done: total 419 bad 0 expected_assert_fails 18` |
+| `sweep_finger_hole.py` | 131 renders/checks: default hole watertightness + removed-volume comparison against the integrated chamfered-hole volume (back-pocket overlap included), edge-distance/count/angle/chamfer/thickness/tooth-count/curve_segments sweeps (counts 2–7, additive volumes, edge distance tracking larger gears), crank + finger-hole combos, all 7 patterns with finger keepout volume/vertex checks (plus 2–3 holes for spiral/rosette/cog) and print-plate parts, 10 randomized combos, 15 invalid cases. | `sweep_finger_hole done: total 131 bad 0 expected_assert_fails 15` |
 | `check_orientation.py` | 25 checks: `print_plate` vs `print_plate_body` volume/bounds, standalone vs plate mount volume and three subtractive magnet cavities, gear face-down orientation in default/pattern/crank/finger-hole plates via ray tests, pattern layers on the bed, cap flipped top-down, crank handle standing and insert lying on its flat. | `check_orientation done: total 25 bad 0` |
 
 Notes on the helpers:
@@ -85,14 +85,14 @@ Notes on the helpers:
 * `sect.py`, `view.py`, `cmpsec.py` — tessellate STEP parts (with caching), section them with
   trimesh and compare 2D slice polygons with shapely (symmetric-difference area).
 * The `.step`, `.f3z` and CSV files in [`../reference/`](../reference) are archived
-  read-only reference inputs (the scripts read them from there; do not edit them). The
-  Customizer presets are archived in [`../Previous Versions/`](../Previous%20Versions).
+  read-only reference inputs (the scripts read them from there; do not edit them).
+  Curated Customizer presets live in [`../site/presets.json`](../site/presets.json) and
+  [`../magnet_gear_generator.json`](../magnet_gear_generator.json).
 
 ## OpenSCAD CLI gotchas
 
 * String parameters need the quotes inside the argument (the shell strips outer quotes):
-  `openscad -D 'part="gear"' -D 'crank_style="hex"' -o gear.stl 'Previous Versions/magnet_gear_features.scad'`
-  (paths containing spaces need shell quotes, as shown)
+  `openscad -D 'part="gear"' -D 'crank_style="hex"' -D 'crank_enabled=true' -o gear.stl magnet_gear_generator.scad`
 * Booleans and numbers need no quotes: `-D crank_enabled=false -D gear_teeth=20`.
 * Exporting `part="assembly"` to STL gives several interpenetrating/touching solids; it is
   for viewing only and is *not* a single watertight body (expected, not a bug). Use

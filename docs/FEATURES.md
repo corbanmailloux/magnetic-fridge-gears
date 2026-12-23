@@ -2,9 +2,7 @@
 
 The **Crank** is a removable rotating knob that snaps into a hole in the gear, so a gear
 can be spun like a steering wheel (or used as the driver of a gear train). It is included
-in the active generator [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad);
-the standalone crank-only snapshot is archived in
-[`../Previous Versions/magnet_gear_features.scad`](../Previous%20Versions/magnet_gear_features.scad).
+in the active generator [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad).
 The feature is opt-in: `crank_enabled` defaults to `false` in the active generator, so
 set `crank_enabled = true` to add the crank hole and parts. The base assembly geometry is
 untouched.
@@ -58,8 +56,8 @@ depend on the crank settings.
 ### Code structure
 
 All crank feature code is in the **FEATURES** section of
-[`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (the same code also exists
-in the archived crank-only snapshot) and is clearly separated:
+[`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) and is clearly
+separated:
 
 * derived values under `--- crank feature ---` and assertions prefixed `// --- crank feature ---`
 * `gear_crank_hole_cut()` — subtracted from the gear blank in `gear_core()` when `crank_enabled`
@@ -386,7 +384,7 @@ Small deliberate deviations for robust booleans (all invisible in print):
 ## Validation against the reference STEP files
 
 The crank validation numbers below were measured with the crank feature enabled
-(`crank_enabled = true`; the archived crank-only snapshot has it enabled by default).
+(`crank_enabled = true`).
 
 Reference volumes from the STEP solids (OCCT): gear with crank hole 37 209.39 mm³, crank
 handle 1 575.55 mm³, crank insert 388.77 mm³.
@@ -419,8 +417,7 @@ Sweeps: 30 randomized valid parameter combinations of all crank parts (heights 1
 grip scales 0.95–1.25, gear thickness 10–13, head/shaft/clearance/flat/slot/snap variations,
 `curve_segments` 48–96) plus ~110 targeted variations all render watertight and manifold
 (250 runs, 0 failures); invalid combinations stop with an explanatory assertion. With
-`crank_enabled = false`, the exported `gear`, `mount` and `cap` STLs are
-byte-identical to those of `Previous Versions/magnet_gear.scad` at matching tessellation;
+`crank_enabled = false`, the gear, mount and cap stay on the active base geometry;
 `print_plate` intentionally flips the gear front face down for printing.
 
 **Handle styles**: the alternatives are original parametric designs (there is no STEP
@@ -474,9 +471,7 @@ into the pocket wall, …). The original suite still passes unchanged, and
 
 | Item | State |
 | --- | --- |
-| `../Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Archived base snapshot, validated against the STEP exports. 54 Customizer parameters. |
-| `../Previous Versions/magnet_gear_features.scad` (crank feature) | Archived crank-only snapshot. 93 parameters = 54 base + 39 under `Features - Crank`. Superseded by the active model. |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern`, `Features - Finger Hole` and the hidden assembly dummy-hardware parameters added (7 patterns + none, 8 pattern parameters incl. preview/export colors, 6 finger hole parameters, 7 hidden screw dummy-hardware parameters, 1 hidden exploded-view gap; 115 parameters total: 50 exposed in the Customizer and 65 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern`, `Features - Finger Hole` and the hidden assembly dummy-hardware parameters added (7 patterns + none, 8 pattern parameters incl. preview/export colors, 6 finger hole parameters, 7 hidden screw dummy-hardware parameters, 1 hidden exploded-view gap; 117 parameters total: 52 exposed in the Customizer and 65 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
 | Crank feature (defaults) | Validated against `Crank Components.step`, `Old Gear Design with Crank - Combined.step` and `Old Gear Design with Crank Hole.step` (numbers in the validation section above). |
 | `crank_style` | `original` (Fusion knob, default), `stubby` (thick-necked mushroom knob), `hex` (tapered hexagonal knob). All interchangeable on the same insert/gear hole. |
 | Removed experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were removed; they no longer exist in the code and the validation suite asserts that `wheel`/`wing` are rejected. |
@@ -490,7 +485,7 @@ Dropdown option lists stay in a trailing `// [option, ...]` comment on the assig
 (`part`, `gear_pattern`, `crank_style`).
 
 Parameters not intended for routine Customizer use are kept with their description lines
-in a single `/* [Hidden] */` section before the derived-values banner (65 of the 115 at
+in a single `/* [Hidden] */` section before the derived-values banner (65 of the 117 at
 present). OpenSCAD omits that section from the Customizer, but the assignments remain
 ordinary top-level variables, so `-D name=value` still overrides them. To expose one,
 move its description + assignment pair into the matching `/* [Group] */` section above;
@@ -508,18 +503,14 @@ parameters) — put tables in functions such as `crank_grip_table()`.
 * [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) — active model (base +
   crank + patterns + finger hole); base code at the top, then `// FEATURES` with the crank,
   pattern and finger hole code, then assembly / print plate / top-level output.
-* `../Previous Versions/magnet_gear.scad` — archived base model (edit only for
-  base-model changes; keep in sync if both should change).
-* `../Previous Versions/magnet_gear_features.scad` — archived crank-only snapshot.
 * [BASE_MODEL.md](BASE_MODEL.md), [PATTERNS.md](PATTERNS.md),
   [FINGER_HOLE.md](FINGER_HOLE.md), [`../README.md`](../README.md),
   [`../tools/README.md`](../tools/README.md), and [`../reference/`](../reference).
 * `../reference/` — archived original inputs (read-only, do not edit): the Fusion exports
   `Mount - Base.step`, `Mount - Cap.step`, `Gear - 15 tooth (5mod, 20deg).step`, the combined
   files, `Crank Components.step`, `Old Gear Design with Crank*.step`,
-  `Magnet Gear - Back Screwed.f3z`, and `Fusion360 Parameter List.csv`. The base Customizer
-  preset (`magnet_gear.json`) is archived in `../Previous Versions/`. The validation scripts
-  read the STEP files from this folder.
+  `Magnet Gear - Back Screwed.f3z`, and `Fusion360 Parameter List.csv`. The validation
+  scripts read the STEP files from this folder.
 
 ### Construction details that must be preserved (they keep booleans manifold)
 
@@ -568,9 +559,8 @@ details fixes such a case — if you refactor, keep them or re-run `tools/run_ch
 | Crank insert | 388.77 mm³ | 388.61 mm³ | −0.041% (`Crank Components.step` solid 1) |
 
 At `curve_segments = 360` all differences shrink to ≤ 0.02% (0.001–0.005% for the base
-parts). Other verified identities (at matching tessellation): `crank_enabled = false` gives
-`gear`, `mount` and `cap` STLs byte-identical to `Previous Versions/magnet_gear.scad`;
-`crank_style = "original"` handle/insert STLs are byte-identical to the first crank release.
+parts). Other verified identity (at matching tessellation): `crank_style = "original"`
+handle/insert STLs are byte-identical to the first crank release.
 
 ### How to re-validate after edits
 
@@ -597,5 +587,3 @@ generated and can be deleted.
 * New features get their own `/* [Features - <Name>] */` Customizer group, derived block,
   assertions and `part` options; keep `crank_enabled = false` / a fresh file copy equivalent
   to the base model.
-* If more base-model changes are made, consider making `Previous Versions/magnet_gear_features.scad` include
-  the base file instead of duplicating its code (currently it is a copy, kept in sync by hand).

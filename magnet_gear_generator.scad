@@ -15,7 +15,7 @@
 //    * gear  : back face at z = 0, front face at z = gear_thickness
 //  "assembly" places them exactly like "Magnet Gear - Combined.step".
 //
-//  This file extends the earlier crank-only snapshot (Previous Versions/) with
+//  This file extends the earlier crank-only model with
 //  inlaid face pattern and finger hole features under their own Customizer
 //  groups (see FEATURES below).  The gear geometry, cutaways, crank feature and
 //  crank styles are unchanged, so the gears stay mechanically compatible with

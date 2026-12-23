@@ -8,10 +8,7 @@ against the original STEP exports.
 The active model ([`magnet_gear_generator.scad`](../magnet_gear_generator.scad)) contains
 this base geometry plus the optional crank, face-pattern and finger-hole features. It
 defaults to `crank_enabled = false`, `gear_pattern = "none"` and
-`finger_hole_enabled = false`, which reproduces the base model. The standalone base
-snapshot is archived in
-[`Previous Versions/magnet_gear.scad`](../Previous%20Versions/magnet_gear.scad)
-(54 parameters).
+`finger_hole_enabled = false`, which reproduces the base model.
 
 ![Assembly cross-sections](images/magnet_gear_section.png)
 
@@ -132,7 +129,7 @@ kept for an exact match; in the final "back screwed" design the cap does not ent
 
 The table lists all 54 base parameters. In the active generator, 25 of them are exposed in
 the Customizer and the other 29 are kept in its `/* [Hidden] */` section (easy to move back
-into a group when needed); the archived base snapshot shows all 54. Two additional exposed
+into a group when needed). Two additional exposed
 controls, `magnet_size` and `magnet_hole_diameter_offset`, extend the base parameters for
 magnet presets and pocket clearance. “Fusion name” is the matching name in
 `Fusion360 Parameter List.csv` (or the sketch dimension where the Fusion file hard-coded
