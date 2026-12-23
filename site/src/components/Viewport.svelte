@@ -1,45 +1,141 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ViewportScene } from '../lib/viewport/viewport-scene';
+  import { VIEWPORT_TABS, type ViewportTab } from '../lib/url-state';
+  import { ViewportScene, type ViewportPartHighlight } from '../lib/viewport/viewport-scene';
   import type { ThreeMfModel } from '../lib/viewport/three-mf';
 
   interface Props {
+    activeTab: ViewportTab;
     model: ThreeMfModel | null;
     loading: boolean;
     statusMessage: string;
     errorMessage: string;
+    onTabChange: (tab: ViewportTab) => void;
   }
 
-  let { model, loading, statusMessage, errorMessage }: Props = $props();
+  let { activeTab, model, loading, statusMessage, errorMessage, onTabChange }: Props = $props();
+
+  const tabLabels: Record<ViewportTab, string> = {
+    assembly: 'Assembly',
+    'print-plate': 'Print plate',
+  };
 
   let host: HTMLDivElement;
+  let tablist: HTMLDivElement;
   let scene = $state.raw<ViewportScene | null>(null);
+  let highlightedPart = $state<ViewportPartHighlight | null>(null);
+  let lastTab: ViewportTab | null = null;
 
   onMount(() => {
-    const instance = new ViewportScene(host);
+    const instance = new ViewportScene(host, {
+      initialTab: activeTab,
+      onPartHighlightChange: (part) => {
+        highlightedPart = part;
+      },
+    });
     scene = instance;
     return () => {
       scene = null;
+      highlightedPart = null;
       instance.dispose();
     };
   });
 
   $effect(() => {
     const current = scene;
-    if (current && model) {
-      current.setModel(model);
+    const tab = activeTab;
+    const currentModel = model;
+    if (!current) {
+      return;
+    }
+    const tabChanged = lastTab !== tab;
+    if (tabChanged) {
+      current.setTab(tab);
+      lastTab = tab;
+      highlightedPart = null;
+    }
+    if (currentModel) {
+      current.setModel(currentModel, { frame: tabChanged });
     }
   });
 
   function handleResetView(): void {
     scene?.resetView();
   }
+
+  function handleTabKeydown(event: KeyboardEvent): void {
+    const index = VIEWPORT_TABS.indexOf(activeTab);
+    let nextIndex = index;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (index + 1) % VIEWPORT_TABS.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (index - 1 + VIEWPORT_TABS.length) % VIEWPORT_TABS.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = VIEWPORT_TABS.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const next = VIEWPORT_TABS[nextIndex];
+    onTabChange(next);
+    const buttons = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    buttons?.[nextIndex]?.focus();
+  }
+
+  function handleWindowKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && activeTab === 'print-plate') {
+      scene?.clearSelection();
+    }
+  }
 </script>
 
-<section class="viewport" aria-label="Assembly viewport" aria-busy={loading}>
-  <div class="canvas-host" bind:this={host}></div>
+<svelte:window onkeydown={handleWindowKeydown} />
 
-  <div class="viewport-badge">Assembly</div>
+<section
+  class="viewport"
+  aria-label={activeTab === 'assembly' ? 'Assembly viewport' : 'Print plate viewport'}
+  aria-busy={loading}
+>
+  <div
+    class="canvas-host"
+    id="viewport-canvas"
+    role="tabpanel"
+    aria-labelledby={`view-tab-${activeTab}`}
+    bind:this={host}
+  ></div>
+
+  <div
+    class="view-tabs"
+    role="tablist"
+    aria-label="Viewport view"
+    tabindex="-1"
+    bind:this={tablist}
+    onkeydown={handleTabKeydown}
+  >
+    {#each VIEWPORT_TABS as tab}
+      <button
+        type="button"
+        role="tab"
+        id={`view-tab-${tab}`}
+        class="view-tab{activeTab === tab ? ' active' : ''}"
+        aria-selected={activeTab === tab}
+        aria-controls="viewport-canvas"
+        tabindex={activeTab === tab ? 0 : -1}
+        onclick={() => onTabChange(tab)}
+      >
+        {tabLabels[tab]}
+      </button>
+    {/each}
+  </div>
+
+  {#if activeTab === 'print-plate' && highlightedPart}
+    <div class="part-label" role="status" aria-live="polite">
+      <span class="part-label-kicker">Print plate object</span>
+      <strong>{highlightedPart.name}</strong>
+    </div>
+  {/if}
 
   {#if loading && model}
     <div class="status-pill" role="status">{statusMessage}</div>
@@ -49,7 +145,13 @@
     <div class="status-pill error" role="alert">{errorMessage}</div>
   {/if}
 
-  <div class="viewport-hint" aria-hidden="true">Drag to orbit · Scroll to zoom</div>
+  <div class="viewport-hint" aria-hidden="true">
+    {#if activeTab === 'print-plate'}
+      Hover or click a part · Drag to orbit · Scroll to zoom
+    {:else}
+      Drag to orbit · Scroll to zoom
+    {/if}
+  </div>
 
   <button type="button" class="reset-button" onclick={handleResetView} disabled={!model}>
     Reset view
@@ -67,7 +169,9 @@
   {#if !model && errorMessage}
     <div class="overlay">
       <div class="overlay-card error-card" role="alert">
-        <strong>Could not render the assembly</strong>
+        <strong>
+          {activeTab === 'assembly' ? 'Could not render the assembly' : 'Could not render the print plate'}
+        </strong>
         <span>{errorMessage}</span>
       </div>
     </div>
@@ -91,22 +195,85 @@
     inset: 0;
   }
 
-  .viewport-badge {
+  .view-tabs {
     position: absolute;
     top: 0.9rem;
     left: 0.9rem;
-    z-index: 2;
-    padding: 0.35rem 0.7rem;
+    z-index: 3;
+    display: inline-flex;
+    gap: 0.15rem;
+    padding: 0.2rem;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.88);
-    color: var(--text);
-    font-size: 0.76rem;
-    font-weight: 650;
-    letter-spacing: 0.01em;
+    background: rgba(255, 255, 255, 0.9);
     box-shadow: var(--shadow-sm);
     backdrop-filter: blur(6px);
+  }
+
+  .view-tab {
+    padding: 0.38rem 0.82rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.16s ease,
+      color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  .view-tab:hover:not(.active) {
+    background: rgba(31, 41, 51, 0.06);
+    color: var(--text);
+  }
+
+  .view-tab.active {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(201, 106, 27, 0.28);
+  }
+
+  .view-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .part-label {
+    position: absolute;
+    bottom: 3.5rem;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.08rem;
+    max-width: min(26rem, calc(100% - 2rem));
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #f0d9c0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: var(--shadow-md);
+    text-align: center;
     pointer-events: none;
+  }
+
+  .part-label-kicker {
+    color: var(--muted);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .part-label strong {
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
   }
 
   .viewport-hint {
@@ -227,6 +394,12 @@
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .viewport-hint {
+      display: none;
     }
   }
 

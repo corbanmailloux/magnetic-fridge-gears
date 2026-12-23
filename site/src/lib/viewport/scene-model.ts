@@ -4,6 +4,7 @@ import {
   BufferGeometry,
   Color,
   Group,
+  LineSegments,
   Mesh,
   MeshStandardMaterial,
   Sphere,
@@ -11,11 +12,27 @@ import {
   MathUtils,
   type Material,
   type Object3D,
+  type Raycaster,
 } from 'three';
 import type { ThreeMfModel } from './three-mf';
 
 /** View direction from the assembly toward the camera in three.js Y-up space. */
 export const DEFAULT_VIEW_DIRECTION = new Vector3(0.85, 0.9, 1.05).normalize();
+
+/** Emissive glow applied to the hovered or selected part. */
+export const PART_HIGHLIGHT_EMISSIVE = 0xff8a3d;
+
+export interface PickedPart {
+  objectId: string;
+  name: string;
+}
+
+export interface PointerRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 export interface ViewFraming {
   position: Vector3;
@@ -48,6 +65,8 @@ export function createModelGroup(model: ThreeMfModel): Group {
 
     const mesh = new Mesh(geometry, material);
     mesh.name = part.name;
+    mesh.userData.partId = part.objectId;
+    mesh.userData.partName = part.name;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     root.add(mesh);
@@ -58,7 +77,7 @@ export function createModelGroup(model: ThreeMfModel): Group {
 
 export function disposeObject3D(root: Object3D): void {
   root.traverse((object) => {
-    if (!(object instanceof Mesh)) {
+    if (!(object instanceof Mesh) && !(object instanceof LineSegments)) {
       return;
     }
     object.geometry.dispose();
@@ -69,6 +88,61 @@ export function disposeObject3D(root: Object3D): void {
       material.dispose();
     }
   });
+}
+
+/** Apply an emissive highlight to the mesh for the active 3MF object, or clear it. */
+export function applyPartHighlight(root: Object3D | null, partId: string | null): void {
+  if (!root) {
+    return;
+  }
+  root.traverse((object) => {
+    if (!(object instanceof Mesh)) {
+      return;
+    }
+    const materials: Material[] = Array.isArray(object.material)
+      ? object.material
+      : [object.material];
+    const highlighted = partId !== null && object.userData.partId === partId;
+    for (const material of materials) {
+      if (!(material instanceof MeshStandardMaterial)) {
+        continue;
+      }
+      material.emissive.setHex(highlighted ? PART_HIGHLIGHT_EMISSIVE : 0x000000);
+      material.emissiveIntensity = highlighted ? 0.55 : 0;
+    }
+  });
+}
+
+/** Return the first model mesh hit by a ray, if any. */
+export function pickPart(root: Object3D | null, raycaster: Raycaster): PickedPart | null {
+  if (!root) {
+    return null;
+  }
+  const hits = raycaster.intersectObject(root, true);
+  for (const hit of hits) {
+    if (!(hit.object instanceof Mesh)) {
+      continue;
+    }
+    const objectId = hit.object.userData.partId;
+    const name = hit.object.userData.partName;
+    if (typeof objectId === 'string' && typeof name === 'string') {
+      return { objectId, name };
+    }
+  }
+  return null;
+}
+
+/** Convert a client pointer position to normalized device coordinates. */
+export function pointerToNdc(
+  clientX: number,
+  clientY: number,
+  rect: PointerRect,
+): { x: number; y: number } {
+  const width = rect.width > 0 ? rect.width : 1;
+  const height = rect.height > 0 ? rect.height : 1;
+  const x = ((clientX - rect.left) / width) * 2 - 1;
+  const y = -(((clientY - rect.top) / height) * 2 - 1);
+  return { x: x === 0 ? 0 : x, y: y === 0 ? 0 : y };
 }
 
 /**

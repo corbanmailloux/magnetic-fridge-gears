@@ -3,60 +3,174 @@
   import ControlsPanel from './components/ControlsPanel.svelte';
   import Viewport from './components/Viewport.svelte';
   import { OpenScadClient } from './lib/openscad/client';
+  import type { ParameterOverrides } from './lib/openscad/types';
+  import { searchWithTab, tabFromSearch, type ViewportTab } from './lib/url-state';
   import { renderAssemblyModel } from './lib/viewport/assembly';
+  import { renderPrintPlateModel } from './lib/viewport/print-plate';
   import type { ThreeMfModel } from './lib/viewport/three-mf';
 
   const client = new OpenScadClient();
-  const modelCache = new Map<string, ThreeMfModel>();
+  const assemblyCache = new Map<string, ThreeMfModel>();
+  const assemblyInFlight = new Set<string>();
+  const printPlateCache = new Map<string, ThreeMfModel>();
+  const printPlateInFlight = new Set<string>();
 
+  let activeTab = $state<ViewportTab>(
+    typeof window === 'undefined' ? 'assembly' : tabFromSearch(window.location.search),
+  );
   let showHardware = $state(true);
-  let model = $state.raw<ThreeMfModel | null>(null);
-  let loading = $state(true);
-  let statusMessage = $state('Rendering assembly…');
-  let errorMessage = $state('');
+
+  let assemblyModel = $state.raw<ThreeMfModel | null>(null);
+  let assemblyLoading = $state(true);
+  let assemblyError = $state('');
+  let assemblyStatus = $state('Rendering assembly…');
+  let assemblyDesiredKey = '';
+
+  let printPlateModel = $state.raw<ThreeMfModel | null>(null);
+  let printPlateLoading = $state(true);
+  let printPlateError = $state('');
+  let printPlateStatus = $state('Rendering print plate…');
+  let printPlateDesiredKey = '';
+
   let downloadNote = $state('');
 
   let disposed = false;
-  let requestSequence = 0;
+
+  const activeModel = $derived(activeTab === 'assembly' ? assemblyModel : printPlateModel);
+  const loading = $derived(activeTab === 'assembly' ? assemblyLoading : printPlateLoading);
+  const errorMessage = $derived(activeTab === 'assembly' ? assemblyError : printPlateError);
+  const statusMessage = $derived(activeTab === 'assembly' ? assemblyStatus : printPlateStatus);
+
+  function assemblyCacheKey(show: boolean): string {
+    return show ? 'hardware-on' : 'hardware-off';
+  }
+
+  function printPlateCacheKey(overrides: ParameterOverrides): string {
+    return JSON.stringify(
+      Object.fromEntries(
+        Object.entries(overrides).sort(([left], [right]) => left.localeCompare(right)),
+      ),
+    );
+  }
 
   async function loadAssembly(show: boolean): Promise<void> {
-    const cacheKey = show ? 'hardware-on' : 'hardware-off';
-    const sequence = ++requestSequence;
-    const cached = modelCache.get(cacheKey);
+    const cacheKey = assemblyCacheKey(show);
+    assemblyDesiredKey = cacheKey;
+    const cached = assemblyCache.get(cacheKey);
     if (cached) {
-      model = cached;
-      loading = false;
-      errorMessage = '';
-      statusMessage = 'Assembly ready';
+      assemblyModel = cached;
+      assemblyLoading = false;
+      assemblyError = '';
+      assemblyStatus = 'Assembly ready';
       return;
     }
 
-    loading = true;
-    errorMessage = '';
-    statusMessage = 'Rendering assembly…';
+    assemblyLoading = true;
+    assemblyError = '';
+    assemblyStatus = 'Rendering assembly…';
+    if (assemblyInFlight.has(cacheKey)) {
+      return;
+    }
+    assemblyInFlight.add(cacheKey);
     try {
       const parsed = await renderAssemblyModel(client, show);
-      modelCache.set(cacheKey, parsed);
-      if (disposed || sequence !== requestSequence) {
-        return;
+      assemblyCache.set(cacheKey, parsed);
+      if (!disposed && assemblyDesiredKey === cacheKey) {
+        assemblyModel = parsed;
+        assemblyError = '';
+        assemblyStatus = 'Assembly ready';
+        assemblyLoading = false;
       }
-      model = parsed;
-      statusMessage = 'Assembly ready';
     } catch (error) {
-      if (disposed || sequence !== requestSequence) {
-        return;
+      if (!disposed && assemblyDesiredKey === cacheKey) {
+        assemblyError = error instanceof Error ? error.message : String(error);
+        assemblyStatus = 'Render failed';
+        assemblyLoading = false;
       }
-      errorMessage = error instanceof Error ? error.message : String(error);
-      statusMessage = 'Render failed';
     } finally {
-      if (!disposed && sequence === requestSequence) {
-        loading = false;
-      }
+      assemblyInFlight.delete(cacheKey);
     }
   }
 
+  async function loadPrintPlate(overrides: ParameterOverrides = {}): Promise<void> {
+    const cacheKey = printPlateCacheKey(overrides);
+    printPlateDesiredKey = cacheKey;
+    const cached = printPlateCache.get(cacheKey);
+    if (cached) {
+      printPlateModel = cached;
+      printPlateLoading = false;
+      printPlateError = '';
+      printPlateStatus = 'Print plate ready';
+      return;
+    }
+
+    printPlateLoading = true;
+    printPlateError = '';
+    printPlateStatus = 'Rendering print plate…';
+    if (printPlateInFlight.has(cacheKey)) {
+      return;
+    }
+    printPlateInFlight.add(cacheKey);
+    try {
+      const parsed = await renderPrintPlateModel(client, overrides);
+      printPlateCache.set(cacheKey, parsed);
+      if (!disposed && printPlateDesiredKey === cacheKey) {
+        printPlateModel = parsed;
+        printPlateError = '';
+        printPlateStatus = 'Print plate ready';
+        printPlateLoading = false;
+      }
+    } catch (error) {
+      if (!disposed && printPlateDesiredKey === cacheKey) {
+        printPlateError = error instanceof Error ? error.message : String(error);
+        printPlateStatus = 'Render failed';
+        printPlateLoading = false;
+      }
+    } finally {
+      printPlateInFlight.delete(cacheKey);
+    }
+  }
+
+  function ensureTabLoaded(tab: ViewportTab): void {
+    if (tab === 'assembly') {
+      void loadAssembly(showHardware);
+    } else {
+      void loadPrintPlate({});
+    }
+  }
+
+  function pushUrlForTab(tab: ViewportTab): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const search = searchWithTab(window.location.search, tab);
+    const nextUrl = `${window.location.pathname}${search}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.pushState(null, '', nextUrl);
+    }
+  }
+
+  function handleTabChange(tab: ViewportTab): void {
+    if (tab === activeTab) {
+      return;
+    }
+    activeTab = tab;
+    pushUrlForTab(tab);
+    ensureTabLoaded(tab);
+  }
+
+  function handlePopState(): void {
+    const tab = tabFromSearch(window.location.search);
+    if (tab === activeTab) {
+      return;
+    }
+    activeTab = tab;
+    ensureTabLoaded(tab);
+  }
+
   function handleHardwareChange(next: boolean): void {
-    if (next === showHardware) {
+    if (activeTab !== 'assembly' || next === showHardware) {
       return;
     }
     showHardware = next;
@@ -68,10 +182,11 @@
   }
 
   onMount(() => {
-    void loadAssembly(showHardware);
+    ensureTabLoaded(activeTab);
+    window.addEventListener('popstate', handlePopState);
     return () => {
       disposed = true;
-      requestSequence += 1;
+      window.removeEventListener('popstate', handlePopState);
       client.dispose();
     };
   });
@@ -101,8 +216,16 @@
   </header>
 
   <main class="workspace">
-    <Viewport {model} {loading} {statusMessage} {errorMessage} />
+    <Viewport
+      {activeTab}
+      model={activeModel}
+      {loading}
+      {statusMessage}
+      {errorMessage}
+      onTabChange={handleTabChange}
+    />
     <ControlsPanel
+      {activeTab}
       {showHardware}
       {downloadNote}
       onShowHardwareChange={handleHardwareChange}

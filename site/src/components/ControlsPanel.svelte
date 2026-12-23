@@ -1,12 +1,15 @@
 <script lang="ts">
+  import type { ViewportTab } from '../lib/url-state';
+
   interface Props {
+    activeTab: ViewportTab;
     showHardware: boolean;
     downloadNote: string;
     onShowHardwareChange: (value: boolean) => void;
     onDownload: () => void;
   }
 
-  let { showHardware, downloadNote, onShowHardwareChange, onDownload }: Props = $props();
+  let { activeTab, showHardware, downloadNote, onShowHardwareChange, onDownload }: Props = $props();
 
   function handleHardwareToggle(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
@@ -31,14 +34,18 @@
     <div class="panel-heading">
       <h2>Viewport</h2>
     </div>
-    <label class="toggle">
-      <input type="checkbox" checked={showHardware} onchange={handleHardwareToggle} />
-      <span class="track" aria-hidden="true"></span>
-      <span class="toggle-copy">
-        <span class="toggle-title">Show hardware</span>
-        <span class="toggle-hint">Dummy bearing and magnets in the assembly</span>
-      </span>
-    </label>
+    {#if activeTab === 'assembly'}
+      <label class="toggle">
+        <input type="checkbox" checked={showHardware} onchange={handleHardwareToggle} />
+        <span class="track" aria-hidden="true"></span>
+        <span class="toggle-copy">
+          <span class="toggle-title">Show hardware</span>
+          <span class="toggle-hint">Dummy bearing and magnets in the assembly</span>
+        </span>
+      </label>
+    {:else}
+      <p class="panel-copy muted">Hardware visibility applies to the Assembly view.</p>
+    {/if}
   </section>
 
   <section class="panel">

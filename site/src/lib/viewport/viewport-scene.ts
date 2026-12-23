@@ -1,9 +1,34 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createModelGroup, disposeObject3D, frameBounds } from './scene-model';
+import type { ViewportTab } from '../url-state';
+import {
+  computePlateBedLayout,
+  createPrintPlateBed,
+  type PlateBedLayout,
+} from './plate-bed';
+import {
+  applyPartHighlight,
+  createModelGroup,
+  disposeObject3D,
+  frameBounds,
+  pickPart,
+  pointerToNdc,
+  type PickedPart,
+} from './scene-model';
 import type { ThreeMfModel } from './three-mf';
 
 const BACKGROUND_COLOR = 0xf5f6f8;
+const DRAG_CLICK_TOLERANCE_PX = 5;
+
+export interface ViewportPartHighlight {
+  objectId: string;
+  name: string;
+}
+
+export interface ViewportSceneOptions {
+  initialTab?: ViewportTab;
+  onPartHighlightChange?: (part: ViewportPartHighlight | null) => void;
+}
 
 export class ViewportScene {
   private readonly container: HTMLElement;
@@ -16,15 +41,26 @@ export class ViewportScene {
   private readonly keyLight: THREE.DirectionalLight;
   private readonly fillLight: THREE.DirectionalLight;
   private readonly hemisphereLight: THREE.HemisphereLight;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointer = new THREE.Vector2();
+  private readonly onPartHighlightChange: (part: ViewportPartHighlight | null) => void;
 
+  private tab: ViewportTab;
   private modelGroup: THREE.Group | null = null;
+  private bedGroup: THREE.Group | null = null;
   private modelBounds: THREE.Box3 | null = null;
   private hasFramed = false;
   private animationFrame = 0;
   private disposed = false;
+  private hoveredPart: PickedPart | null = null;
+  private selectedPart: PickedPart | null = null;
+  private notifiedPartId: string | null = null;
+  private pointerDownPosition: { x: number; y: number } | null = null;
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, options: ViewportSceneOptions = {}) {
     this.container = container;
+    this.tab = options.initialTab ?? 'assembly';
+    this.onPartHighlightChange = options.onPartHighlightChange ?? (() => {});
     const size = this.containerSize();
 
     this.renderer = new THREE.WebGLRenderer({
@@ -54,6 +90,7 @@ export class ViewportScene {
     this.keyLight.shadow.mapSize.set(2048, 2048);
     this.keyLight.shadow.bias = -0.0004;
     this.keyLight.shadow.normalBias = 0.03;
+    this.keyLight.shadow.radius = 4;
     this.scene.add(this.keyLight, this.keyLight.target);
 
     this.fillLight = new THREE.DirectionalLight(0xfff0dc, 0.6);
@@ -65,6 +102,7 @@ export class ViewportScene {
     );
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
+    this.ground.visible = this.tab === 'assembly';
     this.scene.add(this.ground);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -76,9 +114,28 @@ export class ViewportScene {
     this.controls.target.set(0, 0, 0);
     this.controls.update();
 
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener('pointermove', this.handlePointerMove);
+    canvas.addEventListener('pointerleave', this.handlePointerLeave);
+    canvas.addEventListener('pointerdown', this.handlePointerDown);
+    canvas.addEventListener('click', this.handleClick);
+
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(container);
     this.animationFrame = requestAnimationFrame(this.tick);
+  }
+
+  setTab(tab: ViewportTab): void {
+    if (this.disposed || this.tab === tab) {
+      return;
+    }
+    this.tab = tab;
+    this.ground.visible = tab === 'assembly';
+    if (this.bedGroup) {
+      this.bedGroup.visible = tab === 'print-plate';
+    }
+    this.hasFramed = false;
+    this.clearPartHighlight();
   }
 
   setModel(model: ThreeMfModel, options: { frame?: boolean } = {}): void {
@@ -86,6 +143,7 @@ export class ViewportScene {
       return;
     }
 
+    this.clearPartHighlight();
     if (this.modelGroup) {
       this.scene.remove(this.modelGroup);
       disposeObject3D(this.modelGroup);
@@ -96,14 +154,32 @@ export class ViewportScene {
     this.scene.add(group);
     group.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(group);
-    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-    const radius = Math.max(sphere.radius, 1);
 
     this.modelGroup = group;
-    this.modelBounds = bounds;
+
+    let viewBounds = bounds;
+    if (this.tab === 'print-plate') {
+      const layout = this.rebuildBed(bounds);
+      viewBounds = new THREE.Box3(
+        new THREE.Vector3(layout.minX, bounds.min.y, layout.minZ),
+        new THREE.Vector3(layout.maxX, bounds.max.y, layout.maxZ),
+      );
+      this.ground.visible = false;
+    } else {
+      this.disposeBed();
+      this.ground.visible = true;
+    }
+
+    const sphere = viewBounds.getBoundingSphere(new THREE.Sphere());
+    const radius = Math.max(sphere.radius, 1);
+    this.modelBounds = viewBounds;
 
     this.ground.scale.set(radius * 7, radius * 7, 1);
-    this.ground.position.set(sphere.center.x, bounds.min.y - radius * 0.001, sphere.center.z);
+    this.ground.position.set(
+      sphere.center.x,
+      viewBounds.min.y - radius * 0.001,
+      sphere.center.z,
+    );
 
     this.keyLight.position
       .copy(sphere.center)
@@ -147,6 +223,14 @@ export class ViewportScene {
     this.controls.reset();
   }
 
+  /** Clear the pinned part selection and hover state. */
+  clearSelection(): void {
+    if (this.disposed) {
+      return;
+    }
+    this.clearPartHighlight();
+  }
+
   dispose(): void {
     if (this.disposed) {
       return;
@@ -154,12 +238,18 @@ export class ViewportScene {
     this.disposed = true;
     cancelAnimationFrame(this.animationFrame);
     this.resizeObserver.disconnect();
+    const canvas = this.renderer.domElement;
+    canvas.removeEventListener('pointermove', this.handlePointerMove);
+    canvas.removeEventListener('pointerleave', this.handlePointerLeave);
+    canvas.removeEventListener('pointerdown', this.handlePointerDown);
+    canvas.removeEventListener('click', this.handleClick);
     this.controls.dispose();
     if (this.modelGroup) {
       this.scene.remove(this.modelGroup);
       disposeObject3D(this.modelGroup);
       this.modelGroup = null;
     }
+    this.disposeBed();
     this.ground.geometry.dispose();
     this.ground.material.dispose();
     this.renderer.dispose();
@@ -174,6 +264,117 @@ export class ViewportScene {
     this.renderer.render(this.scene, this.camera);
     this.animationFrame = requestAnimationFrame(this.tick);
   };
+
+  private readonly handlePointerMove = (event: PointerEvent): void => {
+    if (this.tab !== 'print-plate' || !this.modelGroup) {
+      return;
+    }
+    if (event.buttons !== 0) {
+      return;
+    }
+    const hit = this.pickFromEvent(event);
+    if (hit?.objectId === this.hoveredPart?.objectId) {
+      return;
+    }
+    this.hoveredPart = hit;
+    this.updatePartHighlight();
+  };
+
+  private readonly handlePointerLeave = (): void => {
+    if (!this.hoveredPart) {
+      return;
+    }
+    this.hoveredPart = null;
+    this.updatePartHighlight();
+  };
+
+  private readonly handlePointerDown = (event: PointerEvent): void => {
+    if (this.tab !== 'print-plate') {
+      return;
+    }
+    this.pointerDownPosition = { x: event.clientX, y: event.clientY };
+  };
+
+  private readonly handleClick = (event: MouseEvent): void => {
+    if (this.tab !== 'print-plate' || !this.modelGroup) {
+      return;
+    }
+    const down = this.pointerDownPosition;
+    this.pointerDownPosition = null;
+    if (
+      down &&
+      Math.hypot(event.clientX - down.x, event.clientY - down.y) > DRAG_CLICK_TOLERANCE_PX
+    ) {
+      return;
+    }
+    this.selectedPart = this.pickFromEvent(event);
+    this.updatePartHighlight();
+  };
+
+  private pickFromEvent(event: MouseEvent): PickedPart | null {
+    if (!this.modelGroup) {
+      return null;
+    }
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = pointerToNdc(event.clientX, event.clientY, rect);
+    this.pointer.set(ndc.x, ndc.y);
+    this.scene.updateMatrixWorld();
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    return pickPart(this.modelGroup, this.raycaster);
+  }
+
+  private updatePartHighlight(): void {
+    const active = this.hoveredPart ?? this.selectedPart;
+    applyPartHighlight(this.modelGroup, this.tab === 'print-plate' ? (active?.objectId ?? null) : null);
+    this.renderer.domElement.style.cursor =
+      this.tab === 'print-plate' && active ? 'pointer' : '';
+    const activeId = active?.objectId ?? null;
+    if (activeId !== this.notifiedPartId) {
+      this.notifiedPartId = activeId;
+      this.onPartHighlightChange(
+        active ? { objectId: active.objectId, name: active.name } : null,
+      );
+    }
+  }
+
+  private clearPartHighlight(): void {
+    this.hoveredPart = null;
+    this.selectedPart = null;
+    this.pointerDownPosition = null;
+    applyPartHighlight(this.modelGroup, null);
+    if (this.renderer) {
+      this.renderer.domElement.style.cursor = '';
+    }
+    if (this.notifiedPartId !== null) {
+      this.notifiedPartId = null;
+      this.onPartHighlightChange(null);
+    }
+  }
+
+  private rebuildBed(bounds: THREE.Box3): PlateBedLayout {
+    this.disposeBed();
+    const layout = computePlateBedLayout({
+      minX: bounds.min.x,
+      maxX: bounds.max.x,
+      minZ: bounds.min.z,
+      maxZ: bounds.max.z,
+    });
+    const bed = createPrintPlateBed(layout);
+    bed.position.y = bounds.min.y - 0.05;
+    bed.visible = this.tab === 'print-plate';
+    this.scene.add(bed);
+    this.bedGroup = bed;
+    return layout;
+  }
+
+  private disposeBed(): void {
+    if (!this.bedGroup) {
+      return;
+    }
+    this.scene.remove(this.bedGroup);
+    disposeObject3D(this.bedGroup);
+    this.bedGroup = null;
+  }
 
   private handleResize(): void {
     if (this.disposed) {
