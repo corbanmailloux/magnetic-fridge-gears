@@ -198,7 +198,8 @@ M3 × 16 mm). The mount is printed with a
 pause to insert the magnets; the cap presses over the post drive teeth and is retained
 by the screw from the back. In the assembly preview (`part="assembly"`, `show_hardware =
 true`) the bearing, magnets and screw are modeled as separate colored dummy objects
-(`bearing (preview)`, `magnets (preview)`, `screw (preview)`), and `part="assembly_section"`
+(`bearing (preview)`, `bearing seals (preview)`, `magnets (preview)`, `screw (preview)`),
+and `part="assembly_section"`
 cuts the preview through the assembly axis (x = 0, keeping the x ≤ 0 half) so those
 internals and the post/cap/gear interfaces are visible with solid capped cut faces.
 `part="assembly_exploded"` separates the parts vertically along the assembly axis in

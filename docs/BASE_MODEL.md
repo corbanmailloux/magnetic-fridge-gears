@@ -72,9 +72,23 @@ document order):
 
 | Object | Preview color | Geometry |
 | --- | --- | --- |
-| `bearing (preview)` | `#8C8C93` | 608-size bearing ring (OD `bearing_od`, ID `bearing_id`, height `bearing_thickness`) on the shoulder at z `gear_mount_overlap + center_post_standoff` |
+| `bearing (preview)` | `#8C8C93` | simplified 608-size skateboard bearing steel inner and outer races (OD `bearing_od`, ID `bearing_id`, height `bearing_thickness`, chamfered rings of radial width `bearing_ring_width`) on the shoulder at z `gear_mount_overlap + center_post_standoff` |
+| `bearing seals (preview)` | `#1E1E23` | black rubber annulus filling the gap between the inner and outer races where the bearing balls would be, inset `bearing_seal_recess` from the top and bottom bearing faces |
 | `magnets (preview)` | `#333338` | `num_magnets` discs centered in the pockets at their nominal magnet diameter and thickness, so the `magnet_hole_diameter_offset` clearance or interference is visible between each dummy magnet and pocket wall |
 | `screw (preview)` | `#8C8C93` | M3 × 16 mm pan-head screw along the assembly axis (same steel preview color as the bearing) |
+
+The bearing is a simplified sealed skateboard bearing: two chamfered steel rings form
+the inner race (against the center post) and outer race (in the gear press-fit pocket),
+and a black rubber annulus fills the gap between them where the balls would sit, inset
+slightly from the top and bottom faces so the steel rims stand proud. The seal radii
+match the race boundaries exactly (no radial overlap), so the cut faces meet cleanly in
+the cross-section view. Its hidden parameters live under `/* [Hidden] */`:
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `bearing_ring_width` | `1.8` | Radial width of both steel races; must leave a positive gap between the inner and outer rings. |
+| `bearing_ring_chamfer` | `0.3` | 45° chamfer on all four race edges; must fit within the ring width and half the bearing thickness. |
+| `bearing_seal_recess` | `0.4` | Distance the seal's outer faces sit below the top and bottom bearing faces; must stay smaller than half the bearing thickness. |
 
 The screw is a revolved solid centered on the assembly axis with a plain cross-slot
 (Phillips-style) recess cut into the flat crown face on the bottom of the pan head. Its head bearing face seats
@@ -270,6 +284,9 @@ instead of producing invalid geometry. They check, among others:
   recess inner radius equals the screw-hole radius and stays inside the post radius.
 * Cap fits: positive overlap on the post, bore leaves an outer wall, pilot hole smaller than
   the post hole and inside the recess inner radius, chamfers fit the height.
+* Bearing dummy hardware: ring width leaves a positive gap between the inner and outer
+  races, race chamfers fit the ring width and half the thickness, and the seal recess
+  stays smaller than half the bearing thickness.
 * Screw dummy hardware: head diameter/height fit the mount screw-head pocket, shaft
   diameter clears the post hole and exceeds the cap pilot hole, the cross-slot recess
   fits inside the flat crown face and stays shallower than the head, and the tip reaches

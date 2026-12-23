@@ -293,6 +293,12 @@ crank_hex_bottom_chamfer = 0.5;
 crank_hex_rotation = 0;
 
 // --- Assembly dummy hardware (preview only, not printed) ----------------
+// 608 bearing preview: radial width of the steel inner and outer races
+bearing_ring_width = 1.8;
+// 45 deg chamfer on all four race edges
+bearing_ring_chamfer = 0.3;
+// Recess of the seal faces from the top and bottom bearing faces
+bearing_seal_recess = 0.4;
 // M3 x 16 pan-head screw modeled in the assembly preview (reference part
 // M3x0.5 x 16 mm). Head diameter; must fit center_post_screw_head_diameter.
 screw_head_diameter = 5.6;
@@ -455,6 +461,11 @@ pattern_finger_keepout_r = finger_hole_enabled
 mount_assembly_z = gear_mount_overlap;
 cap_assembly_z = gear_thickness + cap_bottom_to_gear_face;
 
+// --- bearing dummy hardware (assembly preview) ------------------------------
+bearing_inner_race_outer_r = bearing_id / 2 + bearing_ring_width;
+bearing_outer_race_inner_r = bearing_od / 2 - bearing_ring_width;
+bearing_seal_height = bearing_thickness - 2 * bearing_seal_recess;
+
 // --- screw dummy hardware (assembly preview) --------------------------------
 screw_head_radius = screw_head_diameter / 2;
 screw_head_crown_radius = screw_head_crown_diameter / 2;
@@ -602,6 +613,16 @@ assert(cap_post_clearance >= 0.02, "cap_post_clearance must be at least 0.02 mm"
 assert(cap_screw_hole_diameter < center_post_screw_hole_diameter,
     "cap_screw_hole_diameter must be smaller than center_post_screw_hole_diameter so the screw bites into the cap");
 assert(cap_screw_hole_r < cap_recess_r_in, "cap screw pilot hole must stay inside the drive recess inner radius");
+
+// --- bearing dummy hardware (assembly preview; hidden parameters) -----------
+assert(bearing_ring_width > 0, "bearing_ring_width must be > 0");
+assert(2 * bearing_ring_width < (bearing_od - bearing_id) / 2 - eps,
+    "bearing_ring_width too large: inner and outer races must not touch");
+assert(bearing_ring_chamfer > 0 &&
+    bearing_ring_chamfer < min(bearing_ring_width / 2, bearing_thickness / 2) - eps,
+    "bearing_ring_chamfer must be > 0 and smaller than half the ring width and half the thickness");
+assert(bearing_seal_recess >= 0 && bearing_seal_recess < bearing_thickness / 2 - eps,
+    "bearing_seal_recess must be >= 0 and smaller than half the bearing thickness");
 
 // --- screw dummy hardware (assembly preview; hidden parameters) -------------
 assert(screw_head_diameter > 0, "screw_head_diameter must be > 0");
@@ -1794,12 +1815,37 @@ module _print_plate_pattern_layer(slot) {
 //  Assembly / layout
 // ============================================================================
 // Dummy hardware for the assembly view (references only, not printed)
+module _bearing_ring(r_in, r_out, h, c) {
+    rotate_extrude()
+        polygon([
+            [r_in + c, 0], [r_out - c, 0], [r_out, c], [r_out, h - c],
+            [r_out - c, h], [r_in + c, h], [r_in, h - c], [r_in, c]
+        ]);
+}
+
+// Steel inner and outer races of the 608 bearing preview.
 module _bearing_dummy() {
     z0 = gear_mount_overlap + center_post_standoff;
-    translate([0, 0, z0])
+    translate([0, 0, z0]) {
+        _bearing_ring(bearing_id / 2, bearing_inner_race_outer_r,
+            bearing_thickness, bearing_ring_chamfer);
+        _bearing_ring(bearing_outer_race_inner_r, bearing_od / 2,
+            bearing_thickness, bearing_ring_chamfer);
+    }
+}
+
+// Black rubber shields filling the full radial gap between the races (where
+// the balls would sit), inset from both bearing faces. Radii match the race
+// boundaries exactly, with no radial overlap, so the cut faces in
+// assembly_section meet cleanly instead of z-fighting.
+module _bearing_seals_dummy() {
+    z0 = gear_mount_overlap + center_post_standoff;
+    translate([0, 0, z0 + bearing_seal_recess])
         difference() {
-            cylinder(h = bearing_thickness, r = bearing_od / 2);
-            translate([0, 0, -1]) cylinder(h = bearing_thickness + 2, r = bearing_id / 2);
+            cylinder(h = bearing_seal_height, r = bearing_outer_race_inner_r);
+            translate([0, 0, -eps])
+                cylinder(h = bearing_seal_height + 2 * eps,
+                    r = bearing_inner_race_outer_r);
         }
 }
 
@@ -1878,6 +1924,7 @@ module assembly() {
     }
     if (show_hardware) {
         color([0.55, 0.55, 0.58]) _bearing_dummy();
+        color([0.12, 0.12, 0.14]) _bearing_seals_dummy();
         color([0.20, 0.20, 0.22]) _magnets_dummy();
         color([0.55, 0.55, 0.58]) _screw_dummy();
     }
@@ -1991,6 +2038,8 @@ if (part == "assembly" && crank_enabled)
 if (part == "assembly" && crank_enabled)
     color([0.62, 0.44, 0.74]) translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
 if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _bearing_dummy();
+if (part == "assembly" && show_hardware)
+    color([0.12, 0.12, 0.14]) _bearing_seals_dummy();
 if (part == "assembly" && show_hardware) color([0.20, 0.20, 0.22]) _magnets_dummy();
 if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _screw_dummy();
 
@@ -2018,6 +2067,8 @@ if (part == "assembly_section" && crank_enabled)
         _section_cut() translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
 if (part == "assembly_section" && show_hardware)
     color([0.55, 0.55, 0.58]) _section_cut() _bearing_dummy();
+if (part == "assembly_section" && show_hardware)
+    color([0.12, 0.12, 0.14]) _section_cut() _bearing_seals_dummy();
 if (part == "assembly_section" && show_hardware)
     color([0.20, 0.20, 0.22]) _section_cut() _magnets_dummy();
 if (part == "assembly_section" && show_hardware)
@@ -2053,6 +2104,9 @@ if (part == "assembly_exploded" && crank_enabled)
 if (part == "assembly_exploded" && show_hardware)
     color([0.55, 0.55, 0.58])
         translate([0, 0, exploded_bearing_shift]) _bearing_dummy();
+if (part == "assembly_exploded" && show_hardware)
+    color([0.12, 0.12, 0.14])
+        translate([0, 0, exploded_bearing_shift]) _bearing_seals_dummy();
 if (part == "assembly_exploded" && show_hardware)
     color([0.20, 0.20, 0.22])
         translate([0, 0, exploded_magnets_shift]) _magnets_dummy();

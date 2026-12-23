@@ -18,7 +18,7 @@ Options:
 
 Default color map (matching the generator's preview colors):
     mount, cap, gear, pattern 1, pattern 2, crank handle, crank insert,
-    bearing (preview), magnets (preview), screw (preview)
+    bearing (preview), bearing seals (preview), magnets (preview), screw (preview)
 
 The bearing and screw share the same steel preview color; when a color maps to
 several names, objects are assigned those names in document order (matching the
@@ -45,6 +45,7 @@ DEFAULT_COLOR_NAMES = {
     '#9E70BC': 'crank insert',
     # Bearing and screw share the same steel preview color; assign in output order.
     '#8C8C93': ('bearing (preview)', 'screw (preview)'),
+    '#1E1E23': 'bearing seals (preview)',
     '#333338': 'magnets (preview)',
 }
 
