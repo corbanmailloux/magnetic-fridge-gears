@@ -4,12 +4,12 @@
 
 **Blocked by:** 05 — Main parameter controls, live preview, and URL state
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Dragging a slider triggers reduced-detail preview updates quickly and settles to a full-detail render after a short idle period.
-- [ ] Revisiting a previously rendered configuration returns from cache without a worker render.
-- [ ] Superseded renders never overwrite a newer result; progress is visible during active renders.
-- [ ] Full-detail geometry matches the generator at the configured curve_segments.
+- [x] Dragging a slider triggers reduced-detail preview updates quickly and settles to a full-detail render after a short idle period.
+- [x] Revisiting a previously rendered configuration returns from cache without a worker render.
+- [x] Superseded renders never overwrite a newer result; progress is visible during active renders.
+- [x] Full-detail geometry matches the generator at the configured curve_segments.
 
 ## Comments
 
