@@ -354,34 +354,72 @@ describe('transformPrintPlate3mf', () => {
     }
   });
 
-  it('includes the crank parts without pattern layers for a crank-only print plate', () => {
-    const raw = makeRaw3mf([
-      { id: '2', color: FIXED.mount },
-      { id: '3', color: FIXED.cap },
-      { id: '4', color: FIXED.gearNoPattern },
-      { id: '5', color: FIXED.crankHandle },
-      { id: '6', color: FIXED.crankInsert },
-    ]);
+  it.each([
+    { crank: false, layers: 0, names: ['mount', 'cap', 'gear - 15 teeth'] },
+    { crank: false, layers: 1, names: ['mount', 'cap', 'gear - 15 teeth', 'pattern 1'] },
+    {
+      crank: false,
+      layers: 2,
+      names: ['mount', 'cap', 'gear - 15 teeth', 'pattern 1', 'pattern 2'],
+    },
+    {
+      crank: true,
+      layers: 0,
+      names: ['mount', 'cap', 'gear - 15 teeth', 'crank handle', 'crank insert'],
+    },
+    {
+      crank: true,
+      layers: 1,
+      names: ['mount', 'cap', 'gear - 15 teeth', 'pattern 1', 'crank handle', 'crank insert'],
+    },
+    {
+      crank: true,
+      layers: 2,
+      names: [
+        'mount',
+        'cap',
+        'gear - 15 teeth',
+        'pattern 1',
+        'pattern 2',
+        'crank handle',
+        'crank insert',
+      ],
+    },
+  ])(
+    'emits only the expected objects for crank=$crank and $layers pattern layers',
+    ({ crank, layers, names }) => {
+      const rawObjects: RawObjectSpec[] = [
+        { id: '2', color: FIXED.mount },
+        { id: '3', color: FIXED.cap },
+        {
+          id: '4',
+          color: layers > 0 ? PRINT_PLATE_SENTINEL_COLORS.gearBody : FIXED.gearNoPattern,
+        },
+      ];
+      if (layers >= 1) {
+        rawObjects.push({ id: String(rawObjects.length + 2), color: PRINT_PLATE_SENTINEL_COLORS.pattern1 });
+      }
+      if (layers >= 2) {
+        rawObjects.push({ id: String(rawObjects.length + 2), color: PRINT_PLATE_SENTINEL_COLORS.pattern2 });
+      }
+      if (crank) {
+        rawObjects.push(
+          { id: String(rawObjects.length + 2), color: FIXED.crankHandle },
+          { id: String(rawObjects.length + 3), color: FIXED.crankInsert },
+        );
+      }
 
-    const result = transformPrintPlate3mf(raw, { crank_enabled: true });
-    const doc = parseModel(result.bytes);
+      const result = transformPrintPlate3mf(makeRaw3mf(rawObjects), {
+        gear_pattern: layers > 0 ? 'rosette' : 'none',
+        crank_enabled: crank,
+      });
+      const doc = parseModel(result.bytes);
 
-    expect(doc.objects.map((object) => object.name)).toEqual([
-      'mount',
-      'cap',
-      'gear - 15 teeth',
-      'crank handle',
-      'crank insert',
-    ]);
-    expect(doc.items.map((item) => item.objectId)).toEqual(['2', '3', '4', '5', '6']);
-    expect(result.parts.map((part) => part.color)).toEqual([
-      '#EA9E33',
-      '#C64C42',
-      '#3D84C6',
-      '#669E5B',
-      '#9E70BC',
-    ]);
-  });
+      expect(result.parts.map((part) => part.name)).toEqual(names);
+      expect(doc.objects.map((object) => object.name)).toEqual(names);
+      expect(doc.bases).toHaveLength(names.length);
+    },
+  );
 
   it('orders build items into print plate order regardless of raw object order', () => {
     const raw = makeRaw3mf(

@@ -75,23 +75,6 @@ interface BaseMaterialsBlock {
   colors: Map<number, string>;
   start: number;
   end: number;
-  raw: string;
-}
-
-interface ObjectBlock {
-  id: string;
-  oldName: string;
-  color: string;
-  role: PrintPlatePartRole;
-  openTag: string;
-  inner: string;
-  start: number;
-  end: number;
-}
-
-interface BuildItemBlock {
-  objectId: string;
-  raw: string;
 }
 
 function escapeXmlAttribute(value: string): string {
@@ -185,10 +168,24 @@ function parseBaseMaterials(xml: string): BaseMaterialsBlock[] {
       colors,
       start,
       end: start + match[0].length,
-      raw: match[0],
     });
   }
   return blocks;
+}
+
+interface ObjectBlock {
+  id: string;
+  color: string;
+  role: PrintPlatePartRole;
+  openTag: string;
+  inner: string;
+  start: number;
+  end: number;
+}
+
+interface BuildItemBlock {
+  objectId: string;
+  raw: string;
 }
 
 function lookupBaseColor(
@@ -290,7 +287,6 @@ function parseObjectBlocks(xml: string, baseBlocks: BaseMaterialsBlock[]): Objec
     }
     objects.push({
       id,
-      oldName: attrs.get('name') ?? '',
       color,
       role,
       openTag: block.openTag,
