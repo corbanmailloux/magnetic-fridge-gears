@@ -1,15 +1,126 @@
 # Magnetic Fridge Gears site
 
-Svelte + Vite workbench for the `magnet_gear_generator.scad` generator.
+A static browser workbench for the `magnet_gear_generator.scad` generator, built with
+Svelte 5, Vite, TypeScript, three.js and a vendored OpenSCAD WebAssembly build. It renders
+the assembly and print plate in the browser, exposes the generator's parameters and
+curated presets, and exports a full-detail print plate 3MF. Rendering runs entirely on the
+client in a Web Worker; there is no backend and no runtime dependency on a local OpenSCAD
+installation.
+
+## What the site does
+
+- **Assembly and print plate views.** The Assembly tab shows the assembled model with an
+  optional dummy-hardware toggle; the Print plate tab shows the print-ready layout in print
+  plate order with hover/click part highlighting and a part name label.
+- **Parameters and presets.** Main controls cover gear, face pattern, crank and finger hole
+  settings with contextual visibility (for example, crank style appears only when the crank
+  is enabled). A collapsible Advanced panel exposes the remaining exposed generator
+  parameters (mount, bearing, cap, pattern, crank and finger hole details, plus render
+  quality). Eight curated presets appear as thumbnail cards.
+- **Generator metadata.** Parameter names, groups, descriptions, defaults and enum options
+  are parsed from `../magnet_gear_generator.scad` at build time and injected as a Vite
+  virtual module, so the site controls stay in sync with the generator's exposed Customizer
+  parameters.
+- **Live preview and shareable URL.** Preview renders are two-tier: a reduced-detail render
+  (`curve_segments` capped at 32) updates immediately, then a full-detail render at the
+  configured `curve_segments` (default 128) replaces it. Non-default parameter values and
+  the selected tab are stored in the query string (for example
+  `?gear_teeth=18&gear_pattern=rosette&tab=print-plate`); defaults and the assembly tab are
+  omitted. Malformed query values fall back to the generator default.
+- **Design-rule errors.** A parameter combination that trips a generator assertion shows
+  an inline **Design rule not met** panel with the generator's message, keeps the last
+  valid model visible, and disables **Download 3MF**. Rendering a valid configuration again
+  clears the error and re-enables download.
+- **Download 3MF.** Downloads a full-detail print plate 3MF with one named object per
+  printable part and pattern layer, in print plate order, each with its own standard base
+  material and active preview color (see below).
+- **Theme and responsive layout.** Light and dark themes follow the OS
+  `prefers-color-scheme` setting, including viewport colors. On narrow screens the controls
+  collapse behind a keyboard-accessible toggle, **Download 3MF** stays available in the
+  compact toolbar, and heavy configurations show a small performance notice.
+- **Diagnostic harness.** The earlier WASM spike page remains at `/spike.html` (served in
+  dev and built into `dist/`); see [`../docs/WASM_SPIKE.md`](../docs/WASM_SPIKE.md).
+
+## Requirements
+
+- **Node.js 20.19+ or 22.12+** (Vite 8's Node requirement; tested with Node 25) and npm.
+  Run `npm install` once in `site/`; no global packages are required.
+- A modern browser with WebAssembly, Web Workers and WebGL (for the three.js viewports).
+- The **local OpenSCAD CLI** only for regenerating preset thumbnails (tested with
+  2026.12.02). The site itself and its build use the vendored WASM binary.
+- **Docker** (running), Git, GNU make 4+ and Node.js only for rebuilding the vendored WASM.
+
+## Local development and static build
 
 ```bash
 cd site
 npm install
-npm run dev       # local dev server
-npm test          # unit tests
-npm run check     # Svelte + TypeScript checks
+npm run dev       # local dev server (default http://127.0.0.1:5173/)
+npm test          # unit tests (Vitest, Node environment)
+npm run test:watch
+npm run check     # Svelte + TypeScript checks (svelte-check)
 npm run build     # production build in dist/
+npm run preview   # serve the built dist/ locally (default http://127.0.0.1:4173/)
 ```
+
+`npm run build` emits a static site into `site/dist/`: `index.html`, the diagnostic
+`spike.html`, the Web Worker and assets, plus the contents of `public/` (the vendored WASM
+files and preset thumbnails). Serve `dist/` from any static host; the default base path is
+`/`. For a subpath deployment, pass Vite's base, for example
+`npm run build -- --base=/magnetic-gears/`. All rendering and 3MF generation happen in the
+browser.
+
+`npm test` runs the Vitest suite covering generator parameter parsing, parameter and URL
+state, presets and thumbnail presence, preview scheduling and quality, print plate 3MF
+transformation and download filenames, design-rule error handling, viewports, theme and
+responsive helpers.
+
+## Vendored OpenSCAD WASM
+
+The browser renderer uses the files in [`public/wasm/`](public/wasm/):
+
+- `openscad.wasm.js` — Emscripten ES module factory
+- `openscad.wasm` — OpenSCAD 2026.12.02 (Manifold 3.5.5, lib3mf 2.3.2, `lazy-union`)
+- `manifest.json` — the source of truth for versions, commits, file sizes and SHA-256
+  checksums. It pins OpenSCAD commit `b9b9870dbc0f8b7c4fe71e8ed2c4a4a763802c62` and
+  openscad-wasm commit `dc2ff913b4193b1ebfef863da3f7e84f8fbc1e11`.
+
+Current pinned checksums (recorded in `manifest.json`):
+
+| File | Size | SHA-256 |
+| --- | ---: | --- |
+| `openscad.wasm.js` | 102,907 B (100.5 KiB) | `16c2e0cc4e1e1a23820e3488514f7c6bc2e0d33f2b23858b013fbad4d77c50b9` |
+| `openscad.wasm` | 10,860,630 B (10,606.1 KiB) | `46f0f3f52019bcc3c3950c9d2d570dd33f4f24d4f12bb290e853402f0a73435d` |
+
+After a rebuild (or when checking a checkout), compare the files with the manifest:
+
+```bash
+cd site
+shasum -a 256 public/wasm/openscad.wasm public/wasm/openscad.wasm.js   # sha256sum on Linux
+```
+
+### Rebuilding
+
+The generated WASM files are never edited by hand. Rebuild and re-checksum them with:
+
+```bash
+cd site
+npm run rebuild:wasm
+```
+
+`scripts/rebuild-wasm.sh` requires a running Docker daemon, Git, GNU make 4+ (`gmake` on
+macOS; install with `brew install make`) and Node.js. It clones the pinned openscad-wasm
+commit into `site/.wasm-build/` (git-ignored; override with `WASM_BUILD_ROOT`, reuse the
+existing tree), fetches pinned dependencies through openscad-wasm's own Makefile, and
+stamps the pinned OpenSCAD source with `VERSION.txt` (`2026.12.02`) so the binary reports
+the release version instead of the build date. It applies
+`scripts/patches/openscad-wasm-low-memory.patch`, which lowers the upstream `-O3` / four
+parallel jobs build to `-O2` and one job so the CGAL translation units fit in an 8 GB
+Docker Desktop VM. The script copies the built JS/WASM files into `public/wasm/` and
+rewrites `manifest.json` with the new sizes, SHA-256 checksums and build timestamp. See
+[`public/wasm/README.md`](public/wasm/README.md) and
+[`../docs/WASM_SPIKE.md`](../docs/WASM_SPIKE.md) for the build details and render
+measurements.
 
 ## Presets
 
@@ -18,7 +129,8 @@ Preset gallery data lives in [`presets.json`](presets.json) in the
 (`fileFormatVersion: "1"`, `parameterSets` with string values), with a complete
 value for every exposed generator parameter. The eight curated sets are Base,
 Crank original, Crank stubby, Crank hex, Pattern spiral, Pattern radioactive,
-Pattern rosette, and Finger hole.
+Pattern rosette, and Finger hole. The site parser rejects missing, unknown or
+malformed values so drift against the generator metadata is visible.
 
 The same file can be loaded in OpenSCAD directly with
 `openscad -p site/presets.json -P "Pattern spiral" magnet_gear_generator.scad`
@@ -42,7 +154,8 @@ generator with the local OpenSCAD (`--render`, 480×360, orthographic camera),
 and writes one image named by the shared slug rule (`Crank hex` →
 `public/presets/crank-hex.png`). `OPENSCAD` overrides the CLI path; on macOS it
 defaults to `/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD`, otherwise
-`openscad` on `PATH`.
+`openscad` on `PATH`. `PRESET_FILE` and `PRESET_PUBLIC_DIR` override the input and
+output locations, and `PRESET_THUMBNAIL_SIZE` changes the image size.
 
 To add a future preset:
 
@@ -54,5 +167,42 @@ To add a future preset:
    appear in the fallback "More presets" section.
 3. Run `npm run thumbnails`. Its thumbnail is generated as
    `public/presets/<slug>.png`; no site code changes are needed for the card
-   to appear.
-4. Run `npm test` to confirm the new set is complete and has a thumbnail.
+   to appear. If a preset is renamed or removed, delete its old thumbnail so no
+   orphaned image remains.
+4. Run `npm test` to confirm the new set is complete and has a thumbnail. The
+   preset tests pin the curated list and names in `tests/presets.test.ts`; update
+   those expectations (and remove any stale thumbnails) when the curated set
+   itself changes.
+
+## Print plate 3MF download
+
+The **Download 3MF** button exports the print plate for the current parameter values at
+full detail, regardless of the preview quality:
+
+- **Full detail.** Export uses the configured `curve_segments` (default 128), never the
+  reduced preview cap of 32. The preview's full-detail render finishes first, then the
+  export renders separately. The button stays disabled while an export is running or a
+  design-rule error is active, and shows progress notes (`Preparing full-detail print
+  plate…`, `Generating full-detail print plate 3MF…`). Parameter changes made during an
+  export discard the stale result and ask for another click.
+- **Named objects in print plate order.** The raw `lazy-union` print plate export is
+  transformed into a [print plate 3MF](../GLOSSARY.md) with one object per applicable
+  printable part or pattern layer: `mount`, `cap`, `gear - N teeth`, optional
+  `pattern 1` and `pattern 2` directly after the gear body, optional `crank handle`, and
+  `crank insert`. Build items are ordered left-to-right, top-to-bottom in that same order,
+  and only the objects expected for the active configuration are included.
+- **Standard base materials and colors.** Each object carries its own named standard 3MF
+  base material with `displaycolor` set to its active preview color: fixed preview colors
+  for the mount, cap, unpatterned gear and crank parts, and the configurable preview colors
+  for the gear body and pattern layers. The raw export uses collision-proof sentinel colors
+  to identify pattern layers before rewriting, so a user color that matches another part's
+  color is preserved correctly.
+- **Filename.** Files download without navigating away and are named
+  `magnetic_gear_print_plate_<teeth>t[_<pattern>][_crank][_finger_<count>].3mf`, for
+  example `magnetic_gear_print_plate_18t_rosette_crank_finger_2.3mf` (the pattern token is
+  omitted when the face pattern is `none` or its depth is zero).
+- **Slicer import.** The file uses standard 3MF objects and base materials. In a slicer,
+  use the multi-part or assembly import option to keep the printable parts and pattern
+  layers as assignable parts; some slicers and command-line tools do not automatically map
+  3MF base display colors to project filaments, while the colors remain in the 3MF base
+  materials.

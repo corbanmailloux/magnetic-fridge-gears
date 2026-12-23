@@ -33,10 +33,13 @@ an optional chamfered finger hole.
 | Path | Description |
 | --- | --- |
 | [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (107 parameters: 50 exposed in the Customizer, 57 in a hidden section): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`site/`](site/README.md) | Static browser configurator: Svelte + Vite + TypeScript + three.js workbench running the generator with vendored OpenSCAD WASM, with assembly/print plate previews, parameter controls, presets and full-detail print plate 3MF download. |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
 | [`docs/PATTERNS.md`](docs/PATTERNS.md) | Face patterns: designs, print model, multi-color export workflows and validation. |
 | [`docs/FINGER_HOLE.md`](docs/FINGER_HOLE.md) | Finger hole feature: chamfered through-hole geometry, placements, pattern clearance, parameters and validation. |
+| [`docs/WASM_SPIKE.md`](docs/WASM_SPIKE.md) | OpenSCAD WASM build and render spike: pinned build, checksums, binary size, load and render timings. |
+| [`GLOSSARY.md`](GLOSSARY.md) | Domain vocabulary used across the docs, site and validation tools. |
 | [`docs/images/`](docs/images) | Rendered documentation images used by the Markdown files. |
 | [`tools/`](tools/README.md) | Validation suite (`run_checks.sh`) and multi-part export helpers. |
 | [`Previous Versions/`](Previous%20Versions/README.md) | Archived earlier snapshots: original base model and crank-only version, plus their Customizer preset files. |
@@ -87,6 +90,55 @@ openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -o gear_finger.stl magne
 The defaults reproduce the original three-part model without crank hole, patterns or
 finger hole. Archived simpler versions are available in
 [`Previous Versions/`](Previous%20Versions/README.md).
+
+## Browser configurator site
+
+A static browser workbench in [`site/`](site/README.md) runs `magnet_gear_generator.scad`
+locally in the browser using a vendored OpenSCAD 2026.12.02 WebAssembly build (Manifold,
+lib3mf, `lazy-union`). It previews the assembly and print plate, exposes the main and
+advanced generator parameters with shareable URL state, eight curated presets with
+thumbnails, inline design-rule errors, an automatic dark theme and a responsive phone
+layout, and downloads a full-detail print plate 3MF. No backend or local OpenSCAD
+installation is required to use or build the site.
+
+```bash
+cd site
+npm install
+npm run dev       # local dev server (default http://127.0.0.1:5173/)
+npm test          # unit tests
+npm run check     # Svelte + TypeScript checks
+npm run build     # static production build in dist/
+npm run preview   # serve the built dist/ locally
+```
+
+Node.js 20.19+ or 22.12+ with npm is required to develop or build the site (tested with
+Node 25). The static output in `site/dist/` can be served from any static host.
+
+- **WASM:** the pinned binary lives in `site/public/wasm/`, with versions, commits, sizes
+  and SHA-256 checksums in
+  [`manifest.json`](site/public/wasm/manifest.json). Current checksums: `openscad.wasm` is
+  10,860,630 B with SHA-256
+  `46f0f3f52019bcc3c3950c9d2d570dd33f4f24d4f12bb290e853402f0a73435d`; `openscad.wasm.js`
+  is 102,907 B with SHA-256
+  `16c2e0cc4e1e1a23820e3488514f7c6bc2e0d33f2b23858b013fbad4d77c50b9`. Rebuild and
+  re-checksum with `cd site && npm run rebuild:wasm` (requires running Docker, Git, GNU
+  make 4+ and Node.js; applies the low-memory patch in `site/scripts/patches/`). See
+  [`docs/WASM_SPIKE.md`](docs/WASM_SPIKE.md) for build and render measurements.
+- **Presets and thumbnails:** the eight curated presets are stored in
+  [`site/presets.json`](site/presets.json) in OpenSCAD `parameterSets` format (also usable
+  directly with `openscad -p site/presets.json -P "Pattern spiral"
+  magnet_gear_generator.scad`). Regenerate gallery thumbnails with
+  `cd site && npm run thumbnails` (uses the local OpenSCAD CLI; set
+  `OPENSCAD=/path/to/OpenSCAD` to override it). To add a preset, add a complete parameter
+  set to `presets.json`, optionally assign its gallery group in
+  `site/src/lib/presets/presets.ts`, run `npm run thumbnails`, and run `npm test`; see
+  [`site/README.md`](site/README.md#presets).
+- **Download 3MF:** **Download 3MF** always exports the full-detail print plate with named
+  objects in print plate order (`mount`, `cap`, `gear - N teeth`, optional `pattern 1` /
+  `pattern 2`, optional `crank handle` / `crank insert`), each carrying its own standard
+  3MF base material in the active preview color, as
+  `magnetic_gear_print_plate_<teeth>t[_<pattern>][_crank][_finger_<count>].3mf`. Invalid
+  parameter combinations show an inline design-rule error and block the download.
 
 ## Printing and multi-color workflows
 
