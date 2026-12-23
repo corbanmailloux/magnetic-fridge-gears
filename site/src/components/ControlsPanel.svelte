@@ -87,7 +87,7 @@
         <span class="track" aria-hidden="true"></span>
         <span class="toggle-copy">
           <span class="toggle-title">Show hardware</span>
-          <span class="toggle-hint">Dummy bearing and magnets in the assembly</span>
+          <span class="toggle-hint">Dummy bearing, magnets, and screw in the assembly</span>
         </span>
       </label>
     {:else}

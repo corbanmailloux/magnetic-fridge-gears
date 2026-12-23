@@ -13,7 +13,8 @@ magnets. The active generator uses `crank_hole_edge_distance` and `magnet_edge_d
 and derives the placement radii from the tooth roots and mount edge, respectively.
 
 The current active file is [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad)
-(107 parameters: 50 exposed in the Customizer, 57 in a hidden section), a superset of both. It defaults to the simple base model
+(114 parameters: 50 exposed in the Customizer, 64 in a hidden section, including the 7
+hidden dummy-screw dimensions), a superset of both. It defaults to the simple base model
 (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`):
 
 * With the defaults it reproduces the base model's output.

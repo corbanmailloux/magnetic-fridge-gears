@@ -236,7 +236,7 @@ The other validation scripts are unaffected when the feature is off (the default
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 107 parameters = 54 base + 8 pattern + 39 crank + 6 finger hole (50 exposed in the Customizer, 57 in `/* [Hidden] */`). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 114 parameters = 54 base + 8 pattern + 39 crank + 6 finger hole + 7 screw dummy-hardware parameters (50 exposed in the Customizer, 64 in `/* [Hidden] */`). |
 | Finger hole feature | 6 parameters (`Features - Finger Hole`); one or more evenly spaced chamfered through-holes with pattern keepout, hole-spacing and crank-overlap checks plus full design-rule assertions. |
 | Finger hole preview | [`images/magnet_gear_finger_hole.png`](images/magnet_gear_finger_hole.png) (rosette pattern with the finger hole and keepout, defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md), [FEATURES.md](FEATURES.md) (crank), [PATTERNS.md](PATTERNS.md), [`../tools/README.md`](../tools/README.md). |

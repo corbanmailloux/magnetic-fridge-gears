@@ -166,7 +166,7 @@ With lazy-union enabled, every component emitted as a top-level statement become
 | `print_plate`, pattern off | mount, flipped cap, gear |
 | `print_plate`, crank off | mount, flipped cap, gear (pattern layers split) |
 | `print_plate`, crank on | gear (body + pattern layers), mount, flipped cap, crank handle, crank insert — 7 objects for a two-color pattern (5 with crank off), 6 for a one-color pattern |
-| `assembly` | gear (body + pattern layers), mount, cap, crank handle, crank insert (+ dummy hardware when `show_hardware`) |
+| `assembly` | gear (body + pattern layers), mount, cap, crank handle, crank insert, and when `show_hardware` is on: bearing, magnets, screw (dummy hardware) |
 | `gear` with a pattern | `gear_body`, `gear_pattern_1` (+ `gear_pattern_2`) as separate objects |
 | single-part outputs (`mount`, `cap`, `crank_handle`, …) | one object |
 
@@ -195,7 +195,8 @@ tools/name_3mf_parts.py raw.3mf named.3mf --gear-teeth 15
 
 `name_3mf_parts.py` rewrites the 3MF `<object name="...">` attributes using the preview
 colors: `mount`, `cap`, `gear - 15 teeth`, `pattern 1`, `pattern 2`, `crank handle`,
-`crank insert`, and in the assembly `bearing (preview)` / `magnets (preview)`. If you
+`crank insert`, and in the assembly `bearing (preview)` / `magnets (preview)` /
+`screw (preview)`. If you
 changed `pattern_body_preview_color` / `pattern_color_*_preview_color`, pass the new
 colors with `--map '#rrggbb=Name'` (the wrapper picks up those `-D` overrides
 automatically), or pass `--default-label` for an uncolored single-part export.
@@ -406,7 +407,7 @@ is flat 2D and clipped before extrusion.
 
 | Item | State |
 | --- | --- |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 107 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colors) + 39 crank + 6 finger hole (50 exposed in the Customizer, 57 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) | Active generator. 114 parameters = 54 base + 8 pattern (5 settings + 3 preview/export colors) + 39 crank + 6 finger hole + 7 screw dummy-hardware parameters (50 exposed in the Customizer, 64 in `/* [Hidden] */`). Base and crank code are inherited from the earlier snapshots; pattern code is its own section in `FEATURES`, after the crank code. |
 | Pattern feature | 7 patterns + `none`; 1 or 2 color layers; depth 0–2 mm; verified compatible with crank and finger hole on/off and other gear sizes. |
 | Pattern preview | [`images/magnet_gear_patterns.png`](images/magnet_gear_patterns.png) (top views of all options at defaults). |
 | Documentation | This file, [BASE_MODEL.md](BASE_MODEL.md) (base model), [FEATURES.md](FEATURES.md) (crank), [FINGER_HOLE.md](FINGER_HOLE.md) (finger hole), [`../tools/README.md`](../tools/README.md) (validation kit). |

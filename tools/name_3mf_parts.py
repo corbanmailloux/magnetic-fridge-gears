@@ -18,7 +18,7 @@ Options:
 
 Default color map (matching the generator's preview colors):
     mount, cap, gear, pattern 1, pattern 2, crank handle, crank insert,
-    bearing (preview), magnets (preview)
+    bearing (preview), magnets (preview), screw (preview)
 """
 import argparse
 import os
@@ -41,6 +41,7 @@ DEFAULT_COLOR_NAMES = {
     '#9E70BC': 'crank insert',
     '#8C8C93': 'bearing (preview)',
     '#333338': 'magnets (preview)',
+    '#D8D8E5': 'screw (preview)',
 }
 
 

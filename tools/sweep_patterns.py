@@ -231,7 +231,11 @@ def test_equivalence():
     for part in ['gear', 'mount', 'cap', 'crank_handle', 'crank_insert', 'assembly']:
         a = os.path.join(OUT, 'feat_' + part + '.stl')
         b = os.path.join(OUT, 'pat_crank_none_' + part + '.stl')
-        render_feat(part, eq, a); render_pat(part, {**eq, 'crank_enabled': True}, b)
+        # The active assembly gained the dummy screw object; compare without dummy
+        # hardware so the printed part geometry is still checked byte-for-byte.
+        asm = {'show_hardware': False} if part == 'assembly' else {}
+        render_feat(part, {**eq, **asm}, a)
+        render_pat(part, {**eq, 'crank_enabled': True, **asm}, b)
         n += 1
         same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
         if not same:
@@ -245,7 +249,14 @@ def test_equivalence():
     for part in ['gear', 'mount', 'cap', 'assembly']:
         a = os.path.join(OUT, 'base_' + part + '.stl')
         b = os.path.join(OUT, 'eq_pat_none_' + part + '.stl')
-        render(BASE, a, {'part': f'"{part}"', 'curve_segments': 96}); render_pat(part, eq, b)
+        # The active assembly gained the dummy screw object; compare without dummy
+        # hardware so the printed part geometry is still checked byte-for-byte.
+        base_defs = {'part': f'"{part}"', 'curve_segments': 96}
+        pat_defs = dict(eq)
+        if part == 'assembly':
+            base_defs['show_hardware'] = 'false'
+            pat_defs['show_hardware'] = False
+        render(BASE, a, base_defs); render_pat(part, pat_defs, b)
         n += 1
         same = os.path.exists(a) and os.path.exists(b) and hashlib.md5(open(a, 'rb').read()).digest() == hashlib.md5(open(b, 'rb').read()).digest()
         if not same:

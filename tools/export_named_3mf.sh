@@ -12,7 +12,8 @@
 # OpenSCAD's own 3MF writer always names objects "OpenSCAD Model N". This helper
 # runs OpenSCAD with --enable lazy-union and then rewrites the object names using
 # the preview colors: mount, cap, gear - N teeth, pattern 1, pattern 2,
-# crank handle, crank insert, bearing (preview), magnets (preview).
+# crank handle, crank insert, bearing (preview), magnets (preview),
+# screw (preview).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"

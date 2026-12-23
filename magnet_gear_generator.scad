@@ -42,7 +42,7 @@
 /* [Part] */
 // Which output to generate
 part = "assembly"; // [assembly, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1, print_plate_pattern_2]
-// Show dummy bearing + magnets in the assembly view only
+// Show dummy bearing + magnets + screw in the assembly view only
 show_hardware = true;
 // Facets per full circle (raise for smoother STLs)
 curve_segments = 128;
@@ -288,6 +288,24 @@ crank_hex_bottom_chamfer = 0.5;
 // Hex: rotation about the crank axis (deg; 0 = corner toward +X, flat toward the D-flat)
 crank_hex_rotation = 0;
 
+// --- Assembly dummy hardware (preview only, not printed) ----------------
+// M3 x 16 pan-head screw modeled in the assembly preview (reference part
+// M3x0.5 x 16 mm). Head diameter; must fit center_post_screw_head_diameter.
+screw_head_diameter = 5.6;
+// Pan head height; must fit center_post_screw_head_depth.
+screw_head_height = 2.0;
+// Flat crown diameter at the domed end of the pan head.
+screw_head_crown_diameter = 4.4;
+// Rounded crown height of the pan head (from the crown to the outer side).
+screw_head_crown_height = 1.2;
+// Screw shaft diameter; clears center_post_screw_hole_diameter and bites
+// into cap_screw_hole_diameter.
+screw_shaft_diameter = 3.0;
+// Screw length under the head (reference M3 x 16 mm).
+screw_length = 16;
+// 45 deg chamfer at the shaft tip (leaves a small flat tip face).
+screw_tip_chamfer = 0.4;
+
 // ============================================================================
 //  Derived values (expressions are hidden from the Customizer)
 // ============================================================================
@@ -418,6 +436,16 @@ pattern_finger_keepout_r = finger_hole_enabled
 mount_assembly_z = gear_mount_overlap;
 cap_assembly_z = gear_thickness + cap_bottom_to_gear_face;
 
+// --- screw dummy hardware (assembly preview) --------------------------------
+screw_head_radius = screw_head_diameter / 2;
+screw_head_crown_radius = screw_head_crown_diameter / 2;
+screw_shaft_radius = screw_shaft_diameter / 2;
+// head bearing face seats at the mount screw-head pocket ceiling
+screw_seat_z = mount_assembly_z + mount_bottom_z + center_post_screw_head_depth;
+screw_tip_z = screw_seat_z + screw_length;
+cap_pilot_bottom_z = cap_assembly_z + cap_bore_depth;
+cap_top_z = cap_assembly_z + cap_height;
+
 // --- print plate layout -----------------------------------------------------
 plate_s = print_plate_spacing;
 plate_cap_x = mount_r + plate_s + cap_r;
@@ -515,6 +543,46 @@ assert(cap_post_clearance >= 0.02, "cap_post_clearance must be at least 0.02 mm"
 assert(cap_screw_hole_diameter < center_post_screw_hole_diameter,
     "cap_screw_hole_diameter must be smaller than center_post_screw_hole_diameter so the screw bites into the cap");
 assert(cap_screw_hole_r < cap_recess_r_in, "cap screw pilot hole must stay inside the drive recess inner radius");
+
+// --- screw dummy hardware (assembly preview; hidden parameters) -------------
+assert(screw_head_diameter > 0, "screw_head_diameter must be > 0");
+assert(screw_head_height > 0, "screw_head_height must be > 0");
+assert(screw_shaft_diameter > 0, "screw_shaft_diameter must be > 0");
+assert(screw_length > 0, "screw_length must be > 0");
+assert(screw_head_crown_diameter > 0 && screw_head_crown_diameter < screw_head_diameter,
+    "screw_head_crown_diameter must be between 0 and screw_head_diameter");
+assert(screw_head_crown_height > 0 && screw_head_crown_height < screw_head_height,
+    "screw_head_crown_height must be between 0 and screw_head_height");
+assert(screw_tip_chamfer >= 0 && screw_tip_chamfer < screw_shaft_radius,
+    "screw_tip_chamfer must be >= 0 and smaller than half the shaft diameter (leave a flat tip face)");
+assert(screw_tip_chamfer < screw_length - eps,
+    "screw_tip_chamfer must be smaller than screw_length (leave a straight shaft section)");
+assert(screw_shaft_diameter < screw_head_diameter,
+    "screw_shaft_diameter must be smaller than screw_head_diameter");
+assert(screw_head_diameter <= center_post_screw_head_diameter + eps,
+    str("screw_head_diameter (", screw_head_diameter,
+        ") must fit the mount screw head pocket (center_post_screw_head_diameter ",
+        center_post_screw_head_diameter, ")"));
+assert(screw_head_height <= center_post_screw_head_depth + eps,
+    str("screw_head_height (", screw_head_height,
+        ") must fit the mount screw head pocket depth (center_post_screw_head_depth ",
+        center_post_screw_head_depth, ")"));
+assert(screw_shaft_diameter < center_post_screw_hole_diameter - eps,
+    str("screw_shaft_diameter (", screw_shaft_diameter,
+        ") must clear the center post screw hole (center_post_screw_hole_diameter ",
+        center_post_screw_hole_diameter, ")"));
+assert(screw_shaft_diameter > cap_screw_hole_diameter + eps,
+    str("screw_shaft_diameter (", screw_shaft_diameter,
+        ") must exceed the cap pilot hole (cap_screw_hole_diameter ",
+        cap_screw_hole_diameter, ") so the screw bites into it"));
+assert(screw_tip_z > cap_pilot_bottom_z + eps,
+    str("screw_length (", screw_length,
+        ") must reach into the cap pilot hole: tip z ", screw_tip_z,
+        " must exceed the pilot hole start z ", cap_pilot_bottom_z));
+assert(screw_tip_z <= cap_top_z - 0.2 + eps,
+    str("screw_length (", screw_length,
+        ") must not break through the cap top: tip z ", screw_tip_z,
+        " must stay at least 0.2 mm below the cap top z ", cap_top_z));
 assert(bearing_od > bearing_id, "bearing_od must exceed bearing_id");
 assert(gear_teeth >= 6 && floor(gear_teeth) == gear_teeth, "gear_teeth must be a whole number >= 6");
 assert(gear_module > 0, "gear_module must be > 0");
@@ -1676,6 +1744,38 @@ module _magnets_dummy() {
                 cylinder(h = magnet_thickness, r = magnet_r - 0.05);
 }
 
+// Pan-head screw meridian profile (r, z), local z = 0 at the head bearing
+// face (seated against the pocket ceiling). The head extends down to
+// -screw_head_height; the shaft runs up through the post clearance hole and
+// into the cap pilot hole to screw_length. The crown is a quarter-ellipse
+// from the flat crown face to the cylindrical outer side.
+function _screw_profile() =
+    let (
+        hr = screw_head_radius,
+        cr = screw_head_crown_radius,
+        h = screw_head_height,
+        ch = screw_head_crown_height,
+        sr = screw_shaft_radius,
+        L = screw_length,
+        tc = screw_tip_chamfer,
+        n = max(3, ceil(curve_segments / 16)),
+        crown_arc = [for (i = [1:n])
+            [cr + (hr - cr) * sin(90 * i / n), -h + ch * (1 - cos(90 * i / n))]],
+        tip = tc > eps ? [[sr - tc, L]] : []
+    )
+    concat(
+        [[0, -h], [cr, -h]],
+        crown_arc,
+        [[hr, 0], [sr, 0], [sr, L - tc]],
+        tip,
+        [[0, L]]
+    );
+
+module _screw_dummy() {
+    translate([0, 0, screw_seat_z])
+        rotate_extrude() polygon(_screw_profile());
+}
+
 module assembly() {
     if (pattern_active)
         gear_with_pattern();
@@ -1694,6 +1794,7 @@ module assembly() {
     if (show_hardware) {
         color([0.55, 0.55, 0.58]) _bearing_dummy();
         color([0.20, 0.20, 0.22]) _magnets_dummy();
+        color([0.85, 0.85, 0.90]) _screw_dummy();
     }
 }
 
@@ -1792,6 +1893,7 @@ if (part == "assembly" && crank_enabled)
     color([0.62, 0.44, 0.74]) translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
 if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _bearing_dummy();
 if (part == "assembly" && show_hardware) color([0.20, 0.20, 0.22]) _magnets_dummy();
+if (part == "assembly" && show_hardware) color([0.85, 0.85, 0.90]) _screw_dummy();
 
 // Print plate: all parts in their print-ready orientations (mount upright,
 // cap flipped top-down, gear front face down, crank handle standing, crank

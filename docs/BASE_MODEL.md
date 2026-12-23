@@ -21,7 +21,7 @@ The base `part` values (all also available in the active model):
 
 | `part` | Output |
 | --- | --- |
-| `"assembly"` (default) | Assembled view like `Magnet Gear - Combined.step` (gear + mount + cap + optional dummy bearing/magnets). For viewing only. |
+| `"assembly"` (default) | Assembled view like `Magnet Gear - Combined.step` (gear + mount + cap + optional dummy bearing/magnets/screw hardware). For viewing only. |
 | `"mount"` | Mount base, bottom on z = 0, post pointing up (print orientation). |
 | `"cap"` | Cap in its natural model orientation (bore side on z = 0, matching `Mount - Cap.step` shifted to the origin); `print_plate` flips it top-down for printing. |
 | `"gear"` | Spur gear, back face on z = 0 (gear coordinate frame; `print_plate` flips it front-face down for printing). |
@@ -58,6 +58,43 @@ In assembly coordinates (gear back face at `z = 0`):
 | Mount post / drive teeth | 1.0 … 11.2 / 11.2 … 12.7 | post top `= gear_thickness + center_post_top_height` |
 | Bearing (dummy) | 1.6 … 8.6 | shoulder `= gear_mount_overlap + center_post_standoff`; height `= bearing_thickness` |
 | Cap | 10.45 … 16.45 | bottom `= gear_thickness + cap_bottom_to_gear_face`; height `= cap_height` |
+| Screw head (dummy) | −3.0 … −1.0 | bearing face at pocket ceiling `= mount_assembly_z + mount_bottom_z + center_post_screw_head_depth`; height `= screw_head_height` |
+| Screw shaft (dummy) | −1.0 … 15.0 | through post clearance hole into cap pilot hole (pilot starts 11.2, roof 14.95 … 16.45); length `= screw_length` |
+
+### Dummy hardware (preview only)
+
+`show_hardware` adds dummy hardware to the assembly preview; these objects are not
+printable parts and never appear in the print outputs (`mount`, `cap`, `gear`, `print_plate`
+and their feature/pattern variants). Under OpenSCAD `lazy-union` 3MF export each is its
+own colored object, and `tools/name_3mf_parts.py` names them from their preview colors:
+
+| Object | Preview color | Geometry |
+| --- | --- | --- |
+| `bearing (preview)` | `#8C8C93` | 608-size bearing ring (OD `bearing_od`, ID `bearing_id`, height `bearing_thickness`) on the shoulder at z `gear_mount_overlap + center_post_standoff` |
+| `magnets (preview)` | `#333338` | `num_magnets` discs at the pocket positions, `magnet_thickness` tall (slightly undersized radially) |
+| `screw (preview)` | `#D8D8E5` | M3 × 16 mm pan-head screw along the assembly axis |
+
+The screw is a revolved solid centered on the assembly axis. Its head bearing face seats
+at the mount screw-head pocket ceiling (`mount_assembly_z + mount_bottom_z +
+center_post_screw_head_depth`, z = −1.0 at defaults); the pan head extends downward by
+`screw_head_height` inside the pocket and the shaft runs upward through the Ø3.9 post
+clearance hole into the Ø2.7 cap pilot hole. Its hidden parameters live under
+`/* [Hidden] */`:
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `screw_head_diameter` | `5.6` | Pan-head diameter; must fit `center_post_screw_head_diameter` (7.2). |
+| `screw_head_height` | `2.0` | Pan-head height; must fit `center_post_screw_head_depth` (3.5). |
+| `screw_head_crown_diameter` | `4.4` | Flat crown diameter at the domed end of the pan head. |
+| `screw_head_crown_height` | `1.2` | Rounded crown height; must be smaller than `screw_head_height`. |
+| `screw_shaft_diameter` | `3.0` | Shank diameter; must clear `center_post_screw_hole_diameter` (3.9) and exceed `cap_screw_hole_diameter` (2.7) so it bites into the pilot hole. |
+| `screw_length` | `16` | Length under the head (reference M3 × 16); the tip must reach the cap pilot hole and stay at least 0.2 mm below the cap top. |
+| `screw_tip_chamfer` | `0.4` | 45° chamfer at the shaft tip; must leave a flat tip face. |
+
+Design-rule assertions reject a screw whose head does not fit the head pocket (diameter
+or height), whose shaft cannot pass the post clearance hole or does not bite into the
+cap pilot hole, whose crown/tip chamfer parameters are invalid, or whose length misses
+the pilot hole or breaks through the cap top.
 
 ### Mating surfaces and clearances (defaults)
 
@@ -101,7 +138,7 @@ file hard-coded it).
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `part` | `"assembly"` | `assembly`, `mount`, `cap`, `gear` or `print_plate`. |
-| `show_hardware` | `true` | Assembly view only: shows a dummy bearing and magnets in place. |
+| `show_hardware` | `true` | Assembly view only: shows dummy bearing, magnets and screw in place. |
 | `print_plate_spacing` | `4` | Gap between parts on the print plate. |
 | `curve_segments` | `96` | Facets per full circle. 96 gives ≈ 0.02 mm chord error on the largest diameter; use 128–256 for very smooth STLs. |
 
@@ -216,6 +253,9 @@ instead of producing invalid geometry. They check, among others:
   recess inner radius equals the screw-hole radius and stays inside the post radius.
 * Cap fits: positive overlap on the post, bore leaves an outer wall, pilot hole smaller than
   the post hole and inside the recess inner radius, chamfers fit the height.
+* Screw dummy hardware: head diameter/height fit the mount screw-head pocket, shaft
+  diameter clears the post hole and exceeds the cap pilot hole, and the tip reaches the
+  pilot hole without breaking through the cap top.
 * Gear: tooth count ≥ 6, tip chamfer fits the thickness and stays above the root circle,
   back pocket stays inside the root circle, pockets are nested with positive heights, the
   thickness covers the whole pocket stack (`gear_mount_overlap + center_post_standoff +
@@ -256,6 +296,8 @@ Typical adjustments if an assertion fires:
   three 10 × 2 mm magnets, and an M3 pan-head screw (the reference part is
   `M3x0.5 × 16 mm`). The screw passes through the mount's Ø3.9 hole and cuts its thread
   into the cap's Ø2.7 pilot hole; the head is captured in the Ø7.2 pocket from below.
+  The assembly preview models all three as dummy objects (see [Dummy hardware](#dummy-hardware-preview-only));
+  `show_hardware = true` shows them and `false` hides them.
 * **Tolerances**: all clearances are parameters; if your printer runs tight or loose, adjust
   `gear_bearing_press_fit`, `cap_post_clearance`, `gear_to_mount_clearance`,
   `gear_center_hole_to_center_post_edge` and `gear_back_to_mount_face` rather than scaling

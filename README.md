@@ -32,7 +32,7 @@ an optional chamfered finger hole.
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (107 parameters: 50 exposed in the Customizer, 57 in a hidden section): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (114 parameters: 50 exposed in the Customizer, 64 in a hidden section, including the 7 hidden dummy-screw dimensions): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`site/`](site/README.md) | Static browser configurator: Svelte + Vite + TypeScript + three.js workbench running the generator with vendored OpenSCAD WASM, with assembly/print plate previews, parameter controls, presets and full-detail print plate 3MF download. |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
@@ -64,7 +64,7 @@ false`); enable the crank with `crank_enabled = true`, choose a face pattern wit
 
 | `part` | Output |
 | --- | --- |
-| `"assembly"` (default) | Preview assembly: gear, mount, cap, optional crank and dummy hardware. Not a single printable body. |
+| `"assembly"` (default) | Preview assembly: gear, mount, cap, optional crank and dummy hardware (bearing, magnets, screw). Not a single printable body. |
 | `"mount"` | Mount base, bottom on z = 0, post up (print orientation). |
 | `"cap"` | Cap in its natural model orientation (bore side on z = 0); `print_plate` flips it top-down for printing. |
 | `"gear"` | Spur gear, back face on z = 0 (gear coordinate frame). With patterns, body + pattern layers aligned. |
@@ -185,8 +185,12 @@ Node 25). The static output in `site/dist/` can be served from any static host. 
 The reference assembly uses a 608-size bearing (21.9 × 7.95 × 7.0 mm), three 10 × 2 mm
 magnets and an M3 pan-head screw (reference M3 × 16 mm). The mount is printed with a
 pause to insert the magnets; the cap presses over the post drive teeth and is retained
-by the screw from the back. See [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) for the full
-assembly diagram, mating clearances and printing notes.
+by the screw from the back. In the assembly preview (`part="assembly"`, `show_hardware =
+true`) the bearing, magnets and screw are modeled as separate colored dummy objects
+(`bearing (preview)`, `magnets (preview)`, `screw (preview)`); they are hidden when
+`show_hardware = false` and never appear in printable outputs. See
+[`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) for the full assembly diagram, dummy hardware
+details and hidden screw dimensions, mating clearances and printing notes.
 
 ## Validation
 

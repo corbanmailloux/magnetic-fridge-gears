@@ -474,7 +474,7 @@ into the pocket wall, …). The original suite still passes unchanged, and
 | --- | --- |
 | `../Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Archived base snapshot, validated against the STEP exports. 54 Customizer parameters. |
 | `../Previous Versions/magnet_gear_features.scad` (crank feature) | Archived crank-only snapshot. 93 parameters = 54 base + 39 under `Features - Crank`. Superseded by the active model. |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern` and `Features - Finger Hole` added (7 patterns + none, 8 pattern parameters incl. preview/export colors, 6 finger hole parameters; 107 parameters total: 50 exposed in the Customizer and 57 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern`, `Features - Finger Hole` and the hidden assembly dummy-hardware parameters added (7 patterns + none, 8 pattern parameters incl. preview/export colors, 6 finger hole parameters, 7 hidden screw dummy-hardware parameters; 114 parameters total: 50 exposed in the Customizer and 64 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
 | Crank feature (defaults) | Validated against `Crank Components.step`, `Old Gear Design with Crank - Combined.step` and `Old Gear Design with Crank Hole.step` (numbers in the validation section above). |
 | `crank_style` | `original` (Fusion knob, default), `stubby` (thick-necked mushroom knob), `hex` (tapered hexagonal knob). All interchangeable on the same insert/gear hole. |
 | Removed experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were removed; they no longer exist in the code and the validation suite asserts that `wheel`/`wing` are rejected. |
@@ -488,7 +488,7 @@ Dropdown option lists stay in a trailing `// [option, ...]` comment on the assig
 (`part`, `gear_pattern`, `crank_style`).
 
 Parameters not intended for routine Customizer use are kept with their description lines
-in a single `/* [Hidden] */` section before the derived-values banner (57 of the 107 at
+in a single `/* [Hidden] */` section before the derived-values banner (64 of the 114 at
 present). OpenSCAD omits that section from the Customizer, but the assignments remain
 ordinary top-level variables, so `-D name=value` still overrides them. To expose one,
 move its description + assignment pair into the matching `/* [Group] */` section above;

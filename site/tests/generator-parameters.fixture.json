@@ -24,7 +24,7 @@
   {
     "name": "show_hardware",
     "group": "Part",
-    "description": "Show dummy bearing + magnets in the assembly view only",
+    "description": "Show dummy bearing + magnets + screw in the assembly view only",
     "defaultValue": true,
     "type": "boolean"
   },
