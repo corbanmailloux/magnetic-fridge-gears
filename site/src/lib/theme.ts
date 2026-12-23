@@ -11,6 +11,9 @@ export interface ViewportTheme {
   keyIntensity: number;
   fillColor: number;
   fillIntensity: number;
+  /** Soft bounce light from below so undersides stay readable. */
+  bounceColor: number;
+  bounceIntensity: number;
   groundShadowOpacity: number;
   bedSurface: number;
   bedGrid: number;
@@ -23,12 +26,14 @@ export interface ViewportTheme {
 export const LIGHT_VIEWPORT_THEME: ViewportTheme = {
   background: 0xf5f6f8,
   hemisphereSky: 0xffffff,
-  hemisphereGround: 0xd4cec2,
+  hemisphereGround: 0xe2e6ec,
   hemisphereIntensity: 1.3,
   keyColor: 0xffffff,
   keyIntensity: 2.2,
   fillColor: 0xfff0dc,
   fillIntensity: 0.6,
+  bounceColor: 0xe9eef5,
+  bounceIntensity: 0.95,
   groundShadowOpacity: 0.18,
   bedSurface: 0xe9edf2,
   bedGrid: 0xb8c2cf,
@@ -41,12 +46,14 @@ export const LIGHT_VIEWPORT_THEME: ViewportTheme = {
 export const DARK_VIEWPORT_THEME: ViewportTheme = {
   background: 0x121920,
   hemisphereSky: 0xc2d4e8,
-  hemisphereGround: 0x2a323c,
+  hemisphereGround: 0x3a4654,
   hemisphereIntensity: 1.45,
   keyColor: 0xf2f7ff,
   keyIntensity: 2.35,
   fillColor: 0x8bb4dd,
   fillIntensity: 0.75,
+  bounceColor: 0xa9c2dc,
+  bounceIntensity: 0.95,
   groundShadowOpacity: 0.45,
   bedSurface: 0x1b2530,
   bedGrid: 0x3f5062,

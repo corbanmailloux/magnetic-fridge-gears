@@ -48,6 +48,7 @@ export class ViewportScene {
   private readonly ground: THREE.Mesh<THREE.PlaneGeometry, THREE.ShadowMaterial>;
   private readonly keyLight: THREE.DirectionalLight;
   private readonly fillLight: THREE.DirectionalLight;
+  private readonly bounceLight: THREE.DirectionalLight;
   private readonly hemisphereLight: THREE.HemisphereLight;
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
@@ -110,6 +111,11 @@ export class ViewportScene {
     this.fillLight = new THREE.DirectionalLight(this.theme.fillColor, this.theme.fillIntensity);
     this.scene.add(this.fillLight, this.fillLight.target);
 
+    // Soft shadowless bounce from below keeps the underside readable without
+    // changing the top-down key/fill shadowing.
+    this.bounceLight = new THREE.DirectionalLight(this.theme.bounceColor, this.theme.bounceIntensity);
+    this.scene.add(this.bounceLight, this.bounceLight.target);
+
     this.ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
       new THREE.ShadowMaterial({ opacity: this.theme.groundShadowOpacity }),
@@ -124,7 +130,8 @@ export class ViewportScene {
     this.controls.dampingFactor = 0.08;
     this.controls.enablePan = false;
     this.controls.minPolarAngle = 0.08;
-    this.controls.maxPolarAngle = Math.PI * 0.48;
+    // Allow orbiting all the way under the model so the underside is visible.
+    this.controls.maxPolarAngle = Math.PI;
     this.controls.target.set(0, 0, 0);
     this.controls.update();
 
@@ -227,6 +234,12 @@ export class ViewportScene {
     this.fillLight.target.position.copy(sphere.center);
     this.fillLight.target.updateMatrixWorld();
 
+    this.bounceLight.position
+      .copy(sphere.center)
+      .add(new THREE.Vector3(-radius * 0.7, -radius * 2.2, -radius * 1.1));
+    this.bounceLight.target.position.copy(sphere.center);
+    this.bounceLight.target.updateMatrixWorld();
+
     this.controls.minDistance = radius * 1.15;
     this.controls.maxDistance = radius * 8;
 
@@ -298,6 +311,8 @@ export class ViewportScene {
     this.keyLight.intensity = this.theme.keyIntensity;
     this.fillLight.color.setHex(this.theme.fillColor);
     this.fillLight.intensity = this.theme.fillIntensity;
+    this.bounceLight.color.setHex(this.theme.bounceColor);
+    this.bounceLight.intensity = this.theme.bounceIntensity;
     this.ground.material.opacity = this.theme.groundShadowOpacity;
     applyPrintPlateBedTheme(this.bedGroup, this.theme);
     this.updatePartHighlight();

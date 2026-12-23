@@ -33,6 +33,10 @@ describe('theme palettes', () => {
       expect(palette.background).toBeLessThanOrEqual(0xffffff);
       expect(palette.hemisphereIntensity).toBeGreaterThan(0);
       expect(palette.keyIntensity).toBeGreaterThan(0);
+      expect(palette.fillIntensity).toBeGreaterThan(0);
+      expect(palette.bounceColor).toBeGreaterThanOrEqual(0);
+      expect(palette.bounceColor).toBeLessThanOrEqual(0xffffff);
+      expect(palette.bounceIntensity).toBeGreaterThan(0);
       expect(palette.highlightIntensity).toBeGreaterThan(0);
     }
   });
