@@ -22,3 +22,8 @@ The generated files are not edited by hand:
 - `openscad.wasm.js` — Emscripten ES module factory
 - `openscad.wasm` — OpenSCAD 2026.12.02 binary (Manifold, lib3mf, lazy-union)
 - `manifest.json` — exact versions, commits, file sizes, and SHA-256 checksums
+
+This directory redistributes a GPL-2.0-or-later OpenSCAD binary. See
+[`../../../THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) for the license
+notice, corresponding source links and full license text (also served at
+`/third-party-notices.html` and linked from the site footer).

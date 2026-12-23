@@ -558,6 +558,17 @@
       </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <span>Rendered in your browser by OpenSCAD (GPL-2.0).</span>
+    <a
+      href={`${import.meta.env.BASE_URL}third-party-notices.html`}
+      target="_blank"
+      rel="license noopener"
+    >
+      Third-party notices &amp; licenses
+    </a>
+  </footer>
 </div>
 
 <style>
@@ -649,6 +660,31 @@
     grid-template-rows: minmax(0, 1fr);
     gap: 1rem;
     padding: 1rem 1.5rem 1.5rem;
+  }
+
+  .site-footer {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem 0.6rem;
+    padding: 0.35rem 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.7rem;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .site-footer a {
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .site-footer a:hover {
+    color: var(--accent-strong);
   }
 
   .controls-column {
