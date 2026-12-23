@@ -1,0 +1,224 @@
+<script lang="ts">
+  interface Props {
+    showHardware: boolean;
+    downloadNote: string;
+    onShowHardwareChange: (value: boolean) => void;
+    onDownload: () => void;
+  }
+
+  let { showHardware, downloadNote, onShowHardwareChange, onDownload }: Props = $props();
+
+  function handleHardwareToggle(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    onShowHardwareChange(input.checked);
+  }
+</script>
+
+<aside class="controls" aria-label="Controls">
+  <section class="panel export-panel">
+    <div class="panel-heading">
+      <h2>Download</h2>
+      <span class="tag">Print plate</span>
+    </div>
+    <p class="panel-copy">Multi-part 3MF with each printable part in its print orientation.</p>
+    <button type="button" class="download-button" onclick={onDownload}>Download 3MF</button>
+    {#if downloadNote}
+      <p class="download-note" role="status">{downloadNote}</p>
+    {/if}
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Viewport</h2>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" checked={showHardware} onchange={handleHardwareToggle} />
+      <span class="track" aria-hidden="true"></span>
+      <span class="toggle-copy">
+        <span class="toggle-title">Show hardware</span>
+        <span class="toggle-hint">Dummy bearing and magnets in the assembly</span>
+      </span>
+    </label>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Parameters</h2>
+    </div>
+    <p class="panel-copy muted">
+      Gear, mount, cap, face pattern, finger hole, and crank controls will appear here.
+    </p>
+  </section>
+</aside>
+
+<style>
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.1rem;
+  }
+
+  .panel {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .export-panel {
+    border-color: #efd7bd;
+    background: linear-gradient(180deg, #fffaf4 0%, #ffffff 70%);
+  }
+
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .panel-heading h2 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .tag {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #f0d9c0;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 0.68rem;
+    font-weight: 650;
+  }
+
+  .panel-copy {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .panel-copy.muted {
+    color: #7b8494;
+  }
+
+  .download-button {
+    width: 100%;
+    margin-top: 0.85rem;
+    padding: 0.8rem 1rem;
+    border: 0;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 7px 18px rgba(201, 106, 27, 0.24);
+    transition:
+      background 0.16s ease,
+      transform 0.1s ease,
+      box-shadow 0.16s ease;
+  }
+
+  .download-button:hover {
+    background: var(--accent-strong);
+    box-shadow: 0 8px 20px rgba(169, 79, 13, 0.28);
+  }
+
+  .download-button:active {
+    transform: translateY(1px);
+  }
+
+  .download-note {
+    margin: 0.65rem 0 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+
+  .toggle {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+
+  .track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 1.4rem;
+    margin-top: 0.05rem;
+    border-radius: 999px;
+    background: #d5dbe3;
+    transition: background 0.16s ease;
+  }
+
+  .track::after {
+    content: '';
+    position: absolute;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.28);
+    transition: transform 0.16s ease;
+  }
+
+  .toggle input:checked + .track {
+    background: var(--accent);
+  }
+
+  .toggle input:checked + .track::after {
+    transform: translateX(1.1rem);
+  }
+
+  .toggle input:focus-visible + .track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toggle-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .toggle-title {
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .toggle-hint {
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+</style>
