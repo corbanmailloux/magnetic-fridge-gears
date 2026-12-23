@@ -157,7 +157,7 @@ file hard-coded it).
 | `magnet_diameter` | 10.1 | `magnet_diameter` | Magnet and pocket diameter. |
 | `magnet_thickness` | 2.0 | `magnet_thickness` | Magnet thickness (use 2.9 for 10×3 magnets). |
 | `magnet_extra_height` | 0.7 | `tol_enclosed_magnet_height` | Pocket height above the magnet before the roof starts (room to bridge over the magnet). |
-| `magnet_bottom_wall_thickness` | 0.2 | `magnet_bottom_wall_thickness` | Material between the magnet pocket bottom and the bottom of the mount. |
+| `magnet_bottom_wall_thickness` | 0.4 | `magnet_bottom_wall_thickness` | Material between the magnet pocket bottom and the bottom of the mount. |
 | `magnet_edge_distance` | 6.7625 | sketch dim (via `magnet_center_radius`) | Edge distance: distance from the outer edge of the mount inward to the magnet centers; `magnet_center_radius = mount_r − magnet_edge_distance` (= 10.7375 at defaults), so changing `mount_diameter` keeps the magnets at the same edge distance. |
 | `magnet_start_angle` | 90 | sketch | Angle of the first magnet center (the other magnets follow at `360/num_magnets`). |
 | `magnet_slot_width` | 3.1939 | sketch dim (`= magnet_diameter/√10`) | Width of the raised strip and of the square vent window over each magnet. |
@@ -292,9 +292,9 @@ Typical adjustments if an assertion fires:
   pockets, bearing pocket and center hole all step open upward (with a pattern, the
   pattern slab sits on the bed at z = 0).
 * **Mount (magnets embedded)**: with the default 2 mm magnets the pocket roof starts at
-  2.9 mm (0.2 bottom wall + 2.0 magnet + 0.7 extra height) — pause the print once the layer
-  height reaches 2.2–2.8 mm, drop the magnets in, and resume. In general pause at
-  `magnet_bottom_wall_thickness + magnet_thickness` (≈ 3.1 mm for 2.9 mm magnets).
+  3.1 mm (0.4 bottom wall + 2.0 magnet + 0.7 extra height) — pause the print once the layer
+  height reaches 2.4–3.0 mm, drop the magnets in, and resume. In general pause at
+  `magnet_bottom_wall_thickness + magnet_thickness` (≈ 3.3 mm for 2.9 mm magnets).
 * **Hardware** (from the Fusion assembly): a 608-size bearing (21.9 × 7.95 × 7.0 mm model),
   three 10 × 2 mm magnets, and an M3 pan-head screw (the reference part is
   `M3x0.5 × 16 mm`). The screw passes through the mount's Ø3.9 hole and cuts its thread

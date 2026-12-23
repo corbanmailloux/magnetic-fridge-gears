@@ -83,7 +83,7 @@
     "name": "magnet_bottom_wall_thickness",
     "group": "Mount - Base",
     "description": "Material between magnet pocket bottom and bottom of the mount",
-    "defaultValue": 0.2,
+    "defaultValue": 0.4,
     "type": "number"
   },
   {

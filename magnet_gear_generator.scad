@@ -61,7 +61,7 @@ magnet_thickness = 2.0;
 // Pocket height above the magnet before the roof (Fusion: tol_enclosed_magnet_height)
 magnet_extra_height = 0.7;
 // Material between magnet pocket bottom and bottom of the mount
-magnet_bottom_wall_thickness = 0.2;
+magnet_bottom_wall_thickness = 0.4;
 // Edge distance: distance from the outer edge of the mount inward to each magnet center
 magnet_edge_distance = 6.7625;
 
