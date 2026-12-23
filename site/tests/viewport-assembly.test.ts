@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { strToU8, zipSync } from 'fflate';
+import { renderAssemblyModel, type AssemblyRenderer } from '../src/lib/viewport/assembly';
+
+const assembly3mf = zipSync({
+  '3D/3dmodel.model': strToU8(`<?xml version="1.0" encoding="utf-8"?>
+    <model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+      <resources>
+        <basematerials id="1">
+          <base name="Default" displaycolor="#F9D72CFF"/>
+          <base name="Gear" displaycolor="#3D84C6FF"/>
+        </basematerials>
+        <object id="2" name="OpenSCAD Model 1" type="model">
+          <mesh>
+            <vertices>
+              <vertex x="0" y="0" z="0"/>
+              <vertex x="1" y="0" z="0"/>
+              <vertex x="0" y="1" z="0"/>
+            </vertices>
+            <triangles>
+              <triangle v1="0" v2="1" v3="2" pid="1" p1="1"/>
+            </triangles>
+          </mesh>
+        </object>
+      </resources>
+      <build><item objectid="2"/></build>
+    </model>`),
+});
+
+describe('renderAssemblyModel', () => {
+  it('renders the lazy-union assembly 3MF with the hardware override and parses it', async () => {
+    const calls: Array<{ part: string; overrides: Record<string, unknown>; options: Record<string, unknown> }> = [];
+    const renderer: AssemblyRenderer = {
+      async renderPartToRaw3mf(part, overrides, options) {
+        calls.push({ part, overrides: overrides ?? {}, options: options ?? {} });
+        return { bytes: assembly3mf };
+      },
+    };
+
+    const model = await renderAssemblyModel(renderer, false);
+
+    expect(calls).toEqual([
+      {
+        part: 'assembly',
+        overrides: { show_hardware: false },
+        options: { lazyUnion: true },
+      },
+    ]);
+    expect(model.parts).toHaveLength(1);
+    expect(model.parts[0].colorHex).toBe('#3d84c6');
+  });
+});
