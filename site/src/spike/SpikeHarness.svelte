@@ -2,7 +2,11 @@
   import { onDestroy } from 'svelte';
   import { OpenScadClient } from '../lib/openscad/client';
   import { inspectRaw3mf, type Raw3mfInfo } from '../lib/openscad/inspect3mf';
-  import type { InitResult, RenderRequest, RenderResult } from '../lib/openscad/types';
+  import type { InitResult, ParameterOverrides, RenderRequest, RenderResult } from '../lib/openscad/types';
+  import {
+    renderPrintPlate3mf,
+    type PrintPlateExportResult,
+  } from '../lib/print-plate-3mf';
 
   interface WasmManifest {
     openscadVersion: string;
@@ -57,6 +61,16 @@
     },
   ];
 
+  const DEMO_PRINT_PLATE_OVERRIDES: ParameterOverrides = {
+    gear_pattern: 'rosette',
+    crank_enabled: true,
+    pattern_body_preview_color: '#2e7d32',
+    pattern_color_1_preview_color: '#ffd600',
+    pattern_color_2_preview_color: '#1565c0',
+  };
+
+  const DEMO_FILENAME = 'magnetic_gear_print_plate_15t_rosette_crank.3mf';
+
   const client = new OpenScadClient();
 
   let status = $state('Idle');
@@ -67,6 +81,8 @@
   let maxFrameGapMs = $state<number | null>(null);
   let running = $state(false);
   let lastResults = $state<Record<string, Uint8Array>>({});
+  let demoResult = $state<PrintPlateExportResult | null>(null);
+  let demoStatus = $state('');
   let caseOutcomes = $derived(
     cases.map((item) => ({
       item,
@@ -182,6 +198,19 @@
     }
   }
 
+  function downloadBytes(bytes: Uint8Array, filename: string, type: string) {
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    const blob = new Blob([copy], { type });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(link.href);
+  }
+
   function downloadKey(key: string) {
     const bytes = lastResults[key];
     const item = cases.find((candidate) => candidate.key === key);
@@ -190,16 +219,30 @@
     }
     const format = item.request.format;
     const type = format === '3mf' ? 'model/3mf' : 'model/stl';
-    const copy = new Uint8Array(bytes.byteLength);
-    copy.set(bytes);
-    const blob = new Blob([copy], { type });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `spike_${item.key}.${format}`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(link.href);
+    downloadBytes(bytes, `spike_${item.key}.${format}`, type);
+  }
+
+  async function renderPrintPlateDemo() {
+    running = true;
+    errorMessage = '';
+    demoStatus = 'Rendering and transforming demo print plate 3MF…';
+    try {
+      const result = await renderPrintPlate3mf(client, DEMO_PRINT_PLATE_OVERRIDES);
+      demoResult = result;
+      demoStatus = `Rendered raw export in ${formatMs(result.renderMs)}`;
+    } catch (error) {
+      errorMessage = error instanceof Error ? error.message : String(error);
+      demoStatus = 'Demo render failed';
+    } finally {
+      running = false;
+    }
+  }
+
+  function downloadPrintPlateDemo() {
+    if (!demoResult) {
+      return;
+    }
+    downloadBytes(demoResult.bytes, DEMO_FILENAME, 'model/3mf');
   }
 </script>
 
@@ -281,6 +324,54 @@
     </table>
   </section>
 
+  <section>
+    <h2>Print plate 3MF demo</h2>
+    <p>
+      Renders the print plate with collision-proof sentinel colors, then rewrites it into named objects
+      in print plate order with active preview base materials (rosette pattern, crank, custom colors).
+    </p>
+    <div class="actions">
+      <button onclick={renderPrintPlateDemo} disabled={running}>Render demo print plate 3MF</button>
+      {#if demoResult}
+        <button onclick={downloadPrintPlateDemo}>Download demo print plate 3MF</button>
+      {/if}
+    </div>
+    {#if demoStatus}
+      <p><strong>Demo status:</strong> {demoStatus}</p>
+    {/if}
+    {#if demoResult}
+      <p>
+        Raw: {formatBytes(demoResult.rawBytes.byteLength)} · Print plate 3MF:
+        {formatBytes(demoResult.bytes.byteLength)} · Render time: {formatMs(demoResult.renderMs)}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>3MF id</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Color</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each demoResult.parts as part, index}
+            <tr>
+              <td>{index + 1}</td>
+              <td>{part.id}</td>
+              <td>{part.name}</td>
+              <td>{part.role}</td>
+              <td>
+                <span class="swatch" style={`background: ${part.color}`}></span>
+                <code>{part.color}</code>
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
+  </section>
+
   {#if outcomes.length > 0}
     <section>
       <h2>Results</h2>
@@ -358,6 +449,15 @@
   pre.error {
     background: #fdecec;
     color: #9b1c1c;
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1px solid #9fb3c8;
+    border-radius: 2px;
+    margin-right: 0.35rem;
+    vertical-align: -0.1rem;
   }
   .result {
     border: 1px solid #d9e2ec;
