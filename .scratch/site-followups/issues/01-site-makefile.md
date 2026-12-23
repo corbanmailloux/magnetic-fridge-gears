@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `make help` (or bare `make`) prints available targets with concise descriptions and marks phony targets.
-- [ ] Targets cover install, dev, build, preview, test, check, verify, thumbnails, wasm, and update; they delegate to or produce the same results as the existing npm scripts and OpenSCAD commands.
-- [ ] `make test`, `make check`, `make build`, and `make verify` pass; `make dev` and `make preview` start the servers; `make thumbnails` regenerates deterministic thumbnails; `make wasm` invokes the documented Docker rebuild; `make update` refreshes dependencies, regenerates thumbnails, and produces a fresh production build without requiring Docker or a WASM rebuild.
-- [ ] Site README and root README document the Makefile targets and `make -C site` usage; existing npm commands remain valid.
+- [x] `make help` (or bare `make`) prints available targets with concise descriptions and marks phony targets.
+- [x] Targets cover install, dev, build, preview, test, check, verify, thumbnails, wasm, and update; they delegate to or produce the same results as the existing npm scripts and OpenSCAD commands.
+- [x] `make test`, `make check`, `make build`, and `make verify` pass; `make dev` and `make preview` start the servers; `make thumbnails` regenerates deterministic thumbnails; `make wasm` invokes the documented Docker rebuild; `make update` refreshes dependencies, regenerates thumbnails, and produces a fresh production build without requiring Docker or a WASM rebuild.
+- [x] Site README and root README document the Makefile targets and `make -C site` usage; existing npm commands remain valid.
 
 ## Comments
 
