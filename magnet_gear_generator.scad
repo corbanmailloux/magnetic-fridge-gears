@@ -1794,7 +1794,9 @@ module _magnets_dummy() {
     for (i = [0:num_magnets - 1])
         rotate([0, 0, magnet_start_angle + i * 360 / num_magnets])
             translate([magnet_center_radius, 0, z0])
-                cylinder(h = magnet_nominal_thickness, r = magnet_r - 0.05);
+                // Nominal magnet size centered in the pocket; the hole offset only
+                // changes the printed pocket diameter, so the gap/overlap is visible.
+                cylinder(h = magnet_nominal_thickness, r = magnet_nominal_diameter / 2);
 }
 
 // Pan-head screw meridian profile (r, z), local z = 0 at the head bearing

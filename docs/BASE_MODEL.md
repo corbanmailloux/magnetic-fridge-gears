@@ -71,7 +71,7 @@ own colored object, and `tools/name_3mf_parts.py` names them from their preview 
 | Object | Preview color | Geometry |
 | --- | --- | --- |
 | `bearing (preview)` | `#8C8C93` | 608-size bearing ring (OD `bearing_od`, ID `bearing_id`, height `bearing_thickness`) on the shoulder at z `gear_mount_overlap + center_post_standoff` |
-| `magnets (preview)` | `#333338` | `num_magnets` discs at the pocket positions, nominal magnet thickness tall (slightly undersized radially relative to the pocket) |
+| `magnets (preview)` | `#333338` | `num_magnets` discs centered in the pockets at their nominal magnet diameter and thickness, so the `magnet_hole_diameter_offset` clearance or interference is visible between each dummy magnet and pocket wall |
 | `screw (preview)` | `#D8D8E5` | M3 × 16 mm pan-head screw along the assembly axis |
 
 The screw is a revolved solid centered on the assembly axis. Its head bearing face seats
@@ -169,7 +169,9 @@ of diameter `nominal magnet diameter + magnet_hole_diameter_offset` and height
 `nominal magnet thickness + magnet_extra_height` → a radial strip (circle clipped to
 `magnet_slot_width`, `magnet_vent_step` tall) → a central square window of side
 `magnet_slot_width`, one more `magnet_vent_step` tall → solid roof. The dummy magnets in
-preview use the nominal magnet thickness and stay 0.05 mm smaller radially than the pocket.
+preview use the nominal magnet diameter and thickness, centered in their pockets, so the
+`magnet_hole_diameter_offset` only changes the pocket wall and the radial clearance or
+interference is visible.
 
 ### Mount — Center Post
 
