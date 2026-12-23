@@ -4,12 +4,12 @@
 
 **Blocked by:** 05 — Main parameter controls, live preview, and URL state
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Every exposed Customizer parameter other than the viewport-owned ones is editable under the matching Advanced group.
-- [ ] Advanced values initialize from the generator defaults, participate in URL state, and affect the rendered model.
-- [ ] Render settings including curve_segments are available in a Render section.
-- [ ] Collapsing and expanding Advanced groups works on desktop and preserves state.
+- [x] Every exposed Customizer parameter other than the viewport-owned ones is editable under the matching Advanced group.
+- [x] Advanced values initialize from the generator defaults, participate in URL state, and affect the rendered model.
+- [x] Render settings including curve_segments are available in a Render section.
+- [x] Collapsing and expanding Advanced groups works on desktop and preserves state.
 
 ## Comments
 
