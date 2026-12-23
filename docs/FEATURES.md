@@ -46,6 +46,7 @@ the reference below) and two new choices for `part`:
 | `"crank_insert"` | Snap-in rivet; exported **lying on its D-flat** (z = 0), footprint centerd on the origin, axis along Y = print orientation. |
 | `"assembly"` | With `crank_enabled = true` the gear has the crank hole and the crank handle (selected style) + insert are shown snapped in place (handle in green, insert in purple), positioned like `Old Gear Design with Crank - Combined.step`. |
 | `"assembly_section"` | Same assembly cut at the vertical mid-plane x = 0 (keeping x ≤ 0); with the crank enabled the cut shows the crank handle and insert cross-sections in place. |
+| `"assembly_exploded"` | Exploded assembly stack along the vertical axis with visible gaps; with the crank enabled the crank insert sits below the gear and the crank handle above the cap, both on the crank axis. |
 | `"print_plate"` | With the crank enabled: compact two-row layout (footprint 85 × 124 mm for the original handle, 89 × 124 for the stubby and 91 × 124 for the hex): row 1 = gear (front face down); row 2 = mount (upright), cap (flipped top-down), crank handle (standing, selected style), crank insert (lying on its flat). With `crank_enabled = false` the original one-row layout is kept, with the gear flipped front face down. |
 
 `crank_enabled = false` (the default) turns the feature off completely: the gear,
@@ -475,7 +476,7 @@ into the pocket wall, …). The original suite still passes unchanged, and
 | --- | --- |
 | `../Previous Versions/magnet_gear.scad` (base: mount, cap, gear) | Archived base snapshot, validated against the STEP exports. 54 Customizer parameters. |
 | `../Previous Versions/magnet_gear_features.scad` (crank feature) | Archived crank-only snapshot. 93 parameters = 54 base + 39 under `Features - Crank`. Superseded by the active model. |
-| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern`, `Features - Finger Hole` and the hidden assembly dummy-hardware parameters added (7 patterns + none, 8 pattern parameters incl. preview/export colors, 6 finger hole parameters, 7 hidden screw dummy-hardware parameters; 114 parameters total: 50 exposed in the Customizer and 64 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
+| [`../magnet_gear_generator.scad`](../magnet_gear_generator.scad) (active) | Full model with `Features - Pattern`, `Features - Finger Hole` and the hidden assembly dummy-hardware parameters added (7 patterns + none, 8 pattern parameters incl. preview/export colors, 6 finger hole parameters, 7 hidden screw dummy-hardware parameters, 1 hidden exploded-view gap; 115 parameters total: 50 exposed in the Customizer and 65 in `/* [Hidden] */`). Contains all base + crank + pattern + finger hole functionality. Documented in [PATTERNS.md](PATTERNS.md) and [FINGER_HOLE.md](FINGER_HOLE.md). |
 | Crank feature (defaults) | Validated against `Crank Components.step`, `Old Gear Design with Crank - Combined.step` and `Old Gear Design with Crank Hole.step` (numbers in the validation section above). |
 | `crank_style` | `original` (Fusion knob, default), `stubby` (thick-necked mushroom knob), `hex` (tapered hexagonal knob). All interchangeable on the same insert/gear hole. |
 | Removed experiments | `wheel` (Ø28 scalloped dial) and `wing` (T-bar with flared underside) were removed; they no longer exist in the code and the validation suite asserts that `wheel`/`wing` are rejected. |
@@ -489,7 +490,7 @@ Dropdown option lists stay in a trailing `// [option, ...]` comment on the assig
 (`part`, `gear_pattern`, `crank_style`).
 
 Parameters not intended for routine Customizer use are kept with their description lines
-in a single `/* [Hidden] */` section before the derived-values banner (64 of the 114 at
+in a single `/* [Hidden] */` section before the derived-values banner (65 of the 115 at
 present). OpenSCAD omits that section from the Customizer, but the assignments remain
 ordinary top-level variables, so `-D name=value` still overrides them. To expose one,
 move its description + assignment pair into the matching `/* [Group] */` section above;

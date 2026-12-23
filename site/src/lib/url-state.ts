@@ -1,4 +1,4 @@
-export const VIEWPORT_TABS = ['assembly', 'cross-section', 'print-plate'] as const;
+export const VIEWPORT_TABS = ['assembly', 'cross-section', 'exploded', 'print-plate'] as const;
 
 export type ViewportTab = (typeof VIEWPORT_TABS)[number];
 

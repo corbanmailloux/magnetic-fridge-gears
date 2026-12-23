@@ -41,8 +41,8 @@
 
 /* [Part] */
 // Which output to generate
-part = "assembly"; // [assembly, assembly_section, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1, print_plate_pattern_2]
-// Show dummy bearing + magnets + screw in the assembly and section views
+part = "assembly"; // [assembly, assembly_section, assembly_exploded, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1, print_plate_pattern_2]
+// Show dummy bearing + magnets + screw in the assembly, exploded and section views
 show_hardware = true;
 // Facets per full circle (raise for smoother STLs)
 curve_segments = 128;
@@ -305,6 +305,8 @@ screw_shaft_diameter = 3.0;
 screw_length = 16;
 // 45 deg chamfer at the shaft tip (leaves a small flat tip face).
 screw_tip_chamfer = 0.4;
+// Vertical gap between adjacent components in the exploded assembly preview
+exploded_gap = 12;
 
 // ============================================================================
 //  Derived values (expressions are hidden from the Customizer)
@@ -445,6 +447,43 @@ screw_seat_z = mount_assembly_z + mount_bottom_z + center_post_screw_head_depth;
 screw_tip_z = screw_seat_z + screw_length;
 cap_pilot_bottom_z = cap_assembly_z + cap_bore_depth;
 cap_top_z = cap_assembly_z + cap_height;
+
+// --- exploded assembly preview (part = "assembly_exploded") ----------------
+// Each component is shifted from its assembly position so the present parts
+// stack bottom-to-top: screw, magnets, mount, bearing, crank insert, gear,
+// cap, crank handle. Every adjacent pair keeps an exploded_gap vertical
+// clearance; hardware and crank parts are skipped when not shown. The screw
+// head bottom starts the stack at z = 0.
+exploded_screw_shift = screw_head_height - screw_seat_z;
+exploded_screw_top_z = screw_head_height + screw_length;
+exploded_magnets_min_z = show_hardware
+    ? exploded_screw_top_z + exploded_gap : 0;
+exploded_magnets_shift = exploded_magnets_min_z
+    - (mount_assembly_z + magnet_pocket_bottom_z);
+exploded_magnets_top_z = exploded_magnets_min_z + magnet_thickness;
+exploded_mount_min_z = show_hardware ? exploded_magnets_top_z + exploded_gap : 0;
+exploded_mount_shift = exploded_mount_min_z
+    - (mount_assembly_z + mount_bottom_z);
+exploded_mount_top_z = exploded_mount_min_z + post_top_z
+    + center_post_teeth_height - mount_bottom_z;
+exploded_bearing_min_z = exploded_mount_top_z + exploded_gap;
+exploded_bearing_shift = exploded_bearing_min_z
+    - (gear_mount_overlap + center_post_standoff);
+exploded_bearing_top_z = exploded_bearing_min_z + bearing_thickness;
+exploded_hardware_top_z = show_hardware
+    ? exploded_bearing_top_z : exploded_mount_top_z;
+exploded_insert_min_z = exploded_hardware_top_z + exploded_gap;
+exploded_insert_shift = exploded_insert_min_z - crank_insert_asm_z;
+exploded_insert_top_z = exploded_insert_min_z + crank_insert_length;
+exploded_insert_stack_top_z = crank_enabled
+    ? exploded_insert_top_z : exploded_hardware_top_z;
+exploded_gear_shift = exploded_insert_stack_top_z + exploded_gap;
+exploded_gear_top_z = exploded_gear_shift + gear_thickness;
+exploded_cap_min_z = exploded_gear_top_z + exploded_gap;
+exploded_cap_shift = exploded_cap_min_z - cap_assembly_z;
+exploded_cap_top_z = exploded_cap_min_z + cap_height;
+exploded_handle_min_z = exploded_cap_top_z + exploded_gap;
+exploded_handle_shift = exploded_handle_min_z - gear_thickness;
 
 // --- print plate layout -----------------------------------------------------
 plate_s = print_plate_spacing;
@@ -1938,6 +1977,43 @@ if (part == "assembly_section" && show_hardware)
 if (part == "assembly_section" && show_hardware)
     color([0.85, 0.85, 0.90]) _section_cut() _screw_dummy();
 
+// Exploded assembly view (preview only; separate parts under lazy-union).
+// The stack runs along +Z in assembly order with exploded_gap between parts.
+if (part == "assembly_exploded" && !pattern_active)
+    color([0.24, 0.52, 0.78]) translate([0, 0, exploded_gear_shift]) gear_core();
+if (part == "assembly_exploded" && pattern_active)
+    color(pattern_body_preview_color)
+        translate([0, 0, exploded_gear_shift]) gear_body();
+if (part == "assembly_exploded" && pattern_active)
+    color(pattern_color_1_preview_color)
+        translate([0, 0, exploded_gear_shift]) _pattern_slot_inlay(1);
+if (part == "assembly_exploded" && pattern_active && _pattern_slot_count() >= 2)
+    color(pattern_color_2_preview_color)
+        translate([0, 0, exploded_gear_shift]) _pattern_slot_inlay(2);
+if (part == "assembly_exploded")
+    color([0.92, 0.62, 0.20])
+        translate([0, 0, mount_assembly_z + exploded_mount_shift]) mount_base();
+if (part == "assembly_exploded")
+    color([0.78, 0.30, 0.26])
+        translate([0, 0, cap_assembly_z + exploded_cap_shift]) cap();
+if (part == "assembly_exploded" && crank_enabled)
+    color([0.40, 0.62, 0.36])
+        translate([crank_cx, crank_cy, gear_thickness + exploded_handle_shift])
+            crank_handle();
+if (part == "assembly_exploded" && crank_enabled)
+    color([0.62, 0.44, 0.74])
+        translate([crank_cx, crank_cy, crank_insert_asm_z + exploded_insert_shift])
+            crank_insert();
+if (part == "assembly_exploded" && show_hardware)
+    color([0.55, 0.55, 0.58])
+        translate([0, 0, exploded_bearing_shift]) _bearing_dummy();
+if (part == "assembly_exploded" && show_hardware)
+    color([0.20, 0.20, 0.22])
+        translate([0, 0, exploded_magnets_shift]) _magnets_dummy();
+if (part == "assembly_exploded" && show_hardware)
+    color([0.85, 0.85, 0.90])
+        translate([0, 0, exploded_screw_shift]) _screw_dummy();
+
 // Print plate: all parts in their print-ready orientations (mount upright,
 // cap flipped top-down, gear front face down, crank handle standing, crank
 // insert lying on its D-flat).
@@ -1964,9 +2040,10 @@ if (part == "print_plate_pattern_1")
 if (part == "print_plate_pattern_2")
     color(pattern_color_2_preview_color) _print_plate_pattern_layer(2);
 
-if (part != "assembly" && part != "assembly_section" && part != "mount" && part != "cap" &&
+if (part != "assembly" && part != "assembly_exploded" && part != "assembly_section" &&
+    part != "mount" && part != "cap" &&
     part != "gear" && part != "gear_body" && part != "gear_pattern_1" && part != "gear_pattern_2" &&
     part != "crank_handle" && part != "crank_insert" && part != "print_plate" &&
     part != "print_plate_body" && part != "print_plate_pattern_1" && part != "print_plate_pattern_2")
     assert(false, str("Unknown part '", part,
-        "' (use assembly, assembly_section, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1 or print_plate_pattern_2)"));
+        "' (use assembly, assembly_exploded, assembly_section, mount, cap, gear, gear_body, gear_pattern_1, gear_pattern_2, crank_handle, crank_insert, print_plate, print_plate_body, print_plate_pattern_1 or print_plate_pattern_2)"));

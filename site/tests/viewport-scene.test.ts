@@ -128,5 +128,7 @@ describe('frameBounds', () => {
     expect(framing.position.x).toBeGreaterThan(0);
     expect(viewDirectionForTab('cross-section').x).toBeGreaterThan(viewDirectionForTab('assembly').x);
     expect(viewDirectionForTab('assembly')).toBe(DEFAULT_VIEW_DIRECTION);
+    expect(viewDirectionForTab('exploded').y).toBeLessThan(viewDirectionForTab('assembly').y);
+    expect(viewDirectionForTab('exploded').length()).toBeCloseTo(1);
   });
 });

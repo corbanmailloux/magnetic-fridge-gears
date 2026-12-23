@@ -32,7 +32,7 @@ an optional chamfered finger hole.
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (114 parameters: 50 exposed in the Customizer, 64 in a hidden section, including the 7 hidden dummy-screw dimensions): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (115 parameters: 50 exposed in the Customizer, 65 in a hidden section, including the 7 hidden dummy-screw dimensions and the exploded-view gap): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`site/`](site/README.md) | Static browser configurator: Svelte + Vite + TypeScript + three.js workbench running the generator with vendored OpenSCAD WASM, with assembly/cross-section/print plate previews, parameter controls, presets and full-detail print plate 3MF download. |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
@@ -66,6 +66,7 @@ false`); enable the crank with `crank_enabled = true`, choose a face pattern wit
 | --- | --- |
 | `"assembly"` (default) | Preview assembly: gear, mount, cap, optional crank and dummy hardware (bearing, magnets, screw). Not a single printable body. |
 | `"assembly_section"` | Preview-only vertical mid-plane cross-section of the assembly: cuts at x = 0 through the assembly axis, keeps the x ≤ 0 half with solid capped cut faces, and exposes the embedded magnets, bearing, screw, center post, gear cutaways, cap interface, and optional crank/pattern/finger-hole features as separate colored objects. |
+| `"assembly_exploded"` | Preview-only exploded assembly view stacked along the vertical axis in assembly order: screw below the mount, separated magnets, mount, bearing, crank insert, gear (with pattern layers), cap, and crank handle, all with visible vertical gaps; separate colored objects (honors `show_hardware` and enabled features). |
 | `"mount"` | Mount base, bottom on z = 0, post up (print orientation). |
 | `"cap"` | Cap in its natural model orientation (bore side on z = 0); `print_plate` flips it top-down for printing. |
 | `"gear"` | Spur gear, back face on z = 0 (gear coordinate frame). With patterns, body + pattern layers aligned. |
@@ -85,6 +86,7 @@ openscad -D 'part="gear"' -D 'gear_teeth=20' -o gear_20t.stl magnet_gear_generat
 # optional features:
 openscad -D 'part="gear"' -D 'crank_enabled=true' -o gear_crank.stl magnet_gear_generator.scad
 openscad -D 'part="assembly_section"' -o assembly_section.stl magnet_gear_generator.scad
+openscad -D 'part="assembly_exploded"' -o assembly_exploded.stl magnet_gear_generator.scad
 openscad -D 'part="print_plate"' -D 'gear_pattern="spiral"' -o print_plate_spiral.stl magnet_gear_generator.scad
 openscad -D 'part="gear"' -D 'finger_hole_enabled=true' -o gear_finger.stl magnet_gear_generator.scad
 ```
@@ -98,7 +100,7 @@ finger hole. Archived simpler versions are available in
 A static browser workbench in [`site/`](site/README.md) runs `magnet_gear_generator.scad`
 locally in the browser using a vendored OpenSCAD 2026.12.02 WebAssembly build (Manifold,
 lib3mf, `lazy-union`). It previews the assembly, a vertical cross-section of the
-assembly and the print plate, exposes the main and
+assembly, an exploded assembly stack and the print plate, exposes the main and
 advanced generator parameters with shareable URL state, eight curated presets with
 thumbnails, inline design-rule errors, an automatic dark theme and a responsive phone
 layout, and downloads a full-detail print plate 3MF. No backend or local OpenSCAD
@@ -192,9 +194,11 @@ by the screw from the back. In the assembly preview (`part="assembly"`, `show_ha
 true`) the bearing, magnets and screw are modeled as separate colored dummy objects
 (`bearing (preview)`, `magnets (preview)`, `screw (preview)`), and `part="assembly_section"`
 cuts the preview through the assembly axis (x = 0, keeping the x ≤ 0 half) so those
-internals and the post/cap/gear interfaces are visible with solid capped cut faces. The
-dummy hardware is hidden when `show_hardware = false` and never appears in printable
-outputs. See
+internals and the post/cap/gear interfaces are visible with solid capped cut faces.
+`part="assembly_exploded"` separates the parts vertically along the assembly axis in
+assembly order (screw, magnets, mount, bearing, crank insert, gear, cap, crank handle)
+with visible gaps, and is also shown in the site's Exploded tab. The dummy hardware is
+hidden when `show_hardware = false` and never appears in printable outputs. See
 [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) for the full assembly diagram, dummy hardware
 details and hidden screw dimensions, mating clearances and printing notes.
 

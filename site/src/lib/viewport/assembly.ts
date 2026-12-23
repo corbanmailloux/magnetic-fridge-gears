@@ -1,7 +1,7 @@
 import type { ParameterOverrides } from '../openscad/types';
 import { parseThreeMf, type ThreeMfModel } from './three-mf';
 
-export type PreviewModelPart = 'assembly' | 'assembly_section';
+export type PreviewModelPart = 'assembly' | 'assembly_section' | 'assembly_exploded';
 
 export interface PreviewRenderer {
   renderPartToRaw3mf(

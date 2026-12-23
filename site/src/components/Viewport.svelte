@@ -27,18 +27,21 @@
   const tabLabels: Record<ViewportTab, string> = {
     assembly: 'Assembly',
     'cross-section': 'Cross-section',
+    exploded: 'Exploded',
     'print-plate': 'Print plate',
   };
 
   const tabViewportLabels: Record<ViewportTab, string> = {
     assembly: 'Assembly viewport',
     'cross-section': 'Cross-section viewport',
+    exploded: 'Exploded viewport',
     'print-plate': 'Print plate viewport',
   };
 
   const tabErrorTitles: Record<ViewportTab, string> = {
     assembly: 'Could not render the assembly',
     'cross-section': 'Could not render the cross-section',
+    exploded: 'Could not render the exploded view',
     'print-plate': 'Could not render the print plate',
   };
 
@@ -172,6 +175,8 @@
       Hover or click a part · Drag to orbit · Scroll to zoom
     {:else if activeTab === 'cross-section'}
       Mid-plane cut · Drag to orbit · Scroll to zoom
+    {:else if activeTab === 'exploded'}
+      Exploded stack · Drag to orbit · Scroll to zoom
     {:else}
       Drag to orbit · Scroll to zoom
     {/if}
@@ -443,6 +448,19 @@
     .view-tabs {
       top: 0.65rem;
       left: 0.65rem;
+      max-width: calc(100% - 1.3rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .view-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .view-tab {
+      flex: 0 0 auto;
+      padding: 0.32rem 0.58rem;
+      font-size: 0.7rem;
     }
 
     .status-pill {
