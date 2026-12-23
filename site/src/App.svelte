@@ -3,7 +3,7 @@
   import ControlsPanel from './components/ControlsPanel.svelte';
   import Viewport from './components/Viewport.svelte';
   import { OpenScadClient } from './lib/openscad/client';
-  import type { ParameterOverrides, ParameterValue } from './lib/openscad/types';
+  import type { ParameterValue } from './lib/openscad/types';
   import {
     parseParameterValues,
     parameterOverrides,
@@ -11,17 +11,16 @@
     searchWithParameters,
   } from './lib/parameters/url';
   import type { ParameterValues } from './lib/parameters/metadata';
+  import { PreviewRenderScheduler } from './lib/render/preview-scheduler';
+  import {
+    assemblyRenderTarget,
+    printPlateRenderTarget,
+    type RenderTarget,
+  } from './lib/render/targets';
   import { searchWithTab, tabFromSearch, type ViewportTab } from './lib/url-state';
   import { renderAssemblyModel } from './lib/viewport/assembly';
   import { renderPrintPlateModel } from './lib/viewport/print-plate';
   import type { ThreeMfModel } from './lib/viewport/three-mf';
-
-  const RENDER_DEBOUNCE_MS = 250;
-  const client = new OpenScadClient();
-  const assemblyCache = new Map<string, ThreeMfModel>();
-  const assemblyInFlight = new Set<string>();
-  const printPlateCache = new Map<string, ThreeMfModel>();
-  const printPlateInFlight = new Set<string>();
 
   const initialSearch = typeof window === 'undefined' ? '' : window.location.search;
 
@@ -35,154 +34,138 @@
   let assemblyLoading = $state(true);
   let assemblyError = $state('');
   let assemblyStatus = $state('Rendering assembly…');
-  let assemblyDesiredKey = '';
 
   let printPlateModel = $state.raw<ThreeMfModel | null>(null);
   let printPlateLoading = $state(true);
   let printPlateError = $state('');
   let printPlateStatus = $state('Rendering print plate…');
-  let printPlateDesiredKey = '';
 
   let downloadNote = $state('');
-
   let disposed = false;
-  let renderTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const client = new OpenScadClient();
+
+  const assemblyScheduler = new PreviewRenderScheduler<ThreeMfModel>({
+    render: (job) =>
+      renderAssemblyModel(client, job.overrides.show_hardware === true, job.overrides),
+    onLoadingChange: (loading) => {
+      if (disposed) {
+        return;
+      }
+      assemblyLoading = loading;
+      if (loading) {
+        assemblyError = '';
+        if (
+          assemblyStatus === 'Assembly ready' ||
+          assemblyStatus === 'Render failed'
+        ) {
+          assemblyStatus = 'Updating preview…';
+        }
+      }
+    },
+    onRenderStart: (info) => {
+      if (disposed) {
+        return;
+      }
+      assemblyError = '';
+      if (info.quality === 'reduced') {
+        assemblyStatus = 'Rendering preview…';
+      } else {
+        assemblyStatus = assemblyModel === null ? 'Rendering assembly…' : 'Rendering full detail…';
+      }
+    },
+    onModel: (model, info) => {
+      if (disposed) {
+        return;
+      }
+      assemblyModel = model;
+      assemblyError = '';
+      assemblyStatus = info.quality === 'full' ? 'Assembly ready' : 'Refining full detail…';
+    },
+    onError: (error) => {
+      if (disposed) {
+        return;
+      }
+      assemblyError = error instanceof Error ? error.message : String(error);
+      assemblyStatus = 'Render failed';
+    },
+  });
+
+  const printPlateScheduler = new PreviewRenderScheduler<ThreeMfModel>({
+    render: (job) => renderPrintPlateModel(client, job.overrides),
+    onLoadingChange: (loading) => {
+      if (disposed) {
+        return;
+      }
+      printPlateLoading = loading;
+      if (loading) {
+        printPlateError = '';
+        if (
+          printPlateStatus === 'Print plate ready' ||
+          printPlateStatus === 'Render failed'
+        ) {
+          printPlateStatus = 'Updating preview…';
+        }
+      }
+    },
+    onRenderStart: (info) => {
+      if (disposed) {
+        return;
+      }
+      printPlateError = '';
+      if (info.quality === 'reduced') {
+        printPlateStatus = 'Rendering preview…';
+      } else {
+        printPlateStatus =
+          printPlateModel === null ? 'Rendering print plate…' : 'Rendering full detail…';
+      }
+    },
+    onModel: (model, info) => {
+      if (disposed) {
+        return;
+      }
+      printPlateModel = model;
+      printPlateError = '';
+      printPlateStatus = info.quality === 'full' ? 'Print plate ready' : 'Refining full detail…';
+    },
+    onError: (error) => {
+      if (disposed) {
+        return;
+      }
+      printPlateError = error instanceof Error ? error.message : String(error);
+      printPlateStatus = 'Render failed';
+    },
+  });
 
   const activeModel = $derived(activeTab === 'assembly' ? assemblyModel : printPlateModel);
   const loading = $derived(activeTab === 'assembly' ? assemblyLoading : printPlateLoading);
   const errorMessage = $derived(activeTab === 'assembly' ? assemblyError : printPlateError);
   const statusMessage = $derived(activeTab === 'assembly' ? assemblyStatus : printPlateStatus);
 
-  function stableKey(values: Record<string, ParameterValue>): string {
-    return JSON.stringify(
-      Object.fromEntries(
-        Object.entries(values).sort(([left], [right]) => left.localeCompare(right)),
-      ),
-    );
-  }
-
-  function assemblyCacheKey(show: boolean, overrides: ParameterOverrides): string {
-    return stableKey({ ...overrides, show_hardware: show });
-  }
-
-  function printPlateCacheKey(overrides: ParameterOverrides): string {
-    return stableKey(overrides);
-  }
-
-  function cancelPendingRender(): void {
-    if (renderTimer !== undefined) {
-      clearTimeout(renderTimer);
-      renderTimer = undefined;
-    }
-  }
-
-  async function loadAssembly(show: boolean, overrides: ParameterOverrides): Promise<void> {
-    const cacheKey = assemblyCacheKey(show, overrides);
-    assemblyDesiredKey = cacheKey;
-    const cached = assemblyCache.get(cacheKey);
-    if (cached) {
-      assemblyModel = cached;
-      assemblyLoading = false;
-      assemblyError = '';
-      assemblyStatus = 'Assembly ready';
-      return;
-    }
-
-    assemblyLoading = true;
-    assemblyError = '';
-    assemblyStatus = 'Rendering assembly…';
-    if (assemblyInFlight.has(cacheKey)) {
-      return;
-    }
-    assemblyInFlight.add(cacheKey);
-    try {
-      const parsed = await renderAssemblyModel(client, show, overrides);
-      assemblyCache.set(cacheKey, parsed);
-      if (!disposed && assemblyDesiredKey === cacheKey) {
-        assemblyModel = parsed;
-        assemblyError = '';
-        assemblyStatus = 'Assembly ready';
-        assemblyLoading = false;
-      }
-    } catch (error) {
-      if (!disposed && assemblyDesiredKey === cacheKey) {
-        assemblyError = error instanceof Error ? error.message : String(error);
-        assemblyStatus = 'Render failed';
-        assemblyLoading = false;
-      }
-    } finally {
-      assemblyInFlight.delete(cacheKey);
-    }
-  }
-
-  async function loadPrintPlate(overrides: ParameterOverrides): Promise<void> {
-    const cacheKey = printPlateCacheKey(overrides);
-    printPlateDesiredKey = cacheKey;
-    const cached = printPlateCache.get(cacheKey);
-    if (cached) {
-      printPlateModel = cached;
-      printPlateLoading = false;
-      printPlateError = '';
-      printPlateStatus = 'Print plate ready';
-      return;
-    }
-
-    printPlateLoading = true;
-    printPlateError = '';
-    printPlateStatus = 'Rendering print plate…';
-    if (printPlateInFlight.has(cacheKey)) {
-      return;
-    }
-    printPlateInFlight.add(cacheKey);
-    try {
-      const parsed = await renderPrintPlateModel(client, overrides);
-      printPlateCache.set(cacheKey, parsed);
-      if (!disposed && printPlateDesiredKey === cacheKey) {
-        printPlateModel = parsed;
-        printPlateError = '';
-        printPlateStatus = 'Print plate ready';
-        printPlateLoading = false;
-      }
-    } catch (error) {
-      if (!disposed && printPlateDesiredKey === cacheKey) {
-        printPlateError = error instanceof Error ? error.message : String(error);
-        printPlateStatus = 'Render failed';
-        printPlateLoading = false;
-      }
-    } finally {
-      printPlateInFlight.delete(cacheKey);
-    }
-  }
-
   function ensureTabLoaded(tab: ViewportTab): void {
     const overrides = parameterOverrides(parameterValues);
     if (tab === 'assembly') {
-      void loadAssembly(showHardware, overrides);
+      assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides), { immediate: true });
     } else {
-      void loadPrintPlate(overrides);
+      printPlateScheduler.request(printPlateRenderTarget(overrides), { immediate: true });
     }
   }
 
   function scheduleParameterRender(): void {
-    cancelPendingRender();
     const overrides = parameterOverrides(parameterValues);
-    const tab = activeTab;
-    if (tab === 'assembly') {
-      assemblyDesiredKey = assemblyCacheKey(showHardware, overrides);
+    if (activeTab === 'assembly') {
+      assemblyScheduler.request(assemblyRenderTarget(showHardware, overrides));
     } else {
-      printPlateDesiredKey = printPlateCacheKey(overrides);
+      printPlateScheduler.request(printPlateRenderTarget(overrides));
     }
-    renderTimer = setTimeout(() => {
-      renderTimer = undefined;
-      if (disposed) {
-        return;
-      }
-      if (tab === 'assembly') {
-        void loadAssembly(showHardware, overrides);
-      } else {
-        void loadPrintPlate(overrides);
-      }
-    }, RENDER_DEBOUNCE_MS);
+  }
+
+  function cancelInactiveTabRender(tab: ViewportTab): void {
+    if (tab === 'assembly') {
+      assemblyScheduler.cancelPending();
+    } else {
+      printPlateScheduler.cancelPending();
+    }
   }
 
   function pushUrlForTab(tab: ViewportTab): void {
@@ -215,7 +198,7 @@
     if (tab === activeTab) {
       return;
     }
-    cancelPendingRender();
+    cancelInactiveTabRender(activeTab);
     activeTab = tab;
     pushUrlForTab(tab);
     ensureTabLoaded(tab);
@@ -236,11 +219,10 @@
     const valuesChanged = !sameParameterValues(parameterValues, nextValues);
     parameterValues = nextValues;
     if (tab !== activeTab) {
-      cancelPendingRender();
+      cancelInactiveTabRender(activeTab);
       activeTab = tab;
       ensureTabLoaded(tab);
     } else if (valuesChanged) {
-      cancelPendingRender();
       ensureTabLoaded(tab);
     }
   }
@@ -249,13 +231,34 @@
     if (activeTab !== 'assembly' || next === showHardware) {
       return;
     }
-    cancelPendingRender();
     showHardware = next;
-    void loadAssembly(next, parameterOverrides(parameterValues));
+    assemblyScheduler.request(
+      assemblyRenderTarget(next, parameterOverrides(parameterValues)),
+      { immediate: true },
+    );
   }
 
-  function handleDownload(): void {
-    downloadNote = 'Placeholder: the print plate 3MF download will be wired in a later step.';
+  async function handleDownload(): Promise<void> {
+    const target: RenderTarget = printPlateRenderTarget(parameterOverrides(parameterValues));
+    downloadNote = 'Preparing full-detail print plate…';
+    try {
+      await printPlateScheduler.ensureFullDetail(target);
+      if (disposed) {
+        return;
+      }
+      // Issue 08 wires the actual 3MF export and download here. It must use
+      // full-detail data (`overridesForQuality(overrides, 'full')` keeps the
+      // configured curve_segments) and never the reduced preview geometry.
+      downloadNote =
+        'Full-detail print plate is ready. The 3MF download will be wired in issue 08.';
+    } catch (error) {
+      if (disposed) {
+        return;
+      }
+      downloadNote = `Could not prepare the full-detail print plate: ${
+        error instanceof Error ? error.message : String(error)
+      }`;
+    }
   }
 
   onMount(() => {
@@ -263,8 +266,9 @@
     window.addEventListener('popstate', handlePopState);
     return () => {
       disposed = true;
-      cancelPendingRender();
       window.removeEventListener('popstate', handlePopState);
+      assemblyScheduler.dispose();
+      printPlateScheduler.dispose();
       client.dispose();
     };
   });
