@@ -19,6 +19,10 @@ Options:
 Default color map (matching the generator's preview colors):
     mount, cap, gear, pattern 1, pattern 2, crank handle, crank insert,
     bearing (preview), magnets (preview), screw (preview)
+
+The bearing and screw share the same steel preview color; when a color maps to
+several names, objects are assigned those names in document order (matching the
+generator's bearing-then-screw top-level output order).
 """
 import argparse
 import os
@@ -39,9 +43,9 @@ DEFAULT_COLOR_NAMES = {
     '#F4F1DE': 'pattern 2',
     '#669E5B': 'crank handle',
     '#9E70BC': 'crank insert',
-    '#8C8C93': 'bearing (preview)',
+    # Bearing and screw share the same steel preview color; assign in output order.
+    '#8C8C93': ('bearing (preview)', 'screw (preview)'),
     '#333338': 'magnets (preview)',
-    '#D8D8E5': 'screw (preview)',
 }
 
 
@@ -111,9 +115,17 @@ def inspect_objects(xml_text):
 def desired_labels(objects, color_map, gear_teeth=None, default_label=None):
     labels = {}
     used = {}
+    color_used = {}
     for oid, old_name, color in objects:
-        label = color_map.get(color) if color else None
-        if label is None and color in (None, '#F9D72C') and default_label:
+        label = None
+        entry = color_map.get(color) if color else None
+        if isinstance(entry, (tuple, list)):
+            index = color_used.get(color, 0)
+            color_used[color] = index + 1
+            label = entry[min(index, len(entry) - 1)]
+        elif entry is not None:
+            label = entry
+        elif color in (None, '#F9D72C') and default_label:
             label = default_label
         if label is None:
             continue

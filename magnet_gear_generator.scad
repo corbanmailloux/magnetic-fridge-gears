@@ -309,6 +309,12 @@ screw_shaft_diameter = 3.0;
 screw_length = 16;
 // 45 deg chamfer at the shaft tip (leaves a small flat tip face).
 screw_tip_chamfer = 0.4;
+// Width of each arm of the cross-slot drive recess on the head crown face
+screw_drive_slot_width = 0.8;
+// Overall arm-to-arm length of the cross-slot drive recess
+screw_drive_slot_length = 3.2;
+// Depth of the cross-slot drive recess into the head from the crown face
+screw_drive_slot_depth = 1.0;
 // Vertical gap between adjacent components in the exploded assembly preview
 exploded_gap = 12;
 
@@ -606,6 +612,14 @@ assert(screw_head_crown_diameter > 0 && screw_head_crown_diameter < screw_head_d
     "screw_head_crown_diameter must be between 0 and screw_head_diameter");
 assert(screw_head_crown_height > 0 && screw_head_crown_height < screw_head_height,
     "screw_head_crown_height must be between 0 and screw_head_height");
+assert(screw_drive_slot_width > 0, "screw_drive_slot_width must be > 0");
+assert(screw_drive_slot_length > screw_drive_slot_width + eps,
+    "screw_drive_slot_length must be larger than screw_drive_slot_width");
+assert(screw_drive_slot_depth > 0 && screw_drive_slot_depth < screw_head_height - eps,
+    "screw_drive_slot_depth must be > 0 and smaller than screw_head_height");
+assert(sqrt(pow(screw_drive_slot_length / 2, 2) + pow(screw_drive_slot_width / 2, 2))
+        < screw_head_crown_radius + eps,
+    "screw cross slot must fit inside the head crown face (screw_head_crown_diameter)");
 assert(screw_tip_chamfer >= 0 && screw_tip_chamfer < screw_shaft_radius,
     "screw_tip_chamfer must be >= 0 and smaller than half the shaft diameter (leave a flat tip face)");
 assert(screw_tip_chamfer < screw_length - eps,
@@ -1828,7 +1842,23 @@ function _screw_profile() =
 
 module _screw_dummy() {
     translate([0, 0, screw_seat_z])
-        rotate_extrude() polygon(_screw_profile());
+        difference() {
+            rotate_extrude() polygon(_screw_profile());
+            // Plain cross-slot recess cut into the flat crown face (bottom of
+            // the head); both arms start below the face and stop at depth.
+            for (a = [0, 90])
+                rotate([0, 0, a])
+                    translate([
+                        -screw_drive_slot_length / 2,
+                        -screw_drive_slot_width / 2,
+                        -screw_head_height - eps
+                    ])
+                        cube([
+                            screw_drive_slot_length,
+                            screw_drive_slot_width,
+                            screw_drive_slot_depth + eps
+                        ]);
+        }
 }
 
 module assembly() {
@@ -1849,7 +1879,7 @@ module assembly() {
     if (show_hardware) {
         color([0.55, 0.55, 0.58]) _bearing_dummy();
         color([0.20, 0.20, 0.22]) _magnets_dummy();
-        color([0.85, 0.85, 0.90]) _screw_dummy();
+        color([0.55, 0.55, 0.58]) _screw_dummy();
     }
 }
 
@@ -1962,7 +1992,7 @@ if (part == "assembly" && crank_enabled)
     color([0.62, 0.44, 0.74]) translate([crank_cx, crank_cy, crank_insert_asm_z]) crank_insert();
 if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _bearing_dummy();
 if (part == "assembly" && show_hardware) color([0.20, 0.20, 0.22]) _magnets_dummy();
-if (part == "assembly" && show_hardware) color([0.85, 0.85, 0.90]) _screw_dummy();
+if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _screw_dummy();
 
 // Cross-section view (preview only; vertical cut at x = 0 through the
 // assembly axis, keeping the x <= 0 half; separate parts under lazy-union)
@@ -1991,7 +2021,7 @@ if (part == "assembly_section" && show_hardware)
 if (part == "assembly_section" && show_hardware)
     color([0.20, 0.20, 0.22]) _section_cut() _magnets_dummy();
 if (part == "assembly_section" && show_hardware)
-    color([0.85, 0.85, 0.90]) _section_cut() _screw_dummy();
+    color([0.55, 0.55, 0.58]) _section_cut() _screw_dummy();
 
 // Exploded assembly view (preview only; separate parts under lazy-union).
 // The stack runs along +Z in assembly order with exploded_gap between parts.
@@ -2027,7 +2057,7 @@ if (part == "assembly_exploded" && show_hardware)
     color([0.20, 0.20, 0.22])
         translate([0, 0, exploded_magnets_shift]) _magnets_dummy();
 if (part == "assembly_exploded" && show_hardware)
-    color([0.85, 0.85, 0.90])
+    color([0.55, 0.55, 0.58])
         translate([0, 0, exploded_screw_shift]) _screw_dummy();
 
 // Print plate: all parts in their print-ready orientations (mount upright,

@@ -199,7 +199,8 @@ tools/name_3mf_parts.py raw.3mf named.3mf --gear-teeth 15
 `name_3mf_parts.py` rewrites the 3MF `<object name="...">` attributes using the preview
 colors: `mount`, `cap`, `gear - 15 teeth`, `pattern 1`, `pattern 2`, `crank handle`,
 `crank insert`, and in the assembly `bearing (preview)` / `magnets (preview)` /
-`screw (preview)`. If you
+`screw (preview)` (the bearing and screw share the steel preview color and are
+distinguished by output order: bearing first, then screw). If you
 changed `pattern_body_preview_color` / `pattern_color_*_preview_color`, pass the new
 colors with `--map '#rrggbb=Name'` (the wrapper picks up those `-D` overrides
 automatically), or pass `--default-label` for an uncolored single-part export.

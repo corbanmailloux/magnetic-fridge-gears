@@ -193,7 +193,8 @@ Node 25). The static output in `site/dist/` can be served from any static host. 
 ## Hardware and assembly
 
 The reference assembly uses a 608-size bearing (21.9 × 7.95 × 7.0 mm), three 10 × 2 mm
-magnets and an M3 pan-head screw (reference M3 × 16 mm). The mount is printed with a
+magnets and an M3 pan-head screw with a plain cross-slot drive head (reference
+M3 × 16 mm). The mount is printed with a
 pause to insert the magnets; the cap presses over the post drive teeth and is retained
 by the screw from the back. In the assembly preview (`part="assembly"`, `show_hardware =
 true`) the bearing, magnets and screw are modeled as separate colored dummy objects

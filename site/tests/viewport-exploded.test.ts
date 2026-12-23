@@ -28,7 +28,7 @@ function exploded3mf(includeHardware: boolean): Uint8Array {
         <resources>
           <basematerials id="1">
             <base name="Mount" displaycolor="#EA9E33FF"/>
-            <base name="Screw" displaycolor="#D8D8E5FF"/>
+            <base name="Screw" displaycolor="#8C8C93FF"/>
           </basematerials>
           <object id="2" name="OpenSCAD Model 1" type="model">
             <mesh>
@@ -93,7 +93,7 @@ describe('renderExplodedModel', () => {
     const { renderer } = createRenderer((includeHardware) => exploded3mf(includeHardware));
 
     const withHardware = await renderExplodedModel(renderer, true);
-    expect(withHardware.parts.map((part) => part.colorHex)).toEqual(['#ea9e33', '#d8d8e5']);
+    expect(withHardware.parts.map((part) => part.colorHex)).toEqual(['#ea9e33', '#8c8c93']);
 
     const withoutHardware = await renderExplodedModel(renderer, false);
     expect(withoutHardware.parts.map((part) => part.colorHex)).toEqual(['#ea9e33']);

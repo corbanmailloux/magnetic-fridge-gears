@@ -66,15 +66,18 @@ In assembly coordinates (gear back face at `z = 0`):
 objects are not
 printable parts and never appear in the print outputs (`mount`, `cap`, `gear`, `print_plate`
 and their feature/pattern variants). Under OpenSCAD `lazy-union` 3MF export each is its
-own colored object, and `tools/name_3mf_parts.py` names them from their preview colors:
+own colored object, and `tools/name_3mf_parts.py` names them from their preview colors
+(the bearing and screw share steel `#8C8C93`, so the helper assigns those two names in
+document order):
 
 | Object | Preview color | Geometry |
 | --- | --- | --- |
 | `bearing (preview)` | `#8C8C93` | 608-size bearing ring (OD `bearing_od`, ID `bearing_id`, height `bearing_thickness`) on the shoulder at z `gear_mount_overlap + center_post_standoff` |
 | `magnets (preview)` | `#333338` | `num_magnets` discs centered in the pockets at their nominal magnet diameter and thickness, so the `magnet_hole_diameter_offset` clearance or interference is visible between each dummy magnet and pocket wall |
-| `screw (preview)` | `#D8D8E5` | M3 × 16 mm pan-head screw along the assembly axis |
+| `screw (preview)` | `#8C8C93` | M3 × 16 mm pan-head screw along the assembly axis (same steel preview color as the bearing) |
 
-The screw is a revolved solid centered on the assembly axis. Its head bearing face seats
+The screw is a revolved solid centered on the assembly axis with a plain cross-slot
+(Phillips-style) recess cut into the flat crown face on the bottom of the pan head. Its head bearing face seats
 at the mount screw-head pocket ceiling (`mount_assembly_z + mount_bottom_z +
 center_post_screw_head_depth`, z = −1.0 at defaults); the pan head extends downward by
 `screw_head_height` inside the pocket and the shaft runs upward through the Ø3.9 post
@@ -90,10 +93,14 @@ clearance hole into the Ø2.7 cap pilot hole. Its hidden parameters live under
 | `screw_shaft_diameter` | `3.0` | Shank diameter; must clear `center_post_screw_hole_diameter` (3.9) and exceed `cap_screw_hole_diameter` (2.7) so it bites into the pilot hole. |
 | `screw_length` | `16` | Length under the head (reference M3 × 16); the tip must reach the cap pilot hole and stay at least 0.2 mm below the cap top. |
 | `screw_tip_chamfer` | `0.4` | 45° chamfer at the shaft tip; must leave a flat tip face. |
+| `screw_drive_slot_width` | `0.8` | Width of each arm of the cross-slot drive recess on the crown face. |
+| `screw_drive_slot_length` | `3.2` | Arm-to-arm length of the cross-slot drive recess; the four arm ends must fit inside the flat crown face. |
+| `screw_drive_slot_depth` | `1.0` | Depth of the cross-slot drive recess into the head from the crown face; must stay below the bearing face. |
 
 Design-rule assertions reject a screw whose head does not fit the head pocket (diameter
 or height), whose shaft cannot pass the post clearance hole or does not bite into the
-cap pilot hole, whose crown/tip chamfer parameters are invalid, or whose length misses
+cap pilot hole, whose crown/tip chamfer parameters are invalid, whose cross slot does
+not fit inside the crown face or cuts through the head, or whose length misses
 the pilot hole or breaks through the cap top.
 
 ### Mating surfaces and clearances (defaults)
@@ -264,8 +271,9 @@ instead of producing invalid geometry. They check, among others:
 * Cap fits: positive overlap on the post, bore leaves an outer wall, pilot hole smaller than
   the post hole and inside the recess inner radius, chamfers fit the height.
 * Screw dummy hardware: head diameter/height fit the mount screw-head pocket, shaft
-  diameter clears the post hole and exceeds the cap pilot hole, and the tip reaches the
-  pilot hole without breaking through the cap top.
+  diameter clears the post hole and exceeds the cap pilot hole, the cross-slot recess
+  fits inside the flat crown face and stays shallower than the head, and the tip reaches
+  the pilot hole without breaking through the cap top.
 * Gear: tooth count ≥ 6, tip chamfer fits the thickness and stays above the root circle,
   back pocket stays inside the root circle, pockets are nested with positive heights, the
   thickness covers the whole pocket stack (`gear_mount_overlap + center_post_standoff +

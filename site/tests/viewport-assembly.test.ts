@@ -52,7 +52,7 @@ function hardwareAssembly3mf(includeScrew: boolean): Uint8Array {
         <resources>
           <basematerials id="1">
             <base name="Mount" displaycolor="#EA9E33FF"/>
-            <base name="Screw" displaycolor="#D8D8E5FF"/>
+            <base name="Screw" displaycolor="#8C8C93FF"/>
           </basematerials>
           <object id="2" name="OpenSCAD Model 1" type="model">
             <mesh>
@@ -103,7 +103,7 @@ describe('renderAssemblyModel', () => {
     };
 
     const withHardware = await renderAssemblyModel(renderer, true);
-    expect(withHardware.parts.map((part) => part.colorHex)).toEqual(['#ea9e33', '#d8d8e5']);
+    expect(withHardware.parts.map((part) => part.colorHex)).toEqual(['#ea9e33', '#8c8c93']);
     expect(withHardware.parts[1].objectId).toBe('3');
 
     const withoutHardware = await renderAssemblyModel(renderer, false);
