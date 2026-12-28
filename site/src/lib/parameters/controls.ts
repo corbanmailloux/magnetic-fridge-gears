@@ -113,6 +113,11 @@ export function isMainControlVisible(
 
 const OPTION_LABELS: Readonly<Record<string, string>> = {
   none: 'None',
+  enclosed: 'Enclosed',
+  press_in: 'Press-in',
+  screwed: 'Back screwed',
+  clip: 'Clip post',
+  solid: 'Glue-on cap',
   '10x2': '10 × 2 mm',
   '10x3': '10 × 3 mm',
   '8x2': '8 × 2 mm',

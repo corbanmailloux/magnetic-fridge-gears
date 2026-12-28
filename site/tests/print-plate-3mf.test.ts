@@ -437,6 +437,32 @@ describe('transformPrintPlate3mf', () => {
     },
   );
 
+  it('omits the cap for a clip post print plate', () => {
+    const raw = makeRaw3mf([
+      { id: '2', color: FIXED.mount },
+      { id: '4', color: FIXED.gearNoPattern },
+    ]);
+
+    const result = transformPrintPlate3mf(raw, { center_post_style: 'clip' });
+    const doc = parseModel(result.bytes);
+
+    expect(result.parts.map((part) => part.role)).toEqual(['mount', 'gear']);
+    expect(doc.objects.map((object) => object.name)).toEqual(['mount', 'gear - 15 teeth']);
+    expect(doc.items.map((item) => item.objectId)).toEqual(['2', '4']);
+  });
+
+  it('rejects a cap object when the clip post is selected', () => {
+    const raw = makeRaw3mf([
+      { id: '2', color: FIXED.mount },
+      { id: '3', color: FIXED.cap },
+      { id: '4', color: FIXED.gearNoPattern },
+    ]);
+
+    expect(() => transformPrintPlate3mf(raw, { center_post_style: 'clip' })).toThrow(
+      /must not contain a cap/i,
+    );
+  });
+
   it('orders build items into print plate order regardless of raw object order', () => {
     const raw = makeRaw3mf(
       [

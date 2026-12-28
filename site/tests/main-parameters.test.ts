@@ -15,6 +15,7 @@ describe('main parameter controls', () => {
   it('covers the agreed main control set in generator metadata order', () => {
     expect(MAIN_CONTROL_GROUPS.map((group) => group.id)).toEqual([
       'gear',
+      'mount',
       'magnets',
       'pattern',
       'crank',
@@ -23,6 +24,11 @@ describe('main parameter controls', () => {
     expect(MAIN_CONTROL_GROUPS.flatMap((group) => group.controls.map((c) => c.name))).toEqual([
       'gear_teeth',
       'gear_thickness',
+      'magnet_mount_style',
+      'press_in_vent_slots',
+      'center_post_style',
+      'center_post_slot_width',
+      'clip_barb_depth',
       'magnet_size',
       'magnet_diameter',
       'magnet_thickness',
@@ -66,6 +72,30 @@ describe('main parameter controls', () => {
       unit: 'mm',
       control: 'slider',
     });
+    expect(byName.get('magnet_mount_style')).toMatchObject({
+      label: 'Magnet mount',
+      control: 'segmented',
+      options: ['enclosed', 'press_in'],
+    });
+    expect(byName.get('press_in_vent_slots')).toMatchObject({
+      label: 'Press-in vent slots',
+      control: 'toggle',
+    });
+    expect(byName.get('center_post_style')).toMatchObject({
+      label: 'Center post',
+      control: 'segmented',
+      options: ['screwed', 'clip', 'solid'],
+    });
+    expect(byName.get('center_post_slot_width')).toMatchObject({
+      label: 'Clip slot width',
+      control: 'slider',
+      unit: 'mm',
+    });
+    expect(byName.get('clip_barb_depth')).toMatchObject({
+      label: 'Clip barb depth',
+      control: 'slider',
+      unit: 'mm',
+    });
     expect(byName.get('magnet_size')).toMatchObject({
       label: 'Magnet size',
       control: 'select',
@@ -107,6 +137,11 @@ describe('main parameter controls', () => {
       allMainControls().map((control) => [control.name, control] as const),
     );
 
+    expect(isMainControlVisible(byName.get('magnet_mount_style')!, defaults)).toBe(true);
+    expect(isMainControlVisible(byName.get('press_in_vent_slots')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('center_post_style')!, defaults)).toBe(true);
+    expect(isMainControlVisible(byName.get('center_post_slot_width')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('clip_barb_depth')!, defaults)).toBe(false);
     expect(isMainControlVisible(byName.get('gear_pattern')!, defaults)).toBe(true);
     expect(isMainControlVisible(byName.get('gear_pattern_depth')!, defaults)).toBe(false);
     expect(isMainControlVisible(byName.get('magnet_size')!, defaults)).toBe(true);
@@ -119,6 +154,13 @@ describe('main parameter controls', () => {
     expect(isMainControlVisible(byName.get('crank_style')!, defaults)).toBe(false);
     expect(isMainControlVisible(byName.get('finger_hole_count')!, defaults)).toBe(false);
     expect(isMainControlVisible(byName.get('finger_hole_diameter')!, defaults)).toBe(false);
+
+    const pressInValues = { ...defaults, magnet_mount_style: 'press_in' };
+    expect(isMainControlVisible(byName.get('press_in_vent_slots')!, pressInValues)).toBe(true);
+
+    const clipValues = { ...defaults, center_post_style: 'clip' };
+    expect(isMainControlVisible(byName.get('center_post_slot_width')!, clipValues)).toBe(true);
+    expect(isMainControlVisible(byName.get('clip_barb_depth')!, clipValues)).toBe(true);
 
     const enabled = {
       ...defaults,

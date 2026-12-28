@@ -21,14 +21,18 @@ installation.
   with visible vertical gaps, separate preview colors, the same hardware toggle and reset
   view framing the full stack. The Print plate tab shows the print-ready layout in print
   plate order with hover/click part highlighting and a part name label.
-- **Parameters and presets.** Main controls cover gear, magnet size and pocket clearance,
-  face pattern, crank and finger hole settings with contextual visibility (for example,
-  magnet diameter and thickness appear only when magnet size is `custom`, and crank style
-  appears only when the crank is enabled). The magnet hole diameter offset is a slider from
-  −2 to +2 mm. A collapsible Advanced panel exposes the remaining exposed generator
-  parameters (mount, bearing, cap, pattern, crank and finger hole details, plus render
-  quality), with short helper text under the non-obvious controls and color pickers for
-  the mount, cap, crank handle, crank insert, and pattern preview/export colors. Eight
+- **Parameters and presets.** Main controls cover gear, mount design, magnet size and
+  pocket clearance, face pattern, crank and finger hole settings with contextual visibility.
+  The Mount group chooses the magnet mount style (enclosed or press-in) and the center
+  post style (back screwed, clip post or glue-on cap), showing the clip slot width and
+  barb depth only when the clip post is selected; the other clip and press-in vent
+  parameters are in Advanced. Magnet diameter and thickness appear only when magnet size
+  is `custom`, and crank style appears only when the crank is enabled. The magnet hole
+  diameter offset is a slider from −2 to +2 mm. A collapsible Advanced panel exposes the
+  remaining exposed generator parameters (mount, bearing, cap, pattern, crank and finger
+  hole details, plus render quality), with short helper text under the non-obvious
+  controls and color pickers for the mount, cap, crank handle, crank insert, and pattern
+  preview/export colors. Eight
   curated presets appear as thumbnail cards in a Presets pane that can be collapsed to its
   header by clicking anywhere in the header (with accessible expanded state and label on
   its chevron button) to give the other controls more vertical room. The main Parameters
@@ -51,7 +55,8 @@ installation.
   clears the error and re-enables download.
 - **Download 3MF.** Downloads a full-detail print plate 3MF with one named object per
   printable part and pattern layer, in print plate order, each with its own standard base
-  material and active preview color (see below).
+  material and active preview color (see below). The clip-post option omits cap and screw
+  from the print plate, assembly, cross-section and exploded views.
 - **Theme and responsive layout.** Light and dark themes follow the OS
   `prefers-color-scheme` setting, including viewport colors, until you tap the sun icon in
   the header to toggle the theme manually (the choice is remembered). On narrow screens the
