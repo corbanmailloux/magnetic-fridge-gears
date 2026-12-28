@@ -89,7 +89,7 @@ describe('parseGeneratorParameters', () => {
     expect(byName.get('press_in_vent_slot_length')?.defaultValue).toBe(0.6);
     expect(byName.get('press_in_retention_roof')?.defaultValue).toBe(true);
     expect(byName.get('press_in_roof_overhang')?.defaultValue).toBe(1.1);
-    expect(byName.get('press_in_roof_thickness')?.defaultValue).toBe(0.6);
+    expect(byName.get('press_in_roof_clearance')?.defaultValue).toBe(0.4);
     expect(byName.get('press_in_roof_tip_thickness')?.defaultValue).toBe(0.16);
     expect(byName.get('gear_thickness')?.defaultValue).toBe(10);
     expect(byName.get('magnet_size')).toMatchObject({

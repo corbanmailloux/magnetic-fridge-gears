@@ -97,7 +97,10 @@ if __name__ == '__main__':
     test('mount', {'magnet_mount_style': 'press_in', 'press_in_vent_slot_length': 1.0,
                    'press_in_vent_slot_width': 0.8, 'press_in_vent_hole_diameter': 0.8}, 'press-in-vents-custom')
     test('mount', {'magnet_mount_style': 'press_in', 'press_in_roof_overhang': 0.6,
-                   'press_in_roof_thickness': 0.4, 'press_in_roof_tip_thickness': 0.1}, 'press-in-roof-custom')
+                   'press_in_roof_clearance': 0.25, 'press_in_roof_tip_thickness': 0.1}, 'press-in-roof-custom')
+    test('mount', {'magnet_mount_style': 'press_in', 'press_in_roof_clearance': 0.4,
+                   'mount_thickness': 4, 'magnet_size': '10x3', 'center_post_style': 'clip'},
+         'press-in-roof-dynamic-4mm')
     test('mount', {'magnet_mount_style': 'press_in', 'num_magnets': 5,
                    'magnet_size': '8x2'}, 'press-in-5-magnets')
 
@@ -130,9 +133,12 @@ if __name__ == '__main__':
          'press-in-roof-too-wide', should_fail=True)
     test('mount', {'magnet_mount_style': 'press_in', 'press_in_roof_tip_thickness': 0},
          'press-in-roof-zero-tip', should_fail=True)
-    test('mount', {'magnet_mount_style': 'press_in', 'center_post_style': 'clip',
-                   'mount_thickness': 3, 'press_in_roof_thickness': 2.5},
-         'press-in-roof-overlaps-magnet', should_fail=True)
+    test('mount', {'magnet_mount_style': 'press_in', 'press_in_roof_clearance': 0.1},
+         'press-in-roof-too-tight', should_fail=True)
+    test('mount', {'magnet_mount_style': 'press_in', 'press_in_roof_clearance': 3.0},
+         'press-in-roof-leaves-no-thickness', should_fail=True)
+    test('mount', {'magnet_mount_style': 'press_in', 'press_in_roof_tip_thickness': 3.0},
+         'press-in-roof-tip-too-thick', should_fail=True)
     test('mount', {'center_post_style': 'clip', 'clip_barb_depth': 0.1},
          'clip-barb-too-shallow', should_fail=True)
     test('mount', {'center_post_style': 'clip', 'center_post_slot_width': 7.5},
@@ -162,7 +168,9 @@ if __name__ == '__main__':
 
         checks = [
             ('roof material over inner edge', solid(0, 6.0, -0.2)),
-            ('open below the roof', not solid(0, 6.0, -0.8)),
+            ('dynamic roof fills most of depth', solid(0, 6.0, -1.5)),
+            ('open below the deep roof', not solid(0, 6.0, -2.4)),
+            ('roof reaches near seated magnet top', solid(0, 5.85, -2.1)),
             ('web next to screw pocket intact', solid(0, 4.8, -2.5)),
             ('outer vent hole open near rim', not solid(0, 16.5, -2.5)),
             ('magnet hole open in center', not solid(0, 10.738, -2.5)),

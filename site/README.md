@@ -24,7 +24,7 @@ installation.
 - **Parameters and presets.** Main controls cover gear, mount design, magnet size and
   pocket clearance, face pattern, crank and finger hole settings with contextual visibility.
   The Mount group chooses the magnet mount style (enclosed or press-in; press-in adds outer-edge
-  vent slots and an inner-edge retention roof) and the center
+  vent slots and a dynamic inner-edge retention roof) and the center
   post style (back screwed, clip post or glue-on cap), showing the clip slot width and
   barb depth only when the clip post is selected; the other clip and press-in vent
   parameters are in Advanced. Magnet diameter and thickness appear only when magnet size

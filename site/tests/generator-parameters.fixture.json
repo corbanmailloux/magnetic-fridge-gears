@@ -168,10 +168,10 @@
     "type": "number"
   },
   {
-    "name": "press_in_roof_thickness",
+    "name": "press_in_roof_clearance",
     "group": "Mount - Base",
-    "description": "Press-in magnets: retention roof thickness at the inner hole wall",
-    "defaultValue": 0.6,
+    "description": "Press-in magnets: clearance between the seated magnet top and the retention roof underside (minimum 0.2 mm)",
+    "defaultValue": 0.4,
     "type": "number"
   },
   {

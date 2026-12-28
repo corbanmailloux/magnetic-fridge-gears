@@ -86,8 +86,8 @@ press_in_vent_hole_diameter = 1.0;
 press_in_retention_roof = true;
 // Press-in magnets: radial overhang of the retention roof into the magnet hole
 press_in_roof_overhang = 1.1;
-// Press-in magnets: retention roof thickness at the inner hole wall
-press_in_roof_thickness = 0.6;
+// Press-in magnets: clearance between the seated magnet top and the retention roof underside (minimum 0.2 mm)
+press_in_roof_clearance = 0.4;
 // Press-in magnets: retention roof thickness at the free tip of the overhang
 press_in_roof_tip_thickness = 0.16;
 // Preview/export color of the mount base (hex)
@@ -425,8 +425,11 @@ press_in_hole_depth = mount_thickness - magnet_bottom_wall_thickness;
 press_in_vent_r = press_in_vent_hole_diameter / 2;
 // radial offset (local +X, outward from the mount axis) to the outer vent hole center
 press_in_vent_center_offset = magnet_r + press_in_vent_slot_length;
-// retention roof on the inner side (local -X) at the mount top face
+// retention roof on the inner side (local -X) at the mount top face; its
+// vertical thickness dynamically fills the space above the seated magnet
 press_in_roof_active = press_in_retention_roof && press_in_roof_overhang > eps;
+press_in_roof_available = -(magnet_pocket_bottom_z + magnet_nominal_thickness);
+press_in_roof_thickness = press_in_roof_available - press_in_roof_clearance;
 press_in_roof_chord_x = -(magnet_r - press_in_roof_overhang);
 press_in_roof_slope = (press_in_roof_thickness - press_in_roof_tip_thickness)
     / max(press_in_roof_overhang, eps);
@@ -704,13 +707,14 @@ if (magnet_mount_style == "press_in") {
         assert(press_in_roof_overhang < magnet_r - 0.2 + eps,
             "press_in_roof_overhang must leave room to press the magnet in (keep it below the magnet hole radius - 0.2 mm)");
         assert(press_in_roof_tip_thickness > 0, "press_in_roof_tip_thickness must be > 0");
+        assert(press_in_roof_clearance >= 0.2 - eps,
+            str("press_in_roof_clearance (", press_in_roof_clearance,
+                ") must be at least 0.2 mm so the magnet can slip into place under the roof"));
         assert(press_in_roof_thickness >= press_in_roof_tip_thickness - eps,
-            "press_in_roof_thickness must be >= press_in_roof_tip_thickness");
-        assert(press_in_roof_thickness <= -(magnet_pocket_bottom_z + magnet_nominal_thickness) + eps,
-            str("press-in retention roof overlaps the seated magnet: roof thickness ",
-                press_in_roof_thickness, " must not exceed the clearance above the magnet ",
-                -(magnet_pocket_bottom_z + magnet_nominal_thickness),
-                " (reduce press_in_roof_thickness or magnet thickness, or increase mount thickness/bottom wall)"));
+            str("press-in retention roof leaves too little thickness above the magnet: available ",
+                press_in_roof_available, " mm minus clearance ", press_in_roof_clearance,
+                " mm leaves ", press_in_roof_thickness, " mm, which must be at least press_in_roof_tip_thickness ",
+                press_in_roof_tip_thickness, " mm (reduce press_in_roof_clearance or press_in_roof_tip_thickness)"));
     }
 }
 assert(magnet_center_radius - magnet_r >= shoulder_r - eps,

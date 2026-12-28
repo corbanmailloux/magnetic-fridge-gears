@@ -75,6 +75,16 @@ export const MAIN_PARAMETER_OVERLAY: Readonly<Record<string, ParameterOverlayEnt
     control: 'toggle',
     visibleWhen: { parameter: 'magnet_mount_style', equals: 'press_in' },
   },
+  press_in_roof_clearance: {
+    label: 'Retention roof clearance',
+    group: 'mount',
+    control: 'slider',
+    unit: 'mm',
+    min: 0.2,
+    max: 1.5,
+    step: 0.05,
+    visibleWhen: { parameter: 'magnet_mount_style', equals: 'press_in' },
+  },
   center_post_style: {
     label: 'Center post',
     group: 'mount',
@@ -212,6 +222,7 @@ export const MAIN_PARAMETER_NAMES: readonly string[] = [
   'magnet_mount_style',
   'press_in_vent_slots',
   'press_in_retention_roof',
+  'press_in_roof_clearance',
   'center_post_style',
   'center_post_slot_width',
   'clip_barb_depth',
@@ -312,12 +323,6 @@ export const ADVANCED_PARAMETER_OVERLAY: Readonly<Record<string, AdvancedOverlay
   },
   press_in_roof_overhang: {
     label: 'Retention roof overhang',
-    unit: 'mm',
-    step: 0.05,
-    showDescription: true,
-  },
-  press_in_roof_thickness: {
-    label: 'Retention roof thickness',
     unit: 'mm',
     step: 0.05,
     showDescription: true,

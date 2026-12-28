@@ -73,7 +73,6 @@ describe('advanced parameter controls', () => {
       'press_in_vent_slot_length',
       'press_in_vent_hole_diameter',
       'press_in_roof_overhang',
-      'press_in_roof_thickness',
       'press_in_roof_tip_thickness',
       'mount_preview_color',
     ]);
@@ -106,7 +105,7 @@ describe('advanced parameter controls', () => {
       GENERATOR_PARAMETER_LIST.map((parameter) => [parameter.name, parameter] as const),
     );
 
-    expect(allAdvancedControls()).toHaveLength(49);
+    expect(allAdvancedControls()).toHaveLength(48);
     for (const control of allAdvancedControls()) {
       const parameter = parameters.get(control.name);
       expect(parameter).toBeDefined();

@@ -32,12 +32,16 @@ Press-in parameters:
 | `press_in_vent_hole_diameter` | `1.0` | Diameter of the round vent hole at the outer end of each slot. |
 | `press_in_retention_roof` | `true` | Add a slight inner-edge roof over each pressed-in magnet to retain it against upward pull. |
 | `press_in_roof_overhang` | `1.1` | Radial overhang of the retention roof into the magnet hole. |
-| `press_in_roof_thickness` | `0.6` | Roof thickness at the inner hole wall. |
+| `press_in_roof_clearance` | `0.4` | Gap left above the seated magnet; the roof thickness dynamically fills the rest of the remaining mount thickness. Minimum `0.2` mm so the magnet can slip into place. |
 | `press_in_roof_tip_thickness` | `0.16` | Roof thickness at the free tip of the overhang. |
 
-Assertions reject press-in holes that are too shallow for the selected magnet,
-retention roofs that leave too little opening or overlap the seated magnet, and
-invalid vent/roof dimensions. The press-in hole requires at least 0.1 mm of top
+The retention roof thickness at the inner hole wall is derived dynamically:
+`mount_thickness - magnet_bottom_wall_thickness - magnet_nominal_thickness -
+press_in_roof_clearance`, so it fills most of the remaining depth and keeps the
+magnet seated near the bottom of the hole. Assertions reject press-in holes that
+are too shallow for the selected magnet, too-tight roof clearances (below
+`0.2` mm), roof geometry that leaves less than the tip thickness, and invalid
+vent/roof dimensions. The press-in hole requires at least 0.1 mm of top
 wall between the hole and the bearing shoulder.
 
 ## Center post styles (`center_post_style`)
