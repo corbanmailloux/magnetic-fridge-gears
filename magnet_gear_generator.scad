@@ -74,14 +74,22 @@ magnet_extra_height = 0.7;
 magnet_bottom_wall_thickness = 0.4;
 // Distance inward from the outer edge of the mount to each magnet center
 magnet_edge_distance = 6.7625;
-// Press-in magnets: add two tangential vent/glue relief slots to each magnet hole
+// Press-in magnets: add a radial vent/glue relief slot on the outer edge of each magnet hole
 press_in_vent_slots = true;
-// Press-in magnets: width of each vent/glue relief slot
+// Press-in magnets: width of each outer vent slot
 press_in_vent_slot_width = 1.0;
-// Press-in magnets: straight length of each vent slot beyond the magnet hole
-press_in_vent_slot_length = 2.15;
-// Press-in magnets: diameter of the round relief hole at each vent slot end
+// Press-in magnets: radial length of each outer vent slot beyond the magnet hole (to the round hole center)
+press_in_vent_slot_length = 0.6;
+// Press-in magnets: diameter of the round vent hole at the outer end of each slot
 press_in_vent_hole_diameter = 1.0;
+// Press-in magnets: add a slight inner-edge retention roof over the pressed-in magnets
+press_in_retention_roof = true;
+// Press-in magnets: radial overhang of the retention roof into the magnet hole
+press_in_roof_overhang = 1.1;
+// Press-in magnets: retention roof thickness at the inner hole wall
+press_in_roof_thickness = 0.6;
+// Press-in magnets: retention roof thickness at the free tip of the overhang
+press_in_roof_tip_thickness = 0.16;
 // Preview/export color of the mount base (hex)
 mount_preview_color = "#ea9e33";
 
@@ -415,9 +423,16 @@ magnet_keyhole_depth = magnet_roof_z - magnet_pocket_bottom_z;
 press_in_active = magnet_mount_style == "press_in";
 press_in_hole_depth = mount_thickness - magnet_bottom_wall_thickness;
 press_in_vent_r = press_in_vent_hole_diameter / 2;
+// radial offset (local +X, outward from the mount axis) to the outer vent hole center
 press_in_vent_center_offset = magnet_r + press_in_vent_slot_length;
-press_in_vent_center_r = sqrt(pow(magnet_center_radius, 2)
-    + pow(press_in_vent_center_offset, 2));
+// retention roof on the inner side (local -X) at the mount top face
+press_in_roof_active = press_in_retention_roof && press_in_roof_overhang > eps;
+press_in_roof_chord_x = -(magnet_r - press_in_roof_overhang);
+press_in_roof_slope = (press_in_roof_thickness - press_in_roof_tip_thickness)
+    / max(press_in_roof_overhang, eps);
+// underside plane z = press_in_roof_plane_intercept + slope * x
+press_in_roof_plane_intercept = press_in_roof_slope * magnet_r - press_in_roof_thickness;
+press_in_roof_plane_angle = atan(press_in_roof_slope);
 
 // --- gear -------------------------------------------------------------------
 gear_rp = gear_module * gear_teeth / 2; // pitch radius
@@ -684,11 +699,18 @@ if (magnet_mount_style == "press_in") {
         assert(press_in_vent_hole_diameter > 0 &&
             press_in_vent_hole_diameter < magnet_pocket_diameter,
             "press_in_vent_hole_diameter must be positive and smaller than the magnet pocket diameter");
-        assert(press_in_vent_center_r - press_in_vent_r >= shoulder_r + 0.1 - eps,
-            "press-in vent slots run into the bearing shoulder");
-        assert(press_in_vent_center_r + press_in_vent_r <=
-            mount_r - max(mount_top_chamfer, 0) - 0.05 + eps,
-            "press-in vent slots break through the mount outer wall (reduce press_in_vent_slot_length or enlarge mount_diameter)");
+    }
+    if (press_in_roof_active) {
+        assert(press_in_roof_overhang < magnet_r - 0.2 + eps,
+            "press_in_roof_overhang must leave room to press the magnet in (keep it below the magnet hole radius - 0.2 mm)");
+        assert(press_in_roof_tip_thickness > 0, "press_in_roof_tip_thickness must be > 0");
+        assert(press_in_roof_thickness >= press_in_roof_tip_thickness - eps,
+            "press_in_roof_thickness must be >= press_in_roof_tip_thickness");
+        assert(press_in_roof_thickness <= -(magnet_pocket_bottom_z + magnet_nominal_thickness) + eps,
+            str("press-in retention roof overlaps the seated magnet: roof thickness ",
+                press_in_roof_thickness, " must not exceed the clearance above the magnet ",
+                -(magnet_pocket_bottom_z + magnet_nominal_thickness),
+                " (reduce press_in_roof_thickness or magnet thickness, or increase mount thickness/bottom wall)"));
     }
 }
 assert(magnet_center_radius - magnet_r >= shoulder_r - eps,
@@ -1093,20 +1115,58 @@ module magnet_pocket_cut() {
     }
 }
 
+// Solid volume kept for the slight inner-edge retention roof of one press-in
+// magnet hole, in magnet-centered coordinates (local +X is radially outward,
+// local -X is toward the mount axis). The roof is a circular cap over the
+// inner side of the hole opening, flush with the mount top face, with a sloped
+// underside tapering from press_in_roof_thickness at the hole wall to
+// press_in_roof_tip_thickness at the free edge.
+module _press_in_roof_keepout() {
+    R = magnet_r;
+    big = R + 2;
+    bottom = -press_in_roof_thickness - 1;
+    top = 2;
+    h = top - bottom;
+    a = press_in_roof_plane_intercept;
+    theta = press_in_roof_plane_angle;
+    translate([magnet_center_radius, 0, 0])
+        intersection() {
+            // cap footprint; overlaps the hole wall slightly so it fuses cleanly
+            translate([0, 0, bottom])
+                cylinder(h = h, r = R + 0.5);
+            // inner side only: local x <= x_chord
+            translate([-(R + 1), -big, bottom])
+                cube([press_in_roof_chord_x + R + 1, 2 * big, h]);
+            // region above the sloped underside plane z = a + slope * x
+            rotate([0, -theta, 0])
+                translate([-big, -big, a * cos(theta)])
+                    cube([2 * big, 2 * big, 2 * big]);
+        }
+}
+
 // One press-in magnet hole (open at the mount top face down to the bottom
-// wall), with optional tangential vent/glue relief slots and round end holes.
-// Magnet center on the +X axis, local mount coordinates (top face at z = 0).
+// wall), with optional outer-edge vent/glue relief slot and inner-edge
+// retention roof. Magnet center on the +X axis, local mount coordinates (top
+// face at z = 0).
 module press_in_magnet_hole_cut() {
     cut_h = -magnet_pocket_bottom_z + 1;
-    translate([magnet_center_radius, 0, magnet_pocket_bottom_z]) {
-        cylinder(h = cut_h, r = magnet_r);
-        if (press_in_vent_slots) {
-            xc = press_in_vent_center_offset;
-            w = press_in_vent_slot_width;
-            translate([-xc, -w / 2, 0]) cube([2 * xc, w, cut_h]);
-            translate([xc, 0, 0]) cylinder(h = cut_h, r = press_in_vent_r);
-            translate([-xc, 0, 0]) cylinder(h = cut_h, r = press_in_vent_r);
+    w = press_in_vent_slot_width;
+    xc = press_in_vent_center_offset;
+    difference() {
+        union() {
+            translate([magnet_center_radius, 0, magnet_pocket_bottom_z])
+                cylinder(h = cut_h, r = magnet_r);
+            if (press_in_vent_slots) {
+                // radial slot on the outer side (+X) only, ending in a round vent
+                translate([magnet_center_radius, 0, magnet_pocket_bottom_z]) {
+                    translate([magnet_r - 0.5, -w / 2, 0])
+                        cube([xc - (magnet_r - 0.5), w, cut_h]);
+                    translate([xc, 0, 0])
+                        cylinder(h = cut_h, r = press_in_vent_r);
+                }
+            }
         }
+        if (press_in_roof_active) _press_in_roof_keepout();
     }
 }
 

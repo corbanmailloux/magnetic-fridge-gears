@@ -24,7 +24,7 @@ describe('parseGeneratorParameters', () => {
       'Features - Finger Hole',
     ]);
     expect(parsed.parameters).toEqual(fixture);
-    expect(parsed.parameters).toHaveLength(69);
+    expect(parsed.parameters).toHaveLength(73);
   });
 
   it('sees every assignment in the exposed section of the real generator', () => {
@@ -86,6 +86,11 @@ describe('parseGeneratorParameters', () => {
     expect(byName.get('center_post_slot_width')?.defaultValue).toBe(1.5);
     expect(byName.get('clip_barb_depth')?.defaultValue).toBe(0.7);
     expect(byName.get('press_in_vent_slots')?.defaultValue).toBe(true);
+    expect(byName.get('press_in_vent_slot_length')?.defaultValue).toBe(0.6);
+    expect(byName.get('press_in_retention_roof')?.defaultValue).toBe(true);
+    expect(byName.get('press_in_roof_overhang')?.defaultValue).toBe(1.1);
+    expect(byName.get('press_in_roof_thickness')?.defaultValue).toBe(0.6);
+    expect(byName.get('press_in_roof_tip_thickness')?.defaultValue).toBe(0.16);
     expect(byName.get('gear_thickness')?.defaultValue).toBe(10);
     expect(byName.get('magnet_size')).toMatchObject({
       defaultValue: '10x2',

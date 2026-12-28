@@ -13,7 +13,7 @@ cutaways and their locked clearances unchanged.
 | Value | Behavior |
 | --- | --- |
 | `"enclosed"` (default) | Existing paused-print pockets with a roof, raised strip and square vent window. Uses `magnet_extra_height`, `magnet_slot_width` and `magnet_vent_step`. |
-| `"press_in"` | Open-top cylindrical magnet holes extending from the mount top face down to `magnet_bottom_wall_thickness` above the bottom, so magnets are pressed in after printing. Includes two tangential vent/glue relief slots with round end holes per magnet, inspired by the older alternate mount. |
+| `"press_in"` | Open-top cylindrical magnet holes extending from the mount top face down to `magnet_bottom_wall_thickness` above the bottom, so magnets are pressed in after printing. Includes a radial vent/glue relief slot on the outer edge of each hole and a slight inner-edge retention roof over the magnet, inspired by the older alternate mount. |
 
 The press-in hole uses the same pocket diameter (`nominal magnet diameter +
 magnet_hole_diameter_offset`) and the same floor height as the enclosed pocket, so
@@ -26,15 +26,19 @@ Press-in parameters:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `press_in_vent_slots` | `true` | Add two tangential vent/glue relief slots to each magnet hole. |
-| `press_in_vent_slot_width` | `1.0` | Width of each relief slot. |
-| `press_in_vent_slot_length` | `2.15` | Straight length of each slot beyond the magnet hole edge. |
-| `press_in_vent_hole_diameter` | `1.0` | Diameter of the round relief hole at each slot end. |
+| `press_in_vent_slots` | `true` | Add a radial vent/glue relief slot on the outer edge of each magnet hole (never toward the center/screw pocket). |
+| `press_in_vent_slot_width` | `1.0` | Width of each outer vent slot. |
+| `press_in_vent_slot_length` | `0.6` | Radial length of each outer vent slot beyond the magnet hole edge to the round hole center. |
+| `press_in_vent_hole_diameter` | `1.0` | Diameter of the round vent hole at the outer end of each slot. |
+| `press_in_retention_roof` | `true` | Add a slight inner-edge roof over each pressed-in magnet to retain it against upward pull. |
+| `press_in_roof_overhang` | `1.1` | Radial overhang of the retention roof into the magnet hole. |
+| `press_in_roof_thickness` | `0.6` | Roof thickness at the inner hole wall. |
+| `press_in_roof_tip_thickness` | `0.16` | Roof thickness at the free tip of the overhang. |
 
-Assertions reject press-in holes that are too shallow for the selected magnet and
-vent slots that would run into the bearing shoulder or break through the outer wall.
-The press-in hole requires at least 0.1 mm of top wall between the hole and the
-bearing shoulder.
+Assertions reject press-in holes that are too shallow for the selected magnet,
+retention roofs that leave too little opening or overlap the seated magnet, and
+invalid vent/roof dimensions. The press-in hole requires at least 0.1 mm of top
+wall between the hole and the bearing shoulder.
 
 ## Center post styles (`center_post_style`)
 

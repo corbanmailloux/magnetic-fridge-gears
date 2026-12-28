@@ -3,8 +3,9 @@
 Goal: add discrete, combinable options to the generator and web configurator:
 
 - `magnet_mount_style`: `enclosed` (default, existing paused-print pockets) or
-  `press_in` (open-top cylindrical magnet holes plus optional tangential vent/glue slots
-  inspired by `Alternate Options - Inputs/Mount - Clip Post - Magnet Holes.step`).
+  `press_in` (open-top cylindrical magnet holes with an outer-edge vent/glue relief
+  slot and a slight inner-edge retention roof, inspired by
+  `Alternate Options - Inputs/Mount - Clip Post - Magnet Holes.step`).
 - `center_post_style`: `screwed` (default, existing post + cap + M3 screw), `clip`
   (two-arm slotted snap post, no cap and no screw, inspired by
   `Alternate Options - Inputs/Mount - Enclosed - Clip Post.step`), or `solid` (existing

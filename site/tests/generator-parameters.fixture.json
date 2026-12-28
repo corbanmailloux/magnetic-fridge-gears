@@ -128,29 +128,57 @@
   {
     "name": "press_in_vent_slots",
     "group": "Mount - Base",
-    "description": "Press-in magnets: add two tangential vent/glue relief slots to each magnet hole",
+    "description": "Press-in magnets: add a radial vent/glue relief slot on the outer edge of each magnet hole",
     "defaultValue": true,
     "type": "boolean"
   },
   {
     "name": "press_in_vent_slot_width",
     "group": "Mount - Base",
-    "description": "Press-in magnets: width of each vent/glue relief slot",
+    "description": "Press-in magnets: width of each outer vent slot",
     "defaultValue": 1,
     "type": "number"
   },
   {
     "name": "press_in_vent_slot_length",
     "group": "Mount - Base",
-    "description": "Press-in magnets: straight length of each vent slot beyond the magnet hole",
-    "defaultValue": 2.15,
+    "description": "Press-in magnets: radial length of each outer vent slot beyond the magnet hole (to the round hole center)",
+    "defaultValue": 0.6,
     "type": "number"
   },
   {
     "name": "press_in_vent_hole_diameter",
     "group": "Mount - Base",
-    "description": "Press-in magnets: diameter of the round relief hole at each vent slot end",
+    "description": "Press-in magnets: diameter of the round vent hole at the outer end of each slot",
     "defaultValue": 1,
+    "type": "number"
+  },
+  {
+    "name": "press_in_retention_roof",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: add a slight inner-edge retention roof over the pressed-in magnets",
+    "defaultValue": true,
+    "type": "boolean"
+  },
+  {
+    "name": "press_in_roof_overhang",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: radial overhang of the retention roof into the magnet hole",
+    "defaultValue": 1.1,
+    "type": "number"
+  },
+  {
+    "name": "press_in_roof_thickness",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: retention roof thickness at the inner hole wall",
+    "defaultValue": 0.6,
+    "type": "number"
+  },
+  {
+    "name": "press_in_roof_tip_thickness",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: retention roof thickness at the free tip of the overhang",
+    "defaultValue": 0.16,
     "type": "number"
   },
   {

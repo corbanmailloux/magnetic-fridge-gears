@@ -15,7 +15,7 @@ an optional chamfered finger hole.
 - **Magnet size presets** — `10x2`, `10x3`, `8x2`, `8x3` or custom magnet dimensions, plus
   a `magnet_hole_diameter_offset` clearance for dialing in the printed pocket fit.
 - **Mount and center-post variants** — combine an enclosed-magnet base with a
-  press-in magnet-hole base (`magnet_mount_style`), and choose a back-screwed post, a
+  press-in magnet-hole base with outer-edge vents and a retention roof (`magnet_mount_style`), and choose a back-screwed post, a
   snap-in clip post with no cap or screw, or a solid post for a glue-on cap
   (`center_post_style`). See [`docs/MOUNT_VARIANTS.md`](docs/MOUNT_VARIANTS.md).
 - **Snap-in crank** — optional stepped hole in the gear, a snap-in insert and three
@@ -38,7 +38,7 @@ an optional chamfered finger hole.
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (69 exposed Customizer parameters plus hidden parameters): base assembly with enclosed/press-in magnet mounts and screwed/clip/solid center posts + optional crank + optional face patterns + optional finger holes. Defaults to the simple back-screwed base model (`magnet_mount_style = "enclosed"`, `center_post_style = "screwed"`, `crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (73 exposed Customizer parameters plus hidden parameters): base assembly with enclosed/press-in magnet mounts and screwed/clip/solid center posts + optional crank + optional face patterns + optional finger holes. Defaults to the simple back-screwed base model (`magnet_mount_style = "enclosed"`, `center_post_style = "screwed"`, `crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`site/`](site/README.md) | Static browser configurator: Svelte + Vite + TypeScript + three.js workbench running the generator with vendored OpenSCAD WASM, with assembly/cross-section/print plate previews, parameter controls, presets and full-detail print plate 3MF download. |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |

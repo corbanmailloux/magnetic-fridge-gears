@@ -26,6 +26,7 @@ describe('main parameter controls', () => {
       'gear_thickness',
       'magnet_mount_style',
       'press_in_vent_slots',
+      'press_in_retention_roof',
       'center_post_style',
       'center_post_slot_width',
       'clip_barb_depth',
@@ -79,6 +80,10 @@ describe('main parameter controls', () => {
     });
     expect(byName.get('press_in_vent_slots')).toMatchObject({
       label: 'Press-in vent slots',
+      control: 'toggle',
+    });
+    expect(byName.get('press_in_retention_roof')).toMatchObject({
+      label: 'Press-in retention roof',
       control: 'toggle',
     });
     expect(byName.get('center_post_style')).toMatchObject({
@@ -139,6 +144,7 @@ describe('main parameter controls', () => {
 
     expect(isMainControlVisible(byName.get('magnet_mount_style')!, defaults)).toBe(true);
     expect(isMainControlVisible(byName.get('press_in_vent_slots')!, defaults)).toBe(false);
+    expect(isMainControlVisible(byName.get('press_in_retention_roof')!, defaults)).toBe(false);
     expect(isMainControlVisible(byName.get('center_post_style')!, defaults)).toBe(true);
     expect(isMainControlVisible(byName.get('center_post_slot_width')!, defaults)).toBe(false);
     expect(isMainControlVisible(byName.get('clip_barb_depth')!, defaults)).toBe(false);
@@ -157,6 +163,7 @@ describe('main parameter controls', () => {
 
     const pressInValues = { ...defaults, magnet_mount_style: 'press_in' };
     expect(isMainControlVisible(byName.get('press_in_vent_slots')!, pressInValues)).toBe(true);
+    expect(isMainControlVisible(byName.get('press_in_retention_roof')!, pressInValues)).toBe(true);
 
     const clipValues = { ...defaults, center_post_style: 'clip' };
     expect(isMainControlVisible(byName.get('center_post_slot_width')!, clipValues)).toBe(true);
