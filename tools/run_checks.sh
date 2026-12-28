@@ -27,7 +27,12 @@ render() { # render <scad> <part> <out.stl>
 }
 
 echo "== Rendering active generator base outputs (crank_enabled=false, gear_pattern=none)"
-for p in gear mount cap; do render "$ROOT/magnet_gear_generator.scad" "$p" "$W/base/$p.stl"; done
+# The archived Mount - Base.step was exported with the earlier 0.2 mm magnet
+# bottom wall; the approved default is now 0.4 mm (issue #01), so render the
+# base comparison copy with the reference's 0.2 mm wall to validate geometry.
+for p in gear mount cap; do
+  "$OPENSCAD" -D "part=\"$p\"" -D 'magnet_bottom_wall_thickness=0.2' -o "$W/base/$p.stl" "$ROOT/magnet_gear_generator.scad" 2>&1 | grep -E "ERROR|WARNING" || true
+done
 echo "== Rendering active generator crank outputs (crank_enabled=true, original style)"
 for p in crank_handle crank_insert gear; do
   "$OPENSCAD" -D "part=\"$p\"" -D 'crank_enabled=true' -o "$W/feat/$p.stl" "$ROOT/magnet_gear_generator.scad" 2>&1 | grep -E "ERROR|WARNING" || true

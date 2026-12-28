@@ -134,6 +134,8 @@ cap_outer_diameter = 16.0;
 cap_bottom_to_gear_face = 0.45;
 // Pilot hole in the cap that the screw threads into; smaller than the post screw hole
 cap_screw_hole_diameter = 2.7;
+// M3 screw length under the head used in the assembly preview; lengthen it for thicker gears
+screw_length = 16;
 // Preview/export color of the cap (hex)
 cap_preview_color = "#c64c42";
 
@@ -347,8 +349,6 @@ screw_head_crown_height = 1.2;
 // Screw shaft diameter; clears center_post_screw_hole_diameter and bites
 // into cap_screw_hole_diameter.
 screw_shaft_diameter = 3.0;
-// Screw length under the head (reference M3 x 16 mm).
-screw_length = 16;
 // 45 deg chamfer at the shaft tip (leaves a small flat tip face).
 screw_tip_chamfer = 0.4;
 // Width of each arm of the cross-slot drive recess on the head crown face
@@ -1681,8 +1681,11 @@ module _crank_insert_flat_cut() {
     b1 = crank_insert_head_chamfer - 0.002;
     b2 = crank_insert_top_cone_height - 0.002;
     fo = crank_insert_flat;
-    pts = [[-big, -1], [-(fo - b1), -1], [-(fo - b1), 0], [-fo, b1], [-fo, L - b2],
-           [-(fo - b2), L], [-(fo - b2), L + 1], [-big, L + 1]];
+    // Extend both 45 deg bevels past the bottom (z = 0) and top (z = L)
+    // faces: a cutter corner exactly on a face plane produces tiny sliver
+    // triangles at some insert lengths (e.g. 13.3 and 13.4 mm).
+    pts = [[-big, -1], [-(fo - b1 - 1), -1], [-fo, b1], [-fo, L - b2],
+           [-(fo - b2 - 1), L + 1], [-big, L + 1]];
     // polygon (u, v) -> 3D (x from extrusion, y = u, z = v)
     rotate([0, 0, 90]) rotate([90, 0, 0])
         linear_extrude(height = 2 * big, center = true) polygon(pts);

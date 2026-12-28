@@ -406,6 +406,12 @@ export const ADVANCED_PARAMETER_OVERLAY: Readonly<Record<string, AdvancedOverlay
     showDescription: true,
   },
   cap_preview_color: { label: 'Cap color', control: 'color' },
+  screw_length: {
+    label: 'Screw length',
+    unit: 'mm',
+    step: 0.5,
+    showDescription: true,
+  },
 
   gear_pattern_line_width: { label: 'Pattern line width', unit: 'mm', step: 0.05 },
   gear_pattern_rotation: { label: 'Pattern rotation', unit: 'deg', step: 1 },

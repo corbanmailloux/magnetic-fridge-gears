@@ -54,7 +54,7 @@ describe('preset file', () => {
 
   it('gives every preset a complete, metadata-valid parameter set', () => {
     for (const preset of PRESETS) {
-      expect(Object.keys(preset.values)).toHaveLength(68);
+      expect(Object.keys(preset.values)).toHaveLength(69);
       expect(presetMatchesValues(preset, preset.values)).toBe(true);
     }
     expect(parsePresetFile(rawFile())).toHaveLength(8);

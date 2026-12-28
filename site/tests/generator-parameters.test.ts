@@ -24,7 +24,7 @@ describe('parseGeneratorParameters', () => {
       'Features - Finger Hole',
     ]);
     expect(parsed.parameters).toEqual(fixture);
-    expect(parsed.parameters).toHaveLength(68);
+    expect(parsed.parameters).toHaveLength(69);
   });
 
   it('sees every assignment in the exposed section of the real generator', () => {

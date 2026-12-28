@@ -313,6 +313,13 @@
     "type": "number"
   },
   {
+    "name": "screw_length",
+    "group": "Cap",
+    "description": "M3 screw length under the head used in the assembly preview; lengthen it for thicker gears",
+    "defaultValue": 16,
+    "type": "number"
+  },
+  {
     "name": "cap_preview_color",
     "group": "Cap",
     "description": "Preview/export color of the cap (hex)",

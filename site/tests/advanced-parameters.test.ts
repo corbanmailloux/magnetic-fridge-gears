@@ -103,7 +103,7 @@ describe('advanced parameter controls', () => {
       GENERATOR_PARAMETER_LIST.map((parameter) => [parameter.name, parameter] as const),
     );
 
-    expect(allAdvancedControls()).toHaveLength(45);
+    expect(allAdvancedControls()).toHaveLength(46);
     for (const control of allAdvancedControls()) {
       const parameter = parameters.get(control.name);
       expect(parameter).toBeDefined();
@@ -192,6 +192,12 @@ describe('advanced parameter controls', () => {
       description: 'Distance inward from the tooth roots to each finger hole center',
     });
     expect(byName.get('cap_screw_hole_diameter')?.showDescription).toBe(true);
+    expect(byName.get('screw_length')).toMatchObject({
+      label: 'Screw length',
+      unit: 'mm',
+      step: 0.5,
+      showDescription: true,
+    });
     expect(byName.get('gear_module')?.showDescription).toBe(true);
   });
 

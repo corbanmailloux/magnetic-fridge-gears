@@ -63,6 +63,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "New set 1": {
@@ -129,6 +130,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         }
     }

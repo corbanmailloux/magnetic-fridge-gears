@@ -38,7 +38,7 @@ an optional chamfered finger hole.
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (68 exposed Customizer parameters plus hidden parameters): base assembly with enclosed/press-in magnet mounts and screwed/clip/solid center posts + optional crank + optional face patterns + optional finger holes. Defaults to the simple back-screwed base model (`magnet_mount_style = "enclosed"`, `center_post_style = "screwed"`, `crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (69 exposed Customizer parameters plus hidden parameters): base assembly with enclosed/press-in magnet mounts and screwed/clip/solid center posts + optional crank + optional face patterns + optional finger holes. Defaults to the simple back-screwed base model (`magnet_mount_style = "enclosed"`, `center_post_style = "screwed"`, `crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`site/`](site/README.md) | Static browser configurator: Svelte + Vite + TypeScript + three.js workbench running the generator with vendored OpenSCAD WASM, with assembly/cross-section/print plate previews, parameter controls, presets and full-detail print plate 3MF download. |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |

@@ -69,6 +69,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "Crank original": {
@@ -139,6 +140,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "Crank stubby": {
@@ -209,6 +211,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "Crank hex": {
@@ -279,6 +282,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "Pattern spiral": {
@@ -349,6 +353,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "Pattern radioactive": {
@@ -419,6 +424,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "Pattern rosette": {
@@ -489,6 +495,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         },
         "Finger hole": {
@@ -559,6 +566,7 @@
             "press_in_vent_slot_length": "2.15",
             "press_in_vent_slot_width": "1",
             "press_in_vent_slots": "true",
+            "screw_length": "16",
             "show_hardware": "true"
         }
     }
