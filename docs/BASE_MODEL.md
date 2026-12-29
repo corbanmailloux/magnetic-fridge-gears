@@ -12,6 +12,12 @@ defaults to `crank_enabled = false`, `gear_pattern = "none"` and
 
 ![Assembly cross-sections](images/magnet_gear_section.png)
 
+> Validation note: the archived `Mount - Base.step` was exported with the earlier
+> 0.2 mm magnet bottom wall, while the current default is 0.4 mm (`#01`). The
+> `tools/run_checks.sh` base comparison renders the active generator with
+> `magnet_bottom_wall_thickness = 0.2` so the geometry comparison remains against
+> the reference export; all other defaults are unchanged.
+
 ## Base model outputs
 
 The base `part` values (all also available in the active model):
@@ -96,7 +102,8 @@ at the mount screw-head pocket ceiling (`mount_assembly_z + mount_bottom_z +
 center_post_screw_head_depth`, z = −1.0 at defaults); the pan head extends downward by
 `screw_head_height` inside the pocket and the shaft runs upward through the Ø3.9 post
 clearance hole into the Ø2.7 cap pilot hole. Its hidden parameters live under
-`/* [Hidden] */`:
+`/* [Hidden] */`, except `screw_length` which is exposed in the Cap group so thicker
+gear stacks can select a longer screw:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
@@ -105,7 +112,7 @@ clearance hole into the Ø2.7 cap pilot hole. Its hidden parameters live under
 | `screw_head_crown_diameter` | `4.4` | Flat crown diameter at the domed end of the pan head. |
 | `screw_head_crown_height` | `1.2` | Rounded crown height; must be smaller than `screw_head_height`. |
 | `screw_shaft_diameter` | `3.0` | Shank diameter; must clear `center_post_screw_hole_diameter` (3.9) and exceed `cap_screw_hole_diameter` (2.7) so it bites into the pilot hole. |
-| `screw_length` | `16` | Length under the head (reference M3 × 16); the tip must reach the cap pilot hole and stay at least 0.2 mm below the cap top. |
+| `screw_length` (exposed, Cap) | `16` | Length under the head (reference M3 × 16); the tip must reach the cap pilot hole and stay at least 0.2 mm below the cap top. |
 | `screw_tip_chamfer` | `0.4` | 45° chamfer at the shaft tip; must leave a flat tip face. |
 | `screw_drive_slot_width` | `0.8` | Width of each arm of the cross-slot drive recess on the crown face. |
 | `screw_drive_slot_length` | `3.2` | Arm-to-arm length of the cross-slot drive recess; the four arm ends must fit inside the flat crown face. |

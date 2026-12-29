@@ -69,7 +69,26 @@ describe('advanced parameter controls', () => {
       'magnet_extra_height',
       'magnet_bottom_wall_thickness',
       'magnet_edge_distance',
+      'press_in_vent_slot_width',
+      'press_in_vent_slot_length',
+      'press_in_vent_hole_diameter',
+      'press_in_roof_overhang',
+      'press_in_roof_tip_thickness',
       'mount_preview_color',
+    ]);
+    expect(
+      ADVANCED_CONTROL_GROUPS.find((group) => group.id === 'mount-center-post')?.controls.map(
+        (control) => control.name,
+      ),
+    ).toEqual([
+      'clip_barb_angle',
+      'clip_barb_catch_height',
+      'clip_barb_lead_in_height',
+      'clip_gear_clearance',
+      'center_post_screw_hole_diameter',
+      'center_post_screw_head_diameter',
+      'center_post_screw_head_depth',
+      'center_post_screw_head_taper_height',
     ]);
     expect(groupFor('center_post_screw_hole_diameter')).toBe('mount-center-post');
     expect(groupFor('bearing_od')).toBe('bearing');
@@ -86,7 +105,7 @@ describe('advanced parameter controls', () => {
       GENERATOR_PARAMETER_LIST.map((parameter) => [parameter.name, parameter] as const),
     );
 
-    expect(allAdvancedControls()).toHaveLength(38);
+    expect(allAdvancedControls()).toHaveLength(48);
     for (const control of allAdvancedControls()) {
       const parameter = parameters.get(control.name);
       expect(parameter).toBeDefined();
@@ -175,6 +194,12 @@ describe('advanced parameter controls', () => {
       description: 'Distance inward from the tooth roots to each finger hole center',
     });
     expect(byName.get('cap_screw_hole_diameter')?.showDescription).toBe(true);
+    expect(byName.get('screw_length')).toMatchObject({
+      label: 'Screw length',
+      unit: 'mm',
+      step: 0.5,
+      showDescription: true,
+    });
     expect(byName.get('gear_module')?.showDescription).toBe(true);
   });
 

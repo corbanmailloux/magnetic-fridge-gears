@@ -38,6 +38,17 @@
     "type": "number"
   },
   {
+    "name": "magnet_mount_style",
+    "group": "Mount - Base",
+    "description": "How magnets are held in the mount: enclosed in paused-print pockets or pressed into open holes after printing",
+    "defaultValue": "enclosed",
+    "type": "string",
+    "enumOptions": [
+      "enclosed",
+      "press_in"
+    ]
+  },
+  {
     "name": "mount_diameter",
     "group": "Mount - Base",
     "description": "Outer diameter of the mount base",
@@ -115,6 +126,62 @@
     "type": "number"
   },
   {
+    "name": "press_in_vent_slots",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: add a radial vent/glue relief slot on the outer edge of each magnet hole",
+    "defaultValue": true,
+    "type": "boolean"
+  },
+  {
+    "name": "press_in_vent_slot_width",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: width of each outer vent slot",
+    "defaultValue": 1,
+    "type": "number"
+  },
+  {
+    "name": "press_in_vent_slot_length",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: radial length of each outer vent slot beyond the magnet hole (to the round hole center)",
+    "defaultValue": 0.6,
+    "type": "number"
+  },
+  {
+    "name": "press_in_vent_hole_diameter",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: diameter of the round vent hole at the outer end of each slot",
+    "defaultValue": 1,
+    "type": "number"
+  },
+  {
+    "name": "press_in_retention_roof",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: add a slight inner-edge retention roof over the pressed-in magnets",
+    "defaultValue": true,
+    "type": "boolean"
+  },
+  {
+    "name": "press_in_roof_overhang",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: radial overhang of the retention roof into the magnet hole",
+    "defaultValue": 1.1,
+    "type": "number"
+  },
+  {
+    "name": "press_in_roof_clearance",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: clearance between the seated magnet top and the retention roof underside (minimum 0.2 mm)",
+    "defaultValue": 0.4,
+    "type": "number"
+  },
+  {
+    "name": "press_in_roof_tip_thickness",
+    "group": "Mount - Base",
+    "description": "Press-in magnets: retention roof thickness at the free tip of the overhang",
+    "defaultValue": 0.16,
+    "type": "number"
+  },
+  {
     "name": "mount_preview_color",
     "group": "Mount - Base",
     "description": "Preview/export color of the mount base (hex)",
@@ -122,9 +189,63 @@
     "type": "string"
   },
   {
+    "name": "center_post_style",
+    "group": "Mount - Center Post",
+    "description": "Center post design: back-screwed cap, snap-in clip post (no cap or screw), or solid post for a glue-on cap",
+    "defaultValue": "screwed",
+    "type": "string",
+    "enumOptions": [
+      "screwed",
+      "clip",
+      "solid"
+    ]
+  },
+  {
+    "name": "center_post_slot_width",
+    "group": "Mount - Center Post",
+    "description": "Clip post: width of the vertical slot that splits the post into two flexible arms",
+    "defaultValue": 1.5,
+    "type": "number"
+  },
+  {
+    "name": "clip_barb_depth",
+    "group": "Mount - Center Post",
+    "description": "Clip post: radial depth of each snap barb beyond the post wall",
+    "defaultValue": 0.7,
+    "type": "number"
+  },
+  {
+    "name": "clip_barb_angle",
+    "group": "Mount - Center Post",
+    "description": "Clip post: angular width of each snap barb around the post",
+    "defaultValue": 36,
+    "type": "number"
+  },
+  {
+    "name": "clip_barb_catch_height",
+    "group": "Mount - Center Post",
+    "description": "Clip post: height of the steep barb underside catch ramp",
+    "defaultValue": 0.28,
+    "type": "number"
+  },
+  {
+    "name": "clip_barb_lead_in_height",
+    "group": "Mount - Center Post",
+    "description": "Clip post: height of the tapered lead-in ramp from the barb peak to the post top",
+    "defaultValue": 2.2,
+    "type": "number"
+  },
+  {
+    "name": "clip_gear_clearance",
+    "group": "Mount - Center Post",
+    "description": "Clip post: gap between the gear front face and the bottom of the clip barbs",
+    "defaultValue": 0.1,
+    "type": "number"
+  },
+  {
     "name": "center_post_screw_hole_diameter",
     "group": "Mount - Center Post",
-    "description": "Clearance hole through the post; must be at least 0.6 mm smaller than the bearing inner diameter",
+    "description": "Clearance hole through the post (also the drive tooth inner radius); must be at least 0.6 mm smaller than the bearing inner diameter",
     "defaultValue": 3.9,
     "type": "number"
   },
@@ -217,6 +338,13 @@
     "group": "Cap",
     "description": "Pilot hole in the cap that the screw threads into; smaller than the post screw hole",
     "defaultValue": 2.7,
+    "type": "number"
+  },
+  {
+    "name": "screw_length",
+    "group": "Cap",
+    "description": "M3 screw length under the head used in the assembly preview; lengthen it for thicker gears",
+    "defaultValue": 16,
     "type": "number"
   },
   {

@@ -38,7 +38,8 @@ if __name__ == '__main__':
     for pa in [14.5, 25]:
         test('gear', {'gear_pressure_angle': pa}, 'gear_pressure_angle')
     test('gear', {'gear_thickness': 12}, 'gear_thickness')
-    test('gear', {'gear_thickness': 14, 'gear_tip_chamfer': 2}, 'tip_chamfer')
+    test('gear', {'gear_thickness': 14, 'gear_tip_chamfer': 2, 'screw_length': 18}, 'tip_chamfer')
+    test('gear', {'gear_thickness': 14}, 'screw_too_short', should_fail=True)
     test('gear', {'gear_tip_chamfer': 0}, 'tip_chamfer0')
     test('gear', {'gear_teeth': 40, 'gear_pressure_angle': 14.5}, 't40_pa145')
     # mount / cap variations

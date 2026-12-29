@@ -14,6 +14,10 @@ an optional chamfered finger hole.
   pockets, center post with drive teeth and matching cap, all with configurable clearances.
 - **Magnet size presets** — `10x2`, `10x3`, `8x2`, `8x3` or custom magnet dimensions, plus
   a `magnet_hole_diameter_offset` clearance for dialing in the printed pocket fit.
+- **Mount and center-post variants** — combine an enclosed-magnet base with a
+  press-in magnet-hole base with outer-edge vents and a retention roof (`magnet_mount_style`), and choose a back-screwed post, a
+  snap-in clip post with no cap or screw, or a solid post for a glue-on cap
+  (`center_post_style`). See [`docs/MOUNT_VARIANTS.md`](docs/MOUNT_VARIANTS.md).
 - **Snap-in crank** — optional stepped hole in the gear, a snap-in insert and three
   interchangeable handle styles (`original`, `stubby`, `hex`).
 - **Multi-color face patterns** — optional thin inlaid patterns on the gear front face
@@ -34,12 +38,13 @@ an optional chamfered finger hole.
 
 | Path | Description |
 | --- | --- |
-| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (117 parameters: 52 exposed in the Customizer, 65 in a hidden section, including the 7 hidden dummy-screw dimensions and the exploded-view gap): base assembly + optional crank + optional face patterns + optional finger holes. Defaults to the simple base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
+| [`magnet_gear_generator.scad`](magnet_gear_generator.scad) | **Active generator** (73 exposed Customizer parameters plus hidden parameters): base assembly with enclosed/press-in magnet mounts and screwed/clip/solid center posts + optional crank + optional face patterns + optional finger holes. Defaults to the simple back-screwed base model (`magnet_mount_style = "enclosed"`, `center_post_style = "screwed"`, `crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled = false`). |
 | [`site/`](site/README.md) | Static browser configurator: Svelte + Vite + TypeScript + three.js workbench running the generator with vendored OpenSCAD WASM, with assembly/cross-section/print plate previews, parameter controls, presets and full-detail print plate 3MF download. |
 | [`docs/BASE_MODEL.md`](docs/BASE_MODEL.md) | Base geometry, assembly, mating surfaces, full parameter reference, print notes and STEP validation. |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Crank feature: hole, insert, handle styles, mechanics, parameters and validation. |
 | [`docs/PATTERNS.md`](docs/PATTERNS.md) | Face patterns: designs, print model, multi-color export workflows and validation. |
 | [`docs/FINGER_HOLE.md`](docs/FINGER_HOLE.md) | Finger hole feature: chamfered through-hole geometry, placements, pattern clearance, parameters and validation. |
+| [`docs/MOUNT_VARIANTS.md`](docs/MOUNT_VARIANTS.md) | Mount base and center post variants: enclosed vs press-in magnet holes and screwed, clip or solid posts, parameters, combinations and print-plate omissions. |
 | [`docs/WASM_SPIKE.md`](docs/WASM_SPIKE.md) | OpenSCAD WASM build and render spike: pinned build, checksums, binary size, load and render timings. |
 | [`GLOSSARY.md`](GLOSSARY.md) | Domain vocabulary used across the docs, site and validation tools. |
 | [`docs/images/`](docs/images) | Rendered documentation images used by the Markdown files. |
@@ -62,7 +67,10 @@ Open `magnet_gear_generator.scad` in OpenSCAD and choose `part` in the **Customi
 base model (`crank_enabled = false`, `gear_pattern = "none"`, `finger_hole_enabled =
 false`); enable the crank with `crank_enabled = true`, choose a face pattern with
 `gear_pattern = "..."`, and enable the fingertip spin hole with
-`finger_hole_enabled = true`. All dimensions are in millimeters and degrees.
+`finger_hole_enabled = true`. Choose `magnet_mount_style = "press_in"` for open-top
+magnets pressed in after printing, and `center_post_style = "clip"` (snap-in post,
+no cap or screw) or `"solid"` (glue-on cap, no screw) as alternatives to the default
+back-screwed post. All dimensions are in millimeters and degrees.
 
 | `part` | Output |
 | --- | --- |

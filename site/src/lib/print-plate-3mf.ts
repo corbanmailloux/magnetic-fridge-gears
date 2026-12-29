@@ -355,6 +355,11 @@ function replaceTagAttribute(tag: string, name: string, value: string): string {
   return `${tag.slice(0, -1)} ${name}="${escaped}">`;
 }
 
+function centerPostStyleFromOverrides(overrides: ParameterOverrides): string {
+  const value = overrides.center_post_style;
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : 'screwed';
+}
+
 function gearTeethFromOverrides(overrides: ParameterOverrides): number {
   const value = overrides.gear_teeth;
   if (value === undefined) {
@@ -498,10 +503,15 @@ export function transformPrintPlate3mf(
     }
     objectsByRole.set(object.role, object);
   }
-  for (const required of ['mount', 'cap', 'gear'] as const) {
+  const hasCap = centerPostStyleFromOverrides(overrides) !== 'clip';
+  const requiredRoles = hasCap ? (['mount', 'cap', 'gear'] as const) : (['mount', 'gear'] as const);
+  for (const required of requiredRoles) {
     if (!objectsByRole.has(required)) {
       throw new Error(`Print plate 3MF is missing the ${required} object`);
     }
+  }
+  if (!hasCap && objectsByRole.has('cap')) {
+    throw new Error('Print plate 3MF with a clip post must not contain a cap object');
   }
   const patternActive =
     objectsByRole.get('gear')!.color === PRINT_PLATE_SENTINEL_COLORS.gearBody;

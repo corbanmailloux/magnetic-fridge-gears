@@ -17,9 +17,13 @@
 //
 //  This file extends the earlier crank-only model with
 //  inlaid face pattern and finger hole features under their own Customizer
-//  groups (see FEATURES below).  The gear geometry, cutaways, crank feature and
-//  crank styles are unchanged, so the gears stay mechanically compatible with
-//  the existing ones.
+//  groups (see FEATURES below), plus combinable mount variants:
+//    * magnet_mount_style = "enclosed" (paused-print pockets) or "press_in"
+//      (open-top holes pressed in after printing)
+//    * center_post_style = "screwed" (default), "clip" (snap-in post, no cap
+//      or screw) or "solid" (toothed post for a glue-on cap, no screw).
+//  The gear geometry, cutaways, crank feature and crank styles are unchanged,
+//  so the gears stay mechanically compatible with the existing ones.
 //
 //  The pattern is sized for multi-color FDM printing face down: the pattern
 //  colors occupy only the first gear_pattern_depth mm at the gear front face
@@ -48,6 +52,8 @@ show_hardware = true;
 curve_segments = 128;
 
 /* [Mount - Base] */
+// How magnets are held in the mount: enclosed in paused-print pockets or pressed into open holes after printing
+magnet_mount_style = "enclosed"; // [enclosed, press_in]
 // Outer diameter of the mount base
 mount_diameter = 35;
 // Total base height, top face to bottom
@@ -68,11 +74,41 @@ magnet_extra_height = 0.7;
 magnet_bottom_wall_thickness = 0.4;
 // Distance inward from the outer edge of the mount to each magnet center
 magnet_edge_distance = 6.7625;
+// Press-in magnets: add a radial vent/glue relief slot on the outer edge of each magnet hole
+press_in_vent_slots = true;
+// Press-in magnets: width of each outer vent slot
+press_in_vent_slot_width = 1.0;
+// Press-in magnets: radial length of each outer vent slot beyond the magnet hole (to the round hole center)
+press_in_vent_slot_length = 0.6;
+// Press-in magnets: diameter of the round vent hole at the outer end of each slot
+press_in_vent_hole_diameter = 1.0;
+// Press-in magnets: add a slight inner-edge retention roof over the pressed-in magnets
+press_in_retention_roof = true;
+// Press-in magnets: radial overhang of the retention roof into the magnet hole
+press_in_roof_overhang = 1.1;
+// Press-in magnets: clearance between the seated magnet top and the retention roof underside (minimum 0.2 mm)
+press_in_roof_clearance = 0.4;
+// Press-in magnets: retention roof thickness at the free tip of the overhang
+press_in_roof_tip_thickness = 0.16;
 // Preview/export color of the mount base (hex)
 mount_preview_color = "#ea9e33";
 
 /* [Mount - Center Post] */
-// Clearance hole through the post; must be at least 0.6 mm smaller than the bearing inner diameter
+// Center post design: back-screwed cap, snap-in clip post (no cap or screw), or solid post for a glue-on cap
+center_post_style = "screwed"; // [screwed, clip, solid]
+// Clip post: width of the vertical slot that splits the post into two flexible arms
+center_post_slot_width = 1.5;
+// Clip post: radial depth of each snap barb beyond the post wall
+clip_barb_depth = 0.7;
+// Clip post: angular width of each snap barb around the post
+clip_barb_angle = 36;
+// Clip post: height of the steep barb underside catch ramp
+clip_barb_catch_height = 0.28;
+// Clip post: height of the tapered lead-in ramp from the barb peak to the post top
+clip_barb_lead_in_height = 2.2;
+// Clip post: gap between the gear front face and the bottom of the clip barbs
+clip_gear_clearance = 0.1;
+// Clearance hole through the post (also the drive tooth inner radius); must be at least 0.6 mm smaller than the bearing inner diameter
 center_post_screw_hole_diameter = 3.9;
 // Diameter of the pocket in the mount bottom for the screw head
 center_post_screw_head_diameter = 7.2;
@@ -106,6 +142,8 @@ cap_outer_diameter = 16.0;
 cap_bottom_to_gear_face = 0.45;
 // Pilot hole in the cap that the screw threads into; smaller than the post screw hole
 cap_screw_hole_diameter = 2.7;
+// M3 screw length under the head used in the assembly preview; lengthen it for thicker gears
+screw_length = 16;
 // Preview/export color of the cap (hex)
 cap_preview_color = "#c64c42";
 
@@ -319,8 +357,6 @@ screw_head_crown_height = 1.2;
 // Screw shaft diameter; clears center_post_screw_hole_diameter and bites
 // into cap_screw_hole_diameter.
 screw_shaft_diameter = 3.0;
-// Screw length under the head (reference M3 x 16 mm).
-screw_length = 16;
 // 45 deg chamfer at the shaft tip (leaves a small flat tip face).
 screw_tip_chamfer = 0.4;
 // Width of each arm of the cross-slot drive recess on the head crown face
@@ -354,6 +390,19 @@ tooth_inner_r = hole_r; // drive teeth reach down to the screw hole radius
 tooth_outer_top_r = post_r - center_post_teeth_height * tooth_taper_slope;
 tooth_inner_top_r = tooth_inner_r + center_post_teeth_height * tooth_taper_slope;
 
+// --- center post variants ---------------------------------------------------
+center_post_clip = center_post_style == "clip";
+cap_used = !center_post_clip; // the clip post retains the gear directly, no cap
+screw_used = center_post_style == "screwed";
+clip_barb_r = post_r + clip_barb_depth;
+// mount-local z: mount top face is at gear_mount_overlap above the gear back face
+gear_top_mount_local_z = gear_thickness - gear_mount_overlap;
+clip_barb_bottom_z = gear_top_mount_local_z + clip_gear_clearance;
+clip_barb_peak_z = clip_barb_bottom_z + clip_barb_catch_height;
+clip_post_top_z = clip_barb_peak_z + clip_barb_lead_in_height;
+post_max_local_z = center_post_clip ? clip_post_top_z
+    : post_top_z + center_post_teeth_height;
+
 // --- magnets ----------------------------------------------------------------
 magnet_center_radius = mount_r - magnet_edge_distance; // distance from mount axis to magnet centers
 magnet_nominal_diameter = magnet_size == "10x2" || magnet_size == "10x3" ? 10
@@ -369,6 +418,24 @@ magnet_roof_z = magnet_pocket_bottom_z + magnet_nominal_thickness + magnet_extra
 magnet_strip_roof_z = magnet_roof_z + magnet_vent_step;
 magnet_window_roof_z = magnet_roof_z + 2 * magnet_vent_step;
 magnet_keyhole_depth = magnet_roof_z - magnet_pocket_bottom_z;
+
+// --- press-in magnet holes --------------------------------------------------
+press_in_active = magnet_mount_style == "press_in";
+press_in_hole_depth = mount_thickness - magnet_bottom_wall_thickness;
+press_in_vent_r = press_in_vent_hole_diameter / 2;
+// radial offset (local +X, outward from the mount axis) to the outer vent hole center
+press_in_vent_center_offset = magnet_r + press_in_vent_slot_length;
+// retention roof on the inner side (local -X) at the mount top face; its
+// vertical thickness dynamically fills the space above the seated magnet
+press_in_roof_active = press_in_retention_roof && press_in_roof_overhang > eps;
+press_in_roof_available = -(magnet_pocket_bottom_z + magnet_nominal_thickness);
+press_in_roof_thickness = press_in_roof_available - press_in_roof_clearance;
+press_in_roof_chord_x = -(magnet_r - press_in_roof_overhang);
+press_in_roof_slope = (press_in_roof_thickness - press_in_roof_tip_thickness)
+    / max(press_in_roof_overhang, eps);
+// underside plane z = press_in_roof_plane_intercept + slope * x
+press_in_roof_plane_intercept = press_in_roof_slope * magnet_r - press_in_roof_thickness;
+press_in_roof_plane_angle = atan(press_in_roof_slope);
 
 // --- gear -------------------------------------------------------------------
 gear_rp = gear_module * gear_teeth / 2; // pitch radius
@@ -486,13 +553,14 @@ cap_top_z = cap_assembly_z + cap_height;
 
 // --- exploded assembly preview (part = "assembly_exploded") ----------------
 // Each component is shifted from its assembly position so the present parts
-// stack bottom-to-top: screw, magnets, mount, bearing, crank insert, gear,
-// cap, crank handle. Every adjacent pair keeps an exploded_gap vertical
-// clearance; hardware and crank parts are skipped when not shown. The screw
-// head bottom starts the stack at z = 0.
+// stack bottom-to-top: screw (screwed post only), magnets, mount, bearing,
+// crank insert, gear, cap (when used), crank handle. Every adjacent pair keeps
+// an exploded_gap vertical clearance; hardware and crank parts are skipped
+// when not shown. The lowest present component starts the stack at z = 0.
+exploded_has_screw = show_hardware && screw_used;
 exploded_screw_shift = screw_head_height - screw_seat_z;
 exploded_screw_top_z = screw_head_height + screw_length;
-exploded_magnets_min_z = show_hardware
+exploded_magnets_min_z = exploded_has_screw
     ? exploded_screw_top_z + exploded_gap : 0;
 exploded_magnets_shift = exploded_magnets_min_z
     - (mount_assembly_z + magnet_pocket_bottom_z);
@@ -500,8 +568,7 @@ exploded_magnets_top_z = exploded_magnets_min_z + magnet_nominal_thickness;
 exploded_mount_min_z = show_hardware ? exploded_magnets_top_z + exploded_gap : 0;
 exploded_mount_shift = exploded_mount_min_z
     - (mount_assembly_z + mount_bottom_z);
-exploded_mount_top_z = exploded_mount_min_z + post_top_z
-    + center_post_teeth_height - mount_bottom_z;
+exploded_mount_top_z = exploded_mount_min_z + post_max_local_z - mount_bottom_z;
 exploded_bearing_min_z = exploded_mount_top_z + exploded_gap;
 exploded_bearing_shift = exploded_bearing_min_z
     - (gear_mount_overlap + center_post_standoff);
@@ -518,24 +585,31 @@ exploded_gear_top_z = exploded_gear_shift + gear_thickness;
 exploded_cap_min_z = exploded_gear_top_z + exploded_gap;
 exploded_cap_shift = exploded_cap_min_z - cap_assembly_z;
 exploded_cap_top_z = exploded_cap_min_z + cap_height;
-exploded_handle_min_z = exploded_cap_top_z + exploded_gap;
+exploded_handle_min_z = (cap_used ? exploded_cap_top_z : exploded_gear_top_z)
+    + exploded_gap;
 exploded_handle_shift = exploded_handle_min_z - gear_thickness;
 
 // --- print plate layout -----------------------------------------------------
 plate_s = print_plate_spacing;
 plate_cap_x = mount_r + plate_s + cap_r;
-plate_gear_x = mount_r + 2 * plate_s + 2 * cap_r + gear_ra;
-plate_row2_half = max(mount_r, cap_r, crank_handle_half_y, crank_insert_length / 2);
+plate_cap_w = cap_used ? 2 * cap_r : 0;
+plate_cap_gap = cap_used ? plate_s : 0;
+plate_gear_x = mount_r + plate_s + plate_cap_w + plate_cap_gap + gear_ra;
+plate_row2_half = max(mount_r, cap_used ? cap_r : 0, crank_handle_half_y, crank_insert_length / 2);
 plate_y2 = -(gear_ra + plate_s + plate_row2_half);
 plate_wm = 2 * mount_r;
 plate_wc = 2 * cap_r;
+plate_wc_used = cap_used ? plate_wc : 0;
 plate_wh = 2 * crank_handle_half_x;
-plate_total = plate_wm + plate_wc + plate_wh + 2 * crank_insert_head_r + 3 * plate_s;
+plate_total = plate_wm + plate_wc_used + plate_wh + 2 * crank_insert_head_r
+    + (cap_used ? 3 : 2) * plate_s;
 plate_x0 = -plate_total / 2;
 plate_mount_x = plate_x0 + mount_r;
 plate_row2_cap_x = plate_x0 + plate_wm + plate_s + cap_r;
-plate_handle_x = plate_x0 + plate_wm + plate_s + plate_wc + plate_s + crank_handle_half_x;
-plate_insert_x = plate_x0 + plate_wm + plate_s + plate_wc + plate_s + plate_wh + plate_s + crank_insert_head_r;
+plate_handle_x = plate_x0 + plate_wm + plate_s + plate_wc_used + plate_cap_gap
+    + crank_handle_half_x;
+plate_insert_x = plate_x0 + plate_wm + plate_s + plate_wc_used + plate_cap_gap
+    + plate_wh + plate_s + crank_insert_head_r;
 plate_gear_pos_x = crank_enabled ? 0 : plate_gear_x;
 
 // ============================================================================
@@ -544,6 +618,13 @@ plate_gear_pos_x = crank_enabled ? 0 : plate_gear_x;
 assert(curve_segments >= 3 && floor(curve_segments) == curve_segments,
     "curve_segments must be a whole number >= 3");
 assert(print_plate_spacing >= 0, "print_plate_spacing must be >= 0");
+assert(magnet_mount_style == "enclosed" || magnet_mount_style == "press_in",
+    "magnet_mount_style must be enclosed or press_in");
+assert(center_post_style == "screwed" || center_post_style == "clip" ||
+    center_post_style == "solid",
+    "center_post_style must be screwed, clip or solid");
+assert(cap_used || part != "cap",
+    "part \"cap\" is not used with center_post_style = \"clip\" (the clip post needs no cap)");
 
 assert(mount_diameter > 0, "mount_diameter must be > 0");
 assert(mount_thickness > 0, "mount_thickness must be > 0");
@@ -553,22 +634,46 @@ assert(mount_top_chamfer < mount_r && mount_bottom_chamfer < mount_r,
     "mount chamfers must be smaller than the mount radius");
 assert(mount_top_chamfer + mount_bottom_chamfer < mount_thickness, "mount chamfers exceed mount_thickness");
 
-assert(center_post_screw_hole_diameter > 0, "center_post_screw_hole_diameter must be > 0");
-assert(center_post_screw_hole_diameter <= bearing_id - 0.6 + eps,
-    str("center_post_screw_hole_diameter (", center_post_screw_hole_diameter,
-        ") must be at least 0.6 mm smaller than bearing_id (", bearing_id, ")"));
-assert(screw_head_r >= hole_r, "center_post_screw_head_diameter must be >= center_post_screw_hole_diameter");
-assert(center_post_screw_head_depth >= 0, "center_post_screw_head_depth must be >= 0");
-assert(center_post_screw_head_depth <= eps && center_post_screw_head_taper_height <= eps ||
-    screw_head_r < magnet_center_radius - magnet_r,
-    "screw head pocket overlaps the magnet pockets (reduce center_post_screw_head_diameter or move/enlarge the magnets)");
-assert(center_post_screw_head_depth + center_post_screw_head_taper_height < mount_thickness - 0.1,
-    "screw head pocket + funnel must leave room below the post");
-assert(center_post_screw_head_taper_height >= 0, "center_post_screw_head_taper_height must be >= 0");
-assert(center_post_top_height > 0, "center_post_top_height must be > 0");
-assert(post_top_z > 0, "post top must be above the mount top face");
-assert(center_post_standoff > 0.05 && center_post_standoff < post_top_z,
-    "center_post_standoff must be positive (bearing seat height) and below the post top");
+if (screw_used) {
+    assert(center_post_screw_hole_diameter > 0, "center_post_screw_hole_diameter must be > 0");
+    assert(center_post_screw_hole_diameter <= bearing_id - 0.6 + eps,
+        str("center_post_screw_hole_diameter (", center_post_screw_hole_diameter,
+            ") must be at least 0.6 mm smaller than bearing_id (", bearing_id, ")"));
+    assert(screw_head_r >= hole_r, "center_post_screw_head_diameter must be >= center_post_screw_hole_diameter");
+    assert(center_post_screw_head_depth >= 0, "center_post_screw_head_depth must be >= 0");
+    assert(center_post_screw_head_depth <= eps && center_post_screw_head_taper_height <= eps ||
+        screw_head_r < magnet_center_radius - magnet_r,
+        "screw head pocket overlaps the magnet pockets (reduce center_post_screw_head_diameter or move/enlarge the magnets)");
+    assert(center_post_screw_head_depth + center_post_screw_head_taper_height < mount_thickness - 0.1,
+        "screw head pocket + funnel must leave room below the post");
+    assert(center_post_screw_head_taper_height >= 0, "center_post_screw_head_taper_height must be >= 0");
+}
+if (!center_post_clip) {
+    assert(center_post_top_height > 0, "center_post_top_height must be > 0");
+    assert(post_top_z > 0, "post top must be above the mount top face");
+    assert(center_post_standoff > 0.05 && center_post_standoff < post_top_z,
+        "center_post_standoff must be positive (bearing seat height) and below the post top");
+}
+if (center_post_clip) {
+    assert(center_post_standoff > 0.05,
+        "center_post_standoff must be positive (bearing seat height)");
+    assert(center_post_slot_width > 0 &&
+        center_post_slot_width < 2 * (post_r - 0.5) - eps,
+        "center_post_slot_width must leave at least 0.5 mm wall in each clip arm");
+    assert(clip_barb_depth > 0, "clip_barb_depth must be > 0");
+    assert(clip_barb_angle > 0 && clip_barb_angle < 180,
+        "clip_barb_angle must be between 0 and 180 deg");
+    assert(clip_barb_catch_height > 0, "clip_barb_catch_height must be > 0");
+    assert(clip_barb_lead_in_height > 0, "clip_barb_lead_in_height must be > 0");
+    assert(clip_gear_clearance >= 0, "clip_gear_clearance must be >= 0");
+    assert(clip_barb_bottom_z > center_post_standoff + 0.1,
+        "clip barbs must sit above the bearing shoulder");
+    assert(clip_barb_r > gear_center_hole_r + 0.05,
+        str("clip_barb_r (", clip_barb_r,
+            ") must exceed the gear center hole radius (", gear_center_hole_r,
+            ") so the clip can retain the gear: increase clip_barb_depth or reduce gear_center_hole_to_center_post_edge"));
+}
+
 assert(mount_bottom_z + magnet_bottom_wall_thickness < 0, "magnet_bottom_wall_thickness exceeds mount thickness");
 assert(magnet_nominal_diameter > 0, "magnet_diameter must be > 0");
 assert(magnet_nominal_thickness >= 0, "magnet_thickness must be >= 0");
@@ -577,50 +682,88 @@ assert(magnet_pocket_diameter > 0,
 assert(magnet_extra_height >= 0, "magnet_extra_height must be >= 0");
 assert(magnet_bottom_wall_thickness >= 0, "magnet_bottom_wall_thickness must be >= 0");
 assert(magnet_nominal_thickness + magnet_extra_height > 0, "magnet pocket has no height");
-assert(magnet_window_roof_z < -0.2, "magnet pockets/vent steps break through the mount top face");
+if (magnet_mount_style == "enclosed") {
+    assert(magnet_window_roof_z < -0.2, "magnet pockets/vent steps break through the mount top face");
+    assert(magnet_slot_width > 0 && magnet_slot_width < magnet_pocket_diameter,
+        "magnet_slot_width must be between 0 and the magnet pocket diameter");
+    assert(magnet_vent_step >= 0, "magnet_vent_step must be >= 0");
+}
+if (magnet_mount_style == "press_in") {
+    assert(press_in_hole_depth >= magnet_nominal_thickness + 0.05 - eps,
+        str("press-in magnet hole too shallow for the magnet: depth ", press_in_hole_depth,
+            " must be at least magnet thickness ", magnet_nominal_thickness,
+            " + 0.05 (increase mount_thickness or reduce magnet_thickness/magnet_bottom_wall_thickness)"));
+    assert(magnet_center_radius - magnet_r >= shoulder_r + 0.1 - eps,
+        "press-in magnet hole leaves less than 0.1 mm wall to the bearing shoulder (increase magnet_edge_distance or reduce magnet diameter/offset)");
+    if (press_in_vent_slots) {
+        assert(press_in_vent_slot_width > 0 && press_in_vent_slot_width < magnet_pocket_diameter,
+            "press_in_vent_slot_width must be between 0 and the magnet pocket diameter");
+        assert(press_in_vent_slot_length >= 0, "press_in_vent_slot_length must be >= 0");
+        assert(press_in_vent_hole_diameter > 0 &&
+            press_in_vent_hole_diameter < magnet_pocket_diameter,
+            "press_in_vent_hole_diameter must be positive and smaller than the magnet pocket diameter");
+    }
+    if (press_in_roof_active) {
+        assert(press_in_roof_overhang < magnet_r - 0.2 + eps,
+            "press_in_roof_overhang must leave room to press the magnet in (keep it below the magnet hole radius - 0.2 mm)");
+        assert(press_in_roof_tip_thickness > 0, "press_in_roof_tip_thickness must be > 0");
+        assert(press_in_roof_clearance >= 0.2 - eps,
+            str("press_in_roof_clearance (", press_in_roof_clearance,
+                ") must be at least 0.2 mm so the magnet can slip into place under the roof"));
+        assert(press_in_roof_thickness >= press_in_roof_tip_thickness - eps,
+            str("press-in retention roof leaves too little thickness above the magnet: available ",
+                press_in_roof_available, " mm minus clearance ", press_in_roof_clearance,
+                " mm leaves ", press_in_roof_thickness, " mm, which must be at least press_in_roof_tip_thickness ",
+                press_in_roof_tip_thickness, " mm (reduce press_in_roof_clearance or press_in_roof_tip_thickness)"));
+    }
+}
 assert(magnet_center_radius - magnet_r >= shoulder_r - eps,
     "magnet pockets overlap the bearing shoulder (reduce magnet_edge_distance or magnet diameter/offset)");
 assert(magnet_edge_distance >= magnet_r + 0.2 - eps,
     "magnet pockets break through the mount outer wall (increase magnet_edge_distance or reduce magnet diameter/offset)");
-assert(magnet_slot_width > 0 && magnet_slot_width < magnet_pocket_diameter,
-    "magnet_slot_width must be between 0 and the magnet pocket diameter");
-assert(magnet_vent_step >= 0, "magnet_vent_step must be >= 0");
 assert(num_magnets >= 1 && floor(num_magnets) == num_magnets,
     "num_magnets must be a whole number >= 1");
 assert(num_magnets <= 1 || 2 * magnet_center_radius * sin(180 / num_magnets) >= magnet_pocket_diameter - eps,
     "adjacent magnet pockets overlap (reduce magnet_edge_distance / num_magnets / magnet diameter/offset, or enlarge the mount)");
-assert(center_post_teeth >= 1 && floor(center_post_teeth) == center_post_teeth,
-    "center_post_teeth must be a whole number >= 1");
-assert(center_post_teeth_height >= 0, "center_post_teeth_height must be >= 0");
-assert(center_post_teeth_taper >= 0 && center_post_teeth_taper < 90,
-    "center_post_teeth_taper must be between 0 and 90 deg");
-assert(tooth_width_angle > 0 && center_post_teeth_gap_angle > 0, "invalid drive tooth angles");
-assert(tooth_outer_top_r > tooth_inner_top_r,
-    "center_post_teeth_taper/height too large: tapered teeth would vanish at the top");
-assert(tooth_inner_r < post_r, "screw hole must be smaller than the center post");
+
+if (!center_post_clip) {
+    assert(center_post_teeth >= 1 && floor(center_post_teeth) == center_post_teeth,
+        "center_post_teeth must be a whole number >= 1");
+    assert(center_post_teeth_height >= 0, "center_post_teeth_height must be >= 0");
+    assert(center_post_teeth_taper >= 0 && center_post_teeth_taper < 90,
+        "center_post_teeth_taper must be between 0 and 90 deg");
+    assert(tooth_width_angle > 0 && center_post_teeth_gap_angle > 0, "invalid drive tooth angles");
+    assert(tooth_outer_top_r > tooth_inner_top_r,
+        "center_post_teeth_taper/height too large: tapered teeth would vanish at the top");
+    assert(tooth_inner_r < post_r, "screw hole must be smaller than the center post");
+}
 assert(bearing_id > 0, "bearing_id must be > 0");
 assert(bearing_thickness > 0, "bearing_thickness must be > 0");
 assert(bearing_wall_thickness > 0, "bearing_wall_thickness must be > 0");
-assert(cap_height > 0, "cap_height must be > 0");
-assert(cap_outer_diameter > 0, "cap_outer_diameter must be > 0");
-assert(cap_bottom_to_gear_face >= 0, "cap_bottom_to_gear_face must be >= 0");
-assert(cap_height > cap_bore_depth + cap_screw_hole_roof, "cap_height too small for bore depth + screw hole roof");
-assert(cap_bore_depth > 0, "cap would not overlap the center post");
-assert(cap_bore_depth + center_post_teeth_height < cap_height,
-    "cap drive recesses would break through the cap top (reduce center_post_teeth_height or increase cap_height)");
-assert(cap_bore_r < cap_r - cap_outer_chamfer, "cap bore leaves no wall");
-assert(cap_recess_r_in < post_r, "cap recess inner radius must be smaller than the post radius");
-assert(cap_outer_chamfer >= 0, "cap_outer_chamfer must be >= 0");
-assert(cap_outer_chamfer * 2 < cap_height, "cap_outer_chamfer too large for cap_height");
-assert(cap_bore_chamfer >= 0, "cap_bore_chamfer must be >= 0");
-assert(cap_bore_chamfer < cap_bore_depth, "cap_bore_chamfer must be smaller than the bore depth");
-assert(cap_tooth_chamfer >= 0, "cap_tooth_chamfer must be >= 0");
-assert(cap_screw_hole_diameter > 0, "cap_screw_hole_diameter must be > 0");
-assert(cap_screw_hole_roof >= 0, "cap_screw_hole_roof must be >= 0");
-assert(cap_post_clearance >= 0.02, "cap_post_clearance must be at least 0.02 mm");
-assert(cap_screw_hole_diameter < center_post_screw_hole_diameter,
-    "cap_screw_hole_diameter must be smaller than center_post_screw_hole_diameter so the screw bites into the cap");
-assert(cap_screw_hole_r < cap_recess_r_in, "cap screw pilot hole must stay inside the drive recess inner radius");
+if (cap_used) {
+    assert(cap_height > 0, "cap_height must be > 0");
+    assert(cap_outer_diameter > 0, "cap_outer_diameter must be > 0");
+    assert(cap_bottom_to_gear_face >= 0, "cap_bottom_to_gear_face must be >= 0");
+    assert(cap_bore_depth > 0, "cap would not overlap the center post");
+    assert(cap_bore_depth + center_post_teeth_height < cap_height,
+        "cap drive recesses would break through the cap top (reduce center_post_teeth_height or increase cap_height)");
+    assert(cap_bore_r < cap_r - cap_outer_chamfer, "cap bore leaves no wall");
+    assert(cap_recess_r_in < post_r, "cap recess inner radius must be smaller than the post radius");
+    assert(cap_outer_chamfer >= 0, "cap_outer_chamfer must be >= 0");
+    assert(cap_outer_chamfer * 2 < cap_height, "cap_outer_chamfer too large for cap_height");
+    assert(cap_bore_chamfer >= 0, "cap_bore_chamfer must be >= 0");
+    assert(cap_bore_chamfer < cap_bore_depth, "cap_bore_chamfer must be smaller than the bore depth");
+    assert(cap_tooth_chamfer >= 0, "cap_tooth_chamfer must be >= 0");
+    assert(cap_post_clearance >= 0.02, "cap_post_clearance must be at least 0.02 mm");
+    assert(cap_screw_hole_r < cap_recess_r_in, "cap screw pilot hole must stay inside the drive recess inner radius");
+}
+if (screw_used) {
+    assert(cap_height > cap_bore_depth + cap_screw_hole_roof, "cap_height too small for bore depth + screw hole roof");
+    assert(cap_screw_hole_diameter > 0, "cap_screw_hole_diameter must be > 0");
+    assert(cap_screw_hole_roof >= 0, "cap_screw_hole_roof must be >= 0");
+    assert(cap_screw_hole_diameter < center_post_screw_hole_diameter,
+        "cap_screw_hole_diameter must be smaller than center_post_screw_hole_diameter so the screw bites into the cap");
+}
 
 // --- bearing dummy hardware (assembly preview; hidden parameters) -----------
 assert(bearing_ring_width > 0, "bearing_ring_width must be > 0");
@@ -633,52 +776,54 @@ assert(bearing_seal_recess >= 0 && bearing_seal_recess < bearing_thickness / 2 -
     "bearing_seal_recess must be >= 0 and smaller than half the bearing thickness");
 
 // --- screw dummy hardware (assembly preview; hidden parameters) -------------
-assert(screw_head_diameter > 0, "screw_head_diameter must be > 0");
-assert(screw_head_height > 0, "screw_head_height must be > 0");
-assert(screw_shaft_diameter > 0, "screw_shaft_diameter must be > 0");
-assert(screw_length > 0, "screw_length must be > 0");
-assert(screw_head_crown_diameter > 0 && screw_head_crown_diameter < screw_head_diameter,
-    "screw_head_crown_diameter must be between 0 and screw_head_diameter");
-assert(screw_head_crown_height > 0 && screw_head_crown_height < screw_head_height,
-    "screw_head_crown_height must be between 0 and screw_head_height");
-assert(screw_drive_slot_width > 0, "screw_drive_slot_width must be > 0");
-assert(screw_drive_slot_length > screw_drive_slot_width + eps,
-    "screw_drive_slot_length must be larger than screw_drive_slot_width");
-assert(screw_drive_slot_depth > 0 && screw_drive_slot_depth < screw_head_height - eps,
-    "screw_drive_slot_depth must be > 0 and smaller than screw_head_height");
-assert(sqrt(pow(screw_drive_slot_length / 2, 2) + pow(screw_drive_slot_width / 2, 2))
-        < screw_head_crown_radius + eps,
-    "screw cross slot must fit inside the head crown face (screw_head_crown_diameter)");
-assert(screw_tip_chamfer >= 0 && screw_tip_chamfer < screw_shaft_radius,
-    "screw_tip_chamfer must be >= 0 and smaller than half the shaft diameter (leave a flat tip face)");
-assert(screw_tip_chamfer < screw_length - eps,
-    "screw_tip_chamfer must be smaller than screw_length (leave a straight shaft section)");
-assert(screw_shaft_diameter < screw_head_diameter,
-    "screw_shaft_diameter must be smaller than screw_head_diameter");
-assert(screw_head_diameter <= center_post_screw_head_diameter + eps,
-    str("screw_head_diameter (", screw_head_diameter,
-        ") must fit the mount screw head pocket (center_post_screw_head_diameter ",
-        center_post_screw_head_diameter, ")"));
-assert(screw_head_height <= center_post_screw_head_depth + eps,
-    str("screw_head_height (", screw_head_height,
-        ") must fit the mount screw head pocket depth (center_post_screw_head_depth ",
-        center_post_screw_head_depth, ")"));
-assert(screw_shaft_diameter < center_post_screw_hole_diameter - eps,
-    str("screw_shaft_diameter (", screw_shaft_diameter,
-        ") must clear the center post screw hole (center_post_screw_hole_diameter ",
-        center_post_screw_hole_diameter, ")"));
-assert(screw_shaft_diameter > cap_screw_hole_diameter + eps,
-    str("screw_shaft_diameter (", screw_shaft_diameter,
-        ") must exceed the cap pilot hole (cap_screw_hole_diameter ",
-        cap_screw_hole_diameter, ") so the screw bites into it"));
-assert(screw_tip_z > cap_pilot_bottom_z + eps,
-    str("screw_length (", screw_length,
-        ") must reach into the cap pilot hole: tip z ", screw_tip_z,
-        " must exceed the pilot hole start z ", cap_pilot_bottom_z));
-assert(screw_tip_z <= cap_top_z - 0.2 + eps,
-    str("screw_length (", screw_length,
-        ") must not break through the cap top: tip z ", screw_tip_z,
-        " must stay at least 0.2 mm below the cap top z ", cap_top_z));
+if (screw_used) {
+    assert(screw_head_diameter > 0, "screw_head_diameter must be > 0");
+    assert(screw_head_height > 0, "screw_head_height must be > 0");
+    assert(screw_shaft_diameter > 0, "screw_shaft_diameter must be > 0");
+    assert(screw_length > 0, "screw_length must be > 0");
+    assert(screw_head_crown_diameter > 0 && screw_head_crown_diameter < screw_head_diameter,
+        "screw_head_crown_diameter must be between 0 and screw_head_diameter");
+    assert(screw_head_crown_height > 0 && screw_head_crown_height < screw_head_height,
+        "screw_head_crown_height must be between 0 and screw_head_height");
+    assert(screw_drive_slot_width > 0, "screw_drive_slot_width must be > 0");
+    assert(screw_drive_slot_length > screw_drive_slot_width + eps,
+        "screw_drive_slot_length must be larger than screw_drive_slot_width");
+    assert(screw_drive_slot_depth > 0 && screw_drive_slot_depth < screw_head_height - eps,
+        "screw_drive_slot_depth must be > 0 and smaller than screw_head_height");
+    assert(sqrt(pow(screw_drive_slot_length / 2, 2) + pow(screw_drive_slot_width / 2, 2))
+            < screw_head_crown_radius + eps,
+        "screw cross slot must fit inside the head crown face (screw_head_crown_diameter)");
+    assert(screw_tip_chamfer >= 0 && screw_tip_chamfer < screw_shaft_radius,
+        "screw_tip_chamfer must be >= 0 and smaller than half the shaft diameter (leave a flat tip face)");
+    assert(screw_tip_chamfer < screw_length - eps,
+        "screw_tip_chamfer must be smaller than screw_length (leave a straight shaft section)");
+    assert(screw_shaft_diameter < screw_head_diameter,
+        "screw_shaft_diameter must be smaller than screw_head_diameter");
+    assert(screw_head_diameter <= center_post_screw_head_diameter + eps,
+        str("screw_head_diameter (", screw_head_diameter,
+            ") must fit the mount screw head pocket (center_post_screw_head_diameter ",
+            center_post_screw_head_diameter, ")"));
+    assert(screw_head_height <= center_post_screw_head_depth + eps,
+        str("screw_head_height (", screw_head_height,
+            ") must fit the mount screw head pocket depth (center_post_screw_head_depth ",
+            center_post_screw_head_depth, ")"));
+    assert(screw_shaft_diameter < center_post_screw_hole_diameter - eps,
+        str("screw_shaft_diameter (", screw_shaft_diameter,
+            ") must clear the center post screw hole (center_post_screw_hole_diameter ",
+            center_post_screw_hole_diameter, ")"));
+    assert(screw_shaft_diameter > cap_screw_hole_diameter + eps,
+        str("screw_shaft_diameter (", screw_shaft_diameter,
+            ") must exceed the cap pilot hole (cap_screw_hole_diameter ",
+            cap_screw_hole_diameter, ") so the screw bites into it"));
+    assert(screw_tip_z > cap_pilot_bottom_z + eps,
+        str("screw_length (", screw_length,
+            ") must reach into the cap pilot hole: tip z ", screw_tip_z,
+            " must exceed the pilot hole start z ", cap_pilot_bottom_z));
+    assert(screw_tip_z <= cap_top_z - 0.2 + eps,
+        str("screw_length (", screw_length,
+            ") must not break through the cap top: tip z ", screw_tip_z,
+            " must stay at least 0.2 mm below the cap top z ", cap_top_z));
+}
 assert(bearing_od > bearing_id, "bearing_od must exceed bearing_id");
 assert(gear_teeth >= 6 && floor(gear_teeth) == gear_teeth, "gear_teeth must be a whole number >= 6");
 assert(gear_module > 0, "gear_module must be > 0");
@@ -711,7 +856,7 @@ assert(gear_thickness > gear_center_hole_bottom_z + 0.2,
         gear_mount_overlap, " + standoff ", center_post_standoff, " + bearing ", bearing_thickness,
         " + standoff ", center_post_standoff, ") leaves no room for the front wall"));
 assert(gear_r_start > gear_center_hole_r, "gear center hole cuts through the teeth");
-assert(gear_center_hole_r < cap_r - cap_outer_chamfer,
+assert(!cap_used || gear_center_hole_r < cap_r - cap_outer_chamfer,
     "gear_center_hole_to_center_post_edge too large: the gear center hole must stay inside the cap footprint");
 
 // --- crank feature (only checked when the crank is used) ----------------------
@@ -974,6 +1119,61 @@ module magnet_pocket_cut() {
     }
 }
 
+// Solid volume kept for the slight inner-edge retention roof of one press-in
+// magnet hole, in magnet-centered coordinates (local +X is radially outward,
+// local -X is toward the mount axis). The roof is a circular cap over the
+// inner side of the hole opening, flush with the mount top face, with a sloped
+// underside tapering from press_in_roof_thickness at the hole wall to
+// press_in_roof_tip_thickness at the free edge.
+module _press_in_roof_keepout() {
+    R = magnet_r;
+    big = R + 2;
+    bottom = -press_in_roof_thickness - 1;
+    top = 2;
+    h = top - bottom;
+    a = press_in_roof_plane_intercept;
+    theta = press_in_roof_plane_angle;
+    translate([magnet_center_radius, 0, 0])
+        intersection() {
+            // cap footprint; overlaps the hole wall slightly so it fuses cleanly
+            translate([0, 0, bottom])
+                cylinder(h = h, r = R + 0.5);
+            // inner side only: local x <= x_chord
+            translate([-(R + 1), -big, bottom])
+                cube([press_in_roof_chord_x + R + 1, 2 * big, h]);
+            // region above the sloped underside plane z = a + slope * x
+            rotate([0, -theta, 0])
+                translate([-big, -big, a * cos(theta)])
+                    cube([2 * big, 2 * big, 2 * big]);
+        }
+}
+
+// One press-in magnet hole (open at the mount top face down to the bottom
+// wall), with optional outer-edge vent/glue relief slot and inner-edge
+// retention roof. Magnet center on the +X axis, local mount coordinates (top
+// face at z = 0).
+module press_in_magnet_hole_cut() {
+    cut_h = -magnet_pocket_bottom_z + 1;
+    w = press_in_vent_slot_width;
+    xc = press_in_vent_center_offset;
+    difference() {
+        union() {
+            translate([magnet_center_radius, 0, magnet_pocket_bottom_z])
+                cylinder(h = cut_h, r = magnet_r);
+            if (press_in_vent_slots) {
+                // radial slot on the outer side (+X) only, ending in a round vent
+                translate([magnet_center_radius, 0, magnet_pocket_bottom_z]) {
+                    translate([magnet_r - 0.5, -w / 2, 0])
+                        cube([xc - (magnet_r - 0.5), w, cut_h]);
+                    translate([xc, 0, 0])
+                        cylinder(h = cut_h, r = press_in_vent_r);
+                }
+            }
+        }
+        if (press_in_roof_active) _press_in_roof_keepout();
+    }
+}
+
 // One drive tooth on top of the center post, before rotation.
 // Local frame: tooth centerd on +X, z = 0 at the post top.
 // The outer and inner faces are drafted cones; the two radial side faces lean
@@ -1022,6 +1222,46 @@ module mount_screw_cuts() {
         cylinder(h = post_top_z - z_funnel_top, r = hole_r);
 }
 
+// Clip post meridian profile (r, z), local z = 0 at the barb bottom: a steep
+// underside catch ramp followed by a long tapered lead-in back to post_r.
+function clip_barb_profile() =
+    let (rb = post_r - 0.5, r0 = post_r - 0.05, d = clip_barb_r,
+        c = clip_barb_catch_height, l = clip_barb_lead_in_height)
+    [[rb, 0], [r0, 0], [d, c], [r0, c + l], [rb, c + l]];
+
+// One snap barb bump on the outer post wall, centered on +X.
+module _clip_barb_sector() {
+    h = clip_barb_catch_height + clip_barb_lead_in_height;
+    intersection() {
+        rotate_extrude() polygon(clip_barb_profile());
+        linear_extrude(height = h + 2 * eps)
+            translate([0, 0, -eps])
+                polygon([[0, 0],
+                    _polar(clip_barb_r + 2, -clip_barb_angle / 2),
+                    _polar(clip_barb_r + 2, clip_barb_angle / 2)]);
+    }
+}
+
+// Slotted two-arm snap post. Arms extend from the bearing shoulder to the
+// clip top; two opposite barbs on +/-X snap over the gear front face.
+module clip_post_body() {
+    w = center_post_slot_width;
+    h = clip_post_top_z - center_post_standoff + eps;
+    difference() {
+        union() {
+            translate([0, 0, center_post_standoff - eps])
+                cylinder(h = h, r = post_r);
+            translate([0, 0, clip_barb_bottom_z]) {
+                _clip_barb_sector();
+                rotate([0, 0, 180]) _clip_barb_sector();
+            }
+        }
+        // vertical slot splitting the post into two flexible arms
+        translate([-w / 2, -4 * post_r, center_post_standoff - eps])
+            cube([w, 8 * post_r, h + 1]);
+    }
+}
+
 module mount_base() {
     difference() {
         union() {
@@ -1029,17 +1269,26 @@ module mount_base() {
             rotate_extrude() polygon(mount_disc_profile());
             // bearing shoulder
             cylinder(h = center_post_standoff, r = shoulder_r);
-            // center post
-            cylinder(h = post_top_z, r = post_r);
-            // drive teeth on top of the post
-            center_post_teeth();
+            if (center_post_clip) {
+                // slotted snap post (retains the gear directly)
+                clip_post_body();
+            } else {
+                // center post
+                cylinder(h = post_top_z, r = post_r);
+                // drive teeth on top of the post
+                center_post_teeth();
+            }
         }
-        // embedded magnets
+        // magnet pockets (embedded) or press-in holes
         for (i = [0:num_magnets - 1])
-            rotate([0, 0, magnet_start_angle + i * 360 / num_magnets])
-                magnet_pocket_cut();
-        // screw pocket, funnel and clearance hole
-        mount_screw_cuts();
+            rotate([0, 0, magnet_start_angle + i * 360 / num_magnets]) {
+                if (press_in_active)
+                    press_in_magnet_hole_cut();
+                else
+                    magnet_pocket_cut();
+            }
+        // screw pocket, funnel and clearance hole (screwed post only)
+        if (screw_used) mount_screw_cuts();
     }
 }
 
@@ -1091,8 +1340,9 @@ module cap() {
             rotate([0, 0, center_post_teeth_rotation + k * 360 / center_post_teeth])
                 _cap_drive_recess();
         // screw pilot hole from the bore ceiling (blind hole below the roof)
-        translate([0, 0, cap_bore_depth])
-            cylinder(h = cap_screw_hole_depth, r = cap_screw_hole_r);
+        if (screw_used)
+            translate([0, 0, cap_bore_depth])
+                cylinder(h = cap_screw_hole_depth, r = cap_screw_hole_r);
     }
 }
 
@@ -1495,8 +1745,11 @@ module _crank_insert_flat_cut() {
     b1 = crank_insert_head_chamfer - 0.002;
     b2 = crank_insert_top_cone_height - 0.002;
     fo = crank_insert_flat;
-    pts = [[-big, -1], [-(fo - b1), -1], [-(fo - b1), 0], [-fo, b1], [-fo, L - b2],
-           [-(fo - b2), L], [-(fo - b2), L + 1], [-big, L + 1]];
+    // Extend both 45 deg bevels past the bottom (z = 0) and top (z = L)
+    // faces: a cutter corner exactly on a face plane produces tiny sliver
+    // triangles at some insert lengths (e.g. 13.3 and 13.4 mm).
+    pts = [[-big, -1], [-(fo - b1 - 1), -1], [-fo, b1], [-fo, L - b2],
+           [-(fo - b2 - 1), L + 1], [-big, L + 1]];
     // polygon (u, v) -> 3D (x from extrusion, y = u, z = v)
     rotate([0, 0, 90]) rotate([90, 0, 0])
         linear_extrude(height = 2 * big, center = true) polygon(pts);
@@ -1922,8 +2175,9 @@ module assembly() {
         color([0.24, 0.52, 0.78]) gear_core();
     color(mount_preview_color)
         translate([0, 0, mount_assembly_z]) mount_base();
-    color(cap_preview_color)
-        translate([0, 0, cap_assembly_z]) cap();
+    if (cap_used)
+        color(cap_preview_color)
+            translate([0, 0, cap_assembly_z]) cap();
     if (crank_enabled) {
         color(crank_handle_preview_color)
             translate([crank_cx, crank_cy, gear_thickness]) crank_handle();
@@ -1934,7 +2188,7 @@ module assembly() {
         color([0.55, 0.55, 0.58]) _bearing_dummy();
         color([0.12, 0.12, 0.14]) _bearing_seals_dummy();
         color([0.20, 0.20, 0.22]) _magnets_dummy();
-        color([0.55, 0.55, 0.58]) _screw_dummy();
+        if (screw_used) color([0.55, 0.55, 0.58]) _screw_dummy();
     }
 }
 
@@ -1991,7 +2245,7 @@ module _print_plate_crank_insert() {
 // are exported separately as print_plate_pattern_1/2 and fill that recess.
 module print_plate_body() {
     _print_plate_mount();
-    _print_plate_cap();
+    if (cap_used) _print_plate_cap();
     _print_plate_gear_body();
     if (crank_enabled) {
         _print_plate_crank_handle();
@@ -2019,7 +2273,7 @@ module print_plate() {
 // layers, crank, ...). Without lazy-union the statements are implicitly
 // unioned into the same single solid as before.
 if (part == "mount") translate([0, 0, mount_thickness]) mount_base();
-if (part == "cap") cap();
+if (part == "cap" && cap_used) cap();
 if (part == "gear" && !pattern_active) gear_core();
 if (part == "gear" && pattern_active) color(pattern_body_preview_color) gear_body();
 if (part == "gear" && pattern_active)
@@ -2040,7 +2294,7 @@ if (part == "assembly" && pattern_active)
 if (part == "assembly" && pattern_active && _pattern_slot_count() >= 2)
     color(pattern_color_2_preview_color) _pattern_slot_inlay(2);
 if (part == "assembly") color(mount_preview_color) translate([0, 0, mount_assembly_z]) mount_base();
-if (part == "assembly") color(cap_preview_color) translate([0, 0, cap_assembly_z]) cap();
+if (part == "assembly" && cap_used) color(cap_preview_color) translate([0, 0, cap_assembly_z]) cap();
 if (part == "assembly" && crank_enabled)
     color(crank_handle_preview_color) translate([crank_cx, crank_cy, gear_thickness]) crank_handle();
 if (part == "assembly" && crank_enabled)
@@ -2049,7 +2303,7 @@ if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _bearing_dumm
 if (part == "assembly" && show_hardware)
     color([0.12, 0.12, 0.14]) _bearing_seals_dummy();
 if (part == "assembly" && show_hardware) color([0.20, 0.20, 0.22]) _magnets_dummy();
-if (part == "assembly" && show_hardware) color([0.55, 0.55, 0.58]) _screw_dummy();
+if (part == "assembly" && show_hardware && screw_used) color([0.55, 0.55, 0.58]) _screw_dummy();
 
 // Cross-section view (preview only; vertical cut at x = 0 through the
 // assembly axis, keeping the x <= 0 half; separate parts under lazy-union)
@@ -2064,7 +2318,7 @@ if (part == "assembly_section" && pattern_active && _pattern_slot_count() >= 2)
 if (part == "assembly_section")
     color(mount_preview_color)
         _section_cut() translate([0, 0, mount_assembly_z]) mount_base();
-if (part == "assembly_section")
+if (part == "assembly_section" && cap_used)
     color(cap_preview_color)
         _section_cut() translate([0, 0, cap_assembly_z]) cap();
 if (part == "assembly_section" && crank_enabled)
@@ -2079,7 +2333,7 @@ if (part == "assembly_section" && show_hardware)
     color([0.12, 0.12, 0.14]) _section_cut() _bearing_seals_dummy();
 if (part == "assembly_section" && show_hardware)
     color([0.20, 0.20, 0.22]) _section_cut() _magnets_dummy();
-if (part == "assembly_section" && show_hardware)
+if (part == "assembly_section" && show_hardware && screw_used)
     color([0.55, 0.55, 0.58]) _section_cut() _screw_dummy();
 
 // Exploded assembly view (preview only; separate parts under lazy-union).
@@ -2098,7 +2352,7 @@ if (part == "assembly_exploded" && pattern_active && _pattern_slot_count() >= 2)
 if (part == "assembly_exploded")
     color(mount_preview_color)
         translate([0, 0, mount_assembly_z + exploded_mount_shift]) mount_base();
-if (part == "assembly_exploded")
+if (part == "assembly_exploded" && cap_used)
     color(cap_preview_color)
         translate([0, 0, cap_assembly_z + exploded_cap_shift]) cap();
 if (part == "assembly_exploded" && crank_enabled)
@@ -2118,7 +2372,7 @@ if (part == "assembly_exploded" && show_hardware)
 if (part == "assembly_exploded" && show_hardware)
     color([0.20, 0.20, 0.22])
         translate([0, 0, exploded_magnets_shift]) _magnets_dummy();
-if (part == "assembly_exploded" && show_hardware)
+if (part == "assembly_exploded" && show_hardware && screw_used)
     color([0.55, 0.55, 0.58])
         translate([0, 0, exploded_screw_shift]) _screw_dummy();
 
@@ -2127,7 +2381,7 @@ if (part == "assembly_exploded" && show_hardware)
 // insert lying on its D-flat).
 if (part == "print_plate")
     color(mount_preview_color) _print_plate_mount();
-if (part == "print_plate")
+if (part == "print_plate" && cap_used)
     color(cap_preview_color) _print_plate_cap();
 if (part == "print_plate" && !pattern_active)
     color([0.24, 0.52, 0.78]) _print_plate_gear_body();

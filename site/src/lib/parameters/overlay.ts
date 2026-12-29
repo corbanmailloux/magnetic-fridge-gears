@@ -2,7 +2,7 @@ import type { ParameterValue } from '../openscad/types';
 
 export type MainControlKind = 'slider' | 'segmented' | 'select' | 'toggle' | 'color';
 
-export type MainParameterGroupId = 'gear' | 'magnets' | 'pattern' | 'crank' | 'finger-hole';
+export type MainParameterGroupId = 'gear' | 'mount' | 'magnets' | 'pattern' | 'crank' | 'finger-hole';
 
 export interface ParameterVisibilityRule {
   parameter: string;
@@ -26,6 +26,7 @@ export const MAIN_GROUP_ORDER: ReadonlyArray<{
   title: string;
 }> = [
   { id: 'gear', title: 'Gear' },
+  { id: 'mount', title: 'Mount' },
   { id: 'magnets', title: 'Magnets' },
   { id: 'pattern', title: 'Face pattern' },
   { id: 'crank', title: 'Crank' },
@@ -56,6 +57,58 @@ export const MAIN_PARAMETER_OVERLAY: Readonly<Record<string, ParameterOverlayEnt
     min: 1,
     max: 30,
     step: 0.5,
+  },
+  magnet_mount_style: {
+    label: 'Magnet mount',
+    group: 'mount',
+    control: 'segmented',
+  },
+  press_in_vent_slots: {
+    label: 'Press-in vent slots',
+    group: 'mount',
+    control: 'toggle',
+    visibleWhen: { parameter: 'magnet_mount_style', equals: 'press_in' },
+  },
+  press_in_retention_roof: {
+    label: 'Press-in retention roof',
+    group: 'mount',
+    control: 'toggle',
+    visibleWhen: { parameter: 'magnet_mount_style', equals: 'press_in' },
+  },
+  press_in_roof_clearance: {
+    label: 'Retention roof clearance',
+    group: 'mount',
+    control: 'slider',
+    unit: 'mm',
+    min: 0.2,
+    max: 1.5,
+    step: 0.05,
+    visibleWhen: { parameter: 'magnet_mount_style', equals: 'press_in' },
+  },
+  center_post_style: {
+    label: 'Center post',
+    group: 'mount',
+    control: 'segmented',
+  },
+  center_post_slot_width: {
+    label: 'Clip slot width',
+    group: 'mount',
+    control: 'slider',
+    unit: 'mm',
+    min: 0.4,
+    max: 5,
+    step: 0.1,
+    visibleWhen: { parameter: 'center_post_style', equals: 'clip' },
+  },
+  clip_barb_depth: {
+    label: 'Clip barb depth',
+    group: 'mount',
+    control: 'slider',
+    unit: 'mm',
+    min: 0.1,
+    max: 2,
+    step: 0.05,
+    visibleWhen: { parameter: 'center_post_style', equals: 'clip' },
   },
   magnet_size: {
     label: 'Magnet size',
@@ -166,6 +219,13 @@ export const MAIN_PARAMETER_OVERLAY: Readonly<Record<string, ParameterOverlayEnt
 export const MAIN_PARAMETER_NAMES: readonly string[] = [
   'gear_teeth',
   'gear_thickness',
+  'magnet_mount_style',
+  'press_in_vent_slots',
+  'press_in_retention_roof',
+  'press_in_roof_clearance',
+  'center_post_style',
+  'center_post_slot_width',
+  'clip_barb_depth',
   'magnet_size',
   'magnet_diameter',
   'magnet_thickness',
@@ -243,6 +303,36 @@ export const ADVANCED_PARAMETER_OVERLAY: Readonly<Record<string, AdvancedOverlay
     showDescription: true,
   },
 
+  press_in_vent_slot_width: {
+    label: 'Vent slot width',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  press_in_vent_slot_length: {
+    label: 'Vent slot length',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  press_in_vent_hole_diameter: {
+    label: 'Vent hole diameter',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  press_in_roof_overhang: {
+    label: 'Retention roof overhang',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  press_in_roof_tip_thickness: {
+    label: 'Retention roof tip',
+    unit: 'mm',
+    step: 0.01,
+    showDescription: true,
+  },
   mount_diameter: { label: 'Mount diameter', unit: 'mm', step: 0.1 },
   mount_thickness: { label: 'Mount thickness', unit: 'mm', step: 0.1 },
   num_magnets: { label: 'Number of magnets', unit: 'magnets', min: 1, step: 1 },
@@ -266,6 +356,30 @@ export const ADVANCED_PARAMETER_OVERLAY: Readonly<Record<string, AdvancedOverlay
   },
   mount_preview_color: { label: 'Mount color', control: 'color' },
 
+  clip_barb_angle: {
+    label: 'Clip barb angle',
+    unit: 'deg',
+    step: 1,
+    showDescription: true,
+  },
+  clip_barb_catch_height: {
+    label: 'Clip catch height',
+    unit: 'mm',
+    step: 0.01,
+    showDescription: true,
+  },
+  clip_barb_lead_in_height: {
+    label: 'Clip lead-in height',
+    unit: 'mm',
+    step: 0.05,
+    showDescription: true,
+  },
+  clip_gear_clearance: {
+    label: 'Clip gear clearance',
+    unit: 'mm',
+    step: 0.01,
+    showDescription: true,
+  },
   center_post_screw_hole_diameter: {
     label: 'Screw hole diameter',
     unit: 'mm',
@@ -322,6 +436,12 @@ export const ADVANCED_PARAMETER_OVERLAY: Readonly<Record<string, AdvancedOverlay
     showDescription: true,
   },
   cap_preview_color: { label: 'Cap color', control: 'color' },
+  screw_length: {
+    label: 'Screw length',
+    unit: 'mm',
+    step: 0.5,
+    showDescription: true,
+  },
 
   gear_pattern_line_width: { label: 'Pattern line width', unit: 'mm', step: 0.05 },
   gear_pattern_rotation: { label: 'Pattern rotation', unit: 'deg', step: 1 },
